@@ -9,6 +9,13 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get documentsSortByDateAdded => 'Eklenme tarihine göre sırala';
+
+  @override
+  String get documentsSortedByDateAdded =>
+      'Belgeler eklenme tarihine göre en yeniden en eskiye sıralandı.';
+
+  @override
   String get hideVideoControls => 'Video denetimlerini gizle';
 
   @override

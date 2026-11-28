@@ -1843,6 +1843,7 @@ class _UniversalAccessibleListState extends State<UniversalAccessibleList> {
         'remove' => Icons.delete_outline,
         'move_up' => Icons.arrow_upward,
         'move_down' => Icons.arrow_downward,
+        'calendar' => Icons.calendar_today,
         'edit' => Icons.edit_outlined,
         'translate' => Icons.translate,
         'split' => Icons.call_split,

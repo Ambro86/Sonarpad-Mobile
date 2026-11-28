@@ -9,6 +9,13 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
+  String get documentsSortByDateAdded => 'Сортувати за датою додавання';
+
+  @override
+  String get documentsSortedByDateAdded =>
+      'Документи відсортовано за датою додавання, від найновіших.';
+
+  @override
   String get hideVideoControls => 'Приховати елементи керування відео';
 
   @override

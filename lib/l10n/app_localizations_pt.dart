@@ -9,6 +9,13 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get documentsSortByDateAdded => 'Ordenar por data de adição';
+
+  @override
+  String get documentsSortedByDateAdded =>
+      'Documentos ordenados por data de adição, do mais recente para o mais antigo.';
+
+  @override
   String get hideVideoControls => 'Ocultar controlos de vídeo';
 
   @override
@@ -6208,6 +6215,13 @@ class AppLocalizationsPt extends AppLocalizations {
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
 class AppLocalizationsPtBr extends AppLocalizationsPt {
   AppLocalizationsPtBr() : super('pt_BR');
+
+  @override
+  String get documentsSortByDateAdded => 'Ordenar por data de adição';
+
+  @override
+  String get documentsSortedByDateAdded =>
+      'Documentos ordenados por data de adição, do mais recente para o mais antigo.';
 
   @override
   String get hideVideoControls => 'Ocultar controles de vídeo';

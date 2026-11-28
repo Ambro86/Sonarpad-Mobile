@@ -9,6 +9,13 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get documentsSortByDateAdded => 'Trier par date d’ajout';
+
+  @override
+  String get documentsSortedByDateAdded =>
+      'Documents triés par date d’ajout, du plus récent au plus ancien.';
+
+  @override
   String get hideVideoControls => 'Masquer les commandes vidéo';
 
   @override

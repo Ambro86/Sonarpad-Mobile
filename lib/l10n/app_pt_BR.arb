@@ -1,4 +1,6 @@
 {
+  "documentsSortByDateAdded": "Ordenar por data de adição",
+  "documentsSortedByDateAdded": "Documentos ordenados por data de adição, do mais recente para o mais antigo.",
   "hideVideoControls": "Ocultar controles de vídeo",
   "showVideoControls": "Mostrar controles de vídeo",
   "audioDescriptionDialogueOverlap": "Permitir audiodescrições durante diálogos e comentários",

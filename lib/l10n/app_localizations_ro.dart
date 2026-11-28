@@ -9,6 +9,13 @@ class AppLocalizationsRo extends AppLocalizations {
   AppLocalizationsRo([String locale = 'ro']) : super(locale);
 
   @override
+  String get documentsSortByDateAdded => 'Sortează după data adăugării';
+
+  @override
+  String get documentsSortedByDateAdded =>
+      'Documentele au fost sortate după data adăugării, începând cu cel mai recent.';
+
+  @override
   String get hideVideoControls => 'Ascunde comenzile video';
 
   @override

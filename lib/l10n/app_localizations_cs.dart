@@ -9,6 +9,13 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get documentsSortByDateAdded => 'Seřadit podle data přidání';
+
+  @override
+  String get documentsSortedByDateAdded =>
+      'Dokumenty jsou seřazeny podle data přidání od nejnovějších.';
+
+  @override
   String get hideVideoControls => 'Skrýt ovládání videa';
 
   @override

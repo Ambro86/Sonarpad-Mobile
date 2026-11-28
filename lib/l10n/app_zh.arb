@@ -1,4 +1,6 @@
 {
+  "documentsSortByDateAdded": "按添加日期排序",
+  "documentsSortedByDateAdded": "文档已按添加日期从新到旧排序。",
   "hideVideoControls": "隐藏视频控件",
   "showVideoControls": "显示视频控件",
   "audioDescriptionDialogueOverlap": "允许在对话和解说期间播放音频描述",

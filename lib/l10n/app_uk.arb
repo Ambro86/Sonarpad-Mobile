@@ -1,4 +1,6 @@
 {
+  "documentsSortByDateAdded": "Сортувати за датою додавання",
+  "documentsSortedByDateAdded": "Документи відсортовано за датою додавання, від найновіших.",
   "hideVideoControls": "Приховати елементи керування відео",
   "showVideoControls": "Показати елементи керування відео",
   "audioDescriptionDialogueOverlap": "Дозволити аудіоописи під час діалогів і коментарів",

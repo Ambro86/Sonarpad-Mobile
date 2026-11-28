@@ -122,6 +122,18 @@ abstract class AppLocalizations {
     Locale('zh', 'CN'),
   ];
 
+  /// No description provided for @documentsSortByDateAdded.
+  ///
+  /// In it, this message translates to:
+  /// **'Ordina per data di aggiunta'**
+  String get documentsSortByDateAdded;
+
+  /// No description provided for @documentsSortedByDateAdded.
+  ///
+  /// In it, this message translates to:
+  /// **'Documenti ordinati per data di aggiunta, dal più recente.'**
+  String get documentsSortedByDateAdded;
+
   /// No description provided for @hideVideoControls.
   ///
   /// In it, this message translates to:

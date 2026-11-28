@@ -1,4 +1,6 @@
 {
+  "documentsSortByDateAdded": "Seřadit podle data přidání",
+  "documentsSortedByDateAdded": "Dokumenty jsou seřazeny podle data přidání od nejnovějších.",
   "hideVideoControls": "Skrýt ovládání videa",
   "showVideoControls": "Zobrazit ovládání videa",
   "audioDescriptionDialogueOverlap": "Povolit audiopopis během dialogů a komentáře",

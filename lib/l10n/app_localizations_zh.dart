@@ -9,6 +9,12 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get documentsSortByDateAdded => '按添加日期排序';
+
+  @override
+  String get documentsSortedByDateAdded => '文档已按添加日期从新到旧排序。';
+
+  @override
   String get hideVideoControls => '隐藏视频控件';
 
   @override
@@ -5940,6 +5946,12 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, as used in China (`zh_CN`).
 class AppLocalizationsZhCn extends AppLocalizationsZh {
   AppLocalizationsZhCn() : super('zh_CN');
+
+  @override
+  String get documentsSortByDateAdded => '按添加日期排序';
+
+  @override
+  String get documentsSortedByDateAdded => '文档已按添加日期从新到旧排序。';
 
   @override
   String get hideVideoControls => '隐藏视频控件';

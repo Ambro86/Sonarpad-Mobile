@@ -878,17 +878,19 @@ class _SonarpadAudiodescriptionsFavoritesScreenState
     }
   }
 
-  Future<void> _sortFavoritesAlphabetically() async {
+  Future<void> _reorderFavorite(int index, String action) async {
     if (_changing || _items.length < 2) return;
     _changing = true;
     try {
-      final sorted = await reorderFavorites(context, _items, 0,
-          'sort_favorites', (item) => item.title);
+      final sorted = await reorderFavorites(context, _items, index,
+          action, (item) => item.title);
       if (sorted == null) return;
       await _favoritesService.save(sorted);
       if (mounted) {
         setState(() => _items = sorted);
-        showStatusMessage(context, AppLocalizations.of(context).alphabeticalSortCompleted);
+        if (action == 'sort_favorites') {
+          showStatusMessage(context, AppLocalizations.of(context).alphabeticalSortCompleted);
+        }
       }
     } finally {
       _changing = false;
@@ -920,27 +922,23 @@ class _SonarpadAudiodescriptionsFavoritesScreenState
                           rows: _items.asMap().entries.map((entry) =>
                             _sharedCatalogRow(
                               context,
-                              'favorite_${entry.key}',
+                              SonarpadAudiodescriptionsFavoritesService.itemKey(entry.value),
                               entry.value,
                               isFavorite: true,
-                              canSort: _items.length > 1,
+                              index: entry.key,
+                              favoriteCount: _items.length,
                             ),
                           ).toList(growable: false),
                         ),
                       ],
                       onEvent: (event) async {
-                        if (event.id?.startsWith('favorite_') != true) {
-                          return;
-                        }
-                        final index = int.tryParse(
-                          event.id!.substring('favorite_'.length),
-                        );
-                        if (index == null || index < 0 || index >= _items.length) {
-                          return;
-                        }
+                        final index = _items.indexWhere((item) =>
+                            SonarpadAudiodescriptionsFavoritesService.itemKey(item) == event.id);
+                        if (index < 0) return;
                         final item = _items[index];
-                        if (event.type == 'customAction' && event.action == 'sort_favorites') {
-                          await _sortFavoritesAlphabetically();
+                        if (event.type == 'customAction' &&
+                            const {'move_up', 'move_down', 'move_position', 'sort_favorites'}.contains(event.action)) {
+                          await _reorderFavorite(index, event.action!);
                         } else if (event.type == 'activate' ||
                             (event.type == 'customAction' &&
                                 event.action == 'open')) {
@@ -964,7 +962,9 @@ class _SonarpadAudiodescriptionsFavoritesScreenState
                         onOpen: _open,
                         onPreserve: _preserve,
                         onToggleFavorite: _toggleFavorite,
-                        onSort: _items.length > 1 ? _sortFavoritesAlphabetically : null,
+                        index: index,
+                        favoriteCount: _items.length,
+                        onReorder: (action) => _reorderFavorite(index, action),
                         isFavorite: true,
                       ),
                     ),
@@ -991,7 +991,8 @@ AccessibleListRow _sharedCatalogRow(
   String id,
   SonarpadAudiodescriptionItem item, {
   required bool isFavorite,
-  bool canSort = false,
+  int index = 0,
+  int favoriteCount = 0,
 }) {
   final l10n = AppLocalizations.of(context);
   final favoriteLabel = isFavorite ? l10n.radioRemoveFavorite : l10n.radioAddFavorite;
@@ -1001,12 +1002,12 @@ AccessibleListRow _sharedCatalogRow(
     subtitle: _sonarpadAudiodescriptionSubtitle(item, l10n),
     actions: item.isFolder
         ? [
-            if (canSort) AccessibleCustomAction(id: 'sort_favorites', label: l10n.favoritesSortAlphabetically),
+            ...favoriteReorderActions(l10n, index, favoriteCount),
             AccessibleCustomAction(id: 'open', label: l10n.openItem),
             AccessibleCustomAction(id: 'favorite', label: favoriteLabel),
           ]
         : [
-            if (canSort) AccessibleCustomAction(id: 'sort_favorites', label: l10n.favoritesSortAlphabetically),
+            ...favoriteReorderActions(l10n, index, favoriteCount),
             AccessibleCustomAction(id: 'open', label: l10n.openItem),
             AccessibleCustomAction(
               id: 'preserve_media',
@@ -1016,7 +1017,7 @@ AccessibleListRow _sharedCatalogRow(
           ],
     visualActions: item.isFolder
         ? [
-            if (canSort) AccessibleVisualAction(id: 'sort_favorites', label: l10n.favoritesSortAlphabetically, icon: 'list'),
+            ...favoriteReorderVisuals(l10n, index, favoriteCount),
             AccessibleVisualAction(id: 'open', label: l10n.openItem, icon: 'open'),
             AccessibleVisualAction(
               id: 'favorite', label: favoriteLabel,
@@ -1024,7 +1025,7 @@ AccessibleListRow _sharedCatalogRow(
             ),
           ]
         : [
-            if (canSort) AccessibleVisualAction(id: 'sort_favorites', label: l10n.favoritesSortAlphabetically, icon: 'list'),
+            ...favoriteReorderVisuals(l10n, index, favoriteCount),
             AccessibleVisualAction(id: 'open', label: l10n.openItem, icon: 'play'),
             AccessibleVisualAction(
               id: 'preserve_media',
@@ -1046,12 +1047,16 @@ Widget _legacyCatalogItem(
   required Future<void> Function(SonarpadAudiodescriptionItem item) onPreserve,
   required Future<void> Function(SonarpadAudiodescriptionItem item) onToggleFavorite,
   required bool isFavorite,
-  VoidCallback? onSort,
+  int index = 0,
+  int favoriteCount = 0,
+  ValueChanged<String>? onReorder,
 }) {
   final l10n = AppLocalizations.of(context);
   final subtitle = _sonarpadAudiodescriptionSubtitle(item, l10n);
   final actions = <CustomSemanticsAction, VoidCallback>{
-    CustomSemanticsAction(label: l10n.favoritesSortAlphabetically): ?onSort,
+    if (onReorder != null)
+      for (final action in favoriteReorderActions(l10n, index, favoriteCount))
+        CustomSemanticsAction(label: action.label): () => onReorder(action.id),
     CustomSemanticsAction(label: l10n.openItem): () => unawaited(onOpen(item)),
     CustomSemanticsAction(
       label: isFavorite ? l10n.radioRemoveFavorite : l10n.radioAddFavorite,
@@ -1065,17 +1070,17 @@ Widget _legacyCatalogItem(
     customSemanticsActions: actions,
     child: ListTile(
       title: Text(item.title),
-      subtitle: subtitle == null ? null : Text(subtitle),
+      subtitle: onReorder != null && favoriteCount > 1
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (subtitle != null) Text(subtitle),
+              favoriteReorderButtons(l10n, index, favoriteCount, onReorder),
+            ])
+          : subtitle == null ? null : Text(subtitle),
       onTap: () => onOpen(item),
       trailing: ExcludeSemantics(
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (onSort != null) IconButton(
-              tooltip: l10n.favoritesSortAlphabetically,
-              icon: const Icon(Icons.sort_by_alpha),
-              onPressed: onSort,
-            ),
             TextButton(onPressed: () => onOpen(item), child: Text(l10n.openItem)),
             if (!item.isFolder)
               TextButton(

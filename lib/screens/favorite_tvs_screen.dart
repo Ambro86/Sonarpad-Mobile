@@ -85,15 +85,17 @@ class _FavoriteTvsScreenState extends State<FavoriteTvsScreen> {
     });
   }
 
-  Future<void> _sortFavoritesAlphabetically() async {
+  Future<void> _reorder(String action, int index) async {
     if (_favorites.length < 2) return;
-    final sorted = await reorderFavorites(context, _favorites, 0,
-        'sort_favorites', (item) => item.name);
+    final sorted = await reorderFavorites(context, _favorites, index,
+        action, (item) => item.name);
     if (sorted == null) return;
     await _service.saveFavorites(sorted);
     if (mounted) {
       setState(() => _favorites = sorted);
-      showStatusMessage(context, AppLocalizations.of(context).alphabeticalSortCompleted);
+      if (action == 'sort_favorites') {
+        showStatusMessage(context, AppLocalizations.of(context).alphabeticalSortCompleted);
+      }
     }
   }
 
@@ -137,7 +139,9 @@ class _FavoriteTvsScreenState extends State<FavoriteTvsScreen> {
                       key: ValueKey('shared-favorite-tvs-${_favorites.length}'),
                       sections: [
                         AccessibleListSection(
-                          rows: _favorites.map((channel) {
+                          rows: _favorites.asMap().entries.map((entry) {
+                            final index = entry.key;
+                            final channel = entry.value;
                             final currentProgram = _currentProgramFor(channel);
                             return AccessibleListRow(
                               id: channel.name,
@@ -147,7 +151,7 @@ class _FavoriteTvsScreenState extends State<FavoriteTvsScreen> {
                               hint: 'Tocca per aprire il canale TV',
                               kind: 'action',
                               actions: [
-                                if (_favorites.length > 1) AccessibleCustomAction(id: 'sort_favorites', label: l10n.favoritesSortAlphabetically),
+                                ...favoriteReorderActions(l10n, index, _favorites.length),
                                 AccessibleCustomAction(
                                   id: 'play_live',
                                   label: l10n.tvPlayLive,
@@ -168,7 +172,7 @@ class _FavoriteTvsScreenState extends State<FavoriteTvsScreen> {
                                   ),
                               ],
                               visualActions: [
-                                if (_favorites.length > 1) AccessibleVisualAction(id: 'sort_favorites', label: l10n.favoritesSortAlphabetically, icon: 'list'),
+                                ...favoriteReorderVisuals(l10n, index, _favorites.length),
                                 AccessibleVisualAction(
                                   id: 'play_live',
                                   label: l10n.tvPlayLive,
@@ -197,8 +201,9 @@ class _FavoriteTvsScreenState extends State<FavoriteTvsScreen> {
                         final index = _favorites.indexWhere((e) => e.name == id);
                         if (index < 0) return;
                         final channel = _favorites[index];
-                        if (event.type == 'customAction' && event.action == 'sort_favorites') {
-                          await _sortFavoritesAlphabetically();
+                        if (event.type == 'customAction' &&
+                            const {'move_up', 'move_down', 'move_position', 'sort_favorites'}.contains(event.action)) {
+                          await _reorder(event.action!, index);
                         } else if (event.type == 'activate') {
                           await _openAndRestore(channel, widget.onOpenChannel);
                         } else if (event.type == 'customAction' &&
@@ -242,8 +247,8 @@ class _FavoriteTvsScreenState extends State<FavoriteTvsScreen> {
                           hint: 'Tocca per aprire il canale TV',
                           onTap: () => _openAndRestore(channel, widget.onOpenChannel),
                           customSemanticsActions: {
-                            if (_favorites.length > 1)
-                              CustomSemanticsAction(label: l10n.favoritesSortAlphabetically): _sortFavoritesAlphabetically,
+                            for (final action in favoriteReorderActions(l10n, index, _favorites.length))
+                              CustomSemanticsAction(label: action.label): () => _reorder(action.id, index),
                             CustomSemanticsAction(
                               label: l10n.tvPlayLive,
                             ): () => _openAndRestore(channel, widget.onPlayLive),
@@ -263,13 +268,9 @@ class _FavoriteTvsScreenState extends State<FavoriteTvsScreen> {
                                   ),
                           },
                           child: ExcludeSemantics(
-                            child: Row(
+                            child: Column(
                               children: [
-                                if (_favorites.length > 1) IconButton(
-                                  tooltip: l10n.favoritesSortAlphabetically,
-                                  icon: const Icon(Icons.sort_by_alpha),
-                                  onPressed: _sortFavoritesAlphabetically,
-                                ),
+                                Row(children: [
                                 Expanded(
                                   child: FilledButton(
                                     style: FilledButton.styleFrom(
@@ -346,6 +347,9 @@ class _FavoriteTvsScreenState extends State<FavoriteTvsScreen> {
                                       channel,
                                     ),
                                   ),
+                                ]),
+                                favoriteReorderButtons(l10n, index, _favorites.length,
+                                    (action) => _reorder(action, index)),
                               ],
                             ),
                           ),

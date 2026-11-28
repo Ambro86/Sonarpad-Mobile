@@ -1,4 +1,6 @@
 {
+  "documentsSortByDateAdded": "Trier par date d’ajout",
+  "documentsSortedByDateAdded": "Documents triés par date d’ajout, du plus récent au plus ancien.",
   "hideVideoControls": "Masquer les commandes vidéo",
   "showVideoControls": "Afficher les commandes vidéo",
   "audioDescriptionDialogueOverlap": "Autoriser les audiodescriptions pendant les dialogues et les commentaires",

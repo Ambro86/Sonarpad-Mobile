@@ -1,4 +1,6 @@
 {
+  "documentsSortByDateAdded": "Sortează după data adăugării",
+  "documentsSortedByDateAdded": "Documentele au fost sortate după data adăugării, începând cu cel mai recent.",
   "hideVideoControls": "Ascunde comenzile video",
   "showVideoControls": "Afișează comenzile video",
   "audioDescriptionDialogueOverlap": "Permite audiodescrieri în timpul dialogurilor și comentariului sportiv",

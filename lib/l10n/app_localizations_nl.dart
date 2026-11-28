@@ -9,6 +9,13 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get documentsSortByDateAdded => 'Sorteren op datum van toevoegen';
+
+  @override
+  String get documentsSortedByDateAdded =>
+      'Documenten gesorteerd op datum van toevoegen, nieuwste eerst.';
+
+  @override
   String get hideVideoControls => 'Videobediening verbergen';
 
   @override

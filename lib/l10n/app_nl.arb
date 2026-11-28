@@ -1,4 +1,6 @@
 {
+  "documentsSortByDateAdded": "Sorteren op datum van toevoegen",
+  "documentsSortedByDateAdded": "Documenten gesorteerd op datum van toevoegen, nieuwste eerst.",
   "hideVideoControls": "Videobediening verbergen",
   "showVideoControls": "Videobediening tonen",
   "audioDescriptionDialogueOverlap": "Audiobeschrijvingen tijdens dialogen en commentaar toestaan",

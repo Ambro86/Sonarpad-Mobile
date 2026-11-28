@@ -1,4 +1,6 @@
 {
+  "documentsSortByDateAdded": "Sort by date added",
+  "documentsSortedByDateAdded": "Documents sorted by date added, newest first.",
   "hideVideoControls": "Hide video controls",
   "showVideoControls": "Show video controls",
   "audioDescriptionDialogueOverlap": "Allow audio descriptions during dialogue and commentary",

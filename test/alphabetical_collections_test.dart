@@ -60,7 +60,7 @@ void main() {
                     name: name,
                     path: 'saved:librivox:$name',
                     extension: 'librivox',
-                    addedAt: DateTime(2026),
+                    addedAt: DateTime(2026, 1, name == 'anna' ? 1 : 2),
                     parentId: parent,
                   ),
                 );
@@ -201,6 +201,40 @@ void main() {
                 : 'Ordinamento alfabetico completato.';
         expect(tester.takeAnnouncements().map((a) => a.message), [expectedMessage]);
         expect(await tester.runAsync(savedNames), ['anna', 'Beta', 'Zeta']);
+        if (collection == 'tv' || collection == 'descriptions') {
+          final last = rows().firstWhere((r) => r.title == 'Zeta');
+          for (final ids in [
+            last.actions.map((a) => a.id),
+            last.visualActions.map((a) => a.id),
+          ]) {
+            expect(ids, containsAll(['move_up', 'move_position']));
+            expect(ids, isNot(contains('move_down')));
+          }
+          await tester.runAsync(() async {
+            await list.onEvent!(AccessibleListEvent(
+              type: 'customAction', id: last.id, action: 'move_up',
+            ));
+          });
+          await tester.pumpAndSettle();
+          expect(await tester.runAsync(savedNames), ['anna', 'Zeta', 'Beta']);
+        }
+        if (collection == 'documents') {
+          const action = 'sort_by_date_added';
+          expect(row.actions.singleWhere((a) => a.id == action).label,
+              'Ordina per data di aggiunta');
+          expect(row.visualActions.singleWhere((a) => a.id == action).icon,
+              'calendar');
+          await tester.runAsync(() async {
+            await list.onEvent!(AccessibleListEvent(
+              type: 'customAction', id: row.id, action: action,
+            ));
+            await Future<void>.delayed(const Duration(milliseconds: 400));
+          });
+          await tester.pumpAndSettle();
+          expect(await tester.runAsync(savedNames), ['Beta', 'Zeta', 'anna']);
+          expect(tester.takeAnnouncements().map((a) => a.message),
+              ['Documenti ordinati per data di aggiunta, dal più recente.']);
+        }
         await tester.pumpWidget(const SizedBox());
       },
     );

@@ -6,6 +6,7 @@ import 'dart:developer' as dev;
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -695,10 +696,18 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     final globalList = List<DocumentItem>.from(_service.documents);
     final globalCurrentIndex = globalList.indexWhere((d) => d.id == doc.id);
 
-    if (action == _DocumentAction.sortAlphabetically) {
-      final sorted = await reorderFavorites(context, displayed, currentIndex,
-          'sort_favorites', (item) => item.displayName);
-      if (sorted == null) return;
+    if (action == _DocumentAction.sortAlphabetically ||
+        action == _DocumentAction.sortByDateAdded) {
+      final byDate = action == _DocumentAction.sortByDateAdded;
+      var sorted = displayed;
+      if (byDate) {
+        mergeSort(sorted, compare: (a, b) => b.addedAt.compareTo(a.addedAt));
+      } else {
+        final result = await reorderFavorites(context, displayed, currentIndex,
+            'sort_favorites', (item) => item.displayName);
+        if (result == null) return;
+        sorted = result;
+      }
       final ids = displayed.map((item) => item.id).toSet();
       var next = 0;
       for (var i = 0; i < globalList.length; i++) {
@@ -707,7 +716,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       await _service.saveAll(globalList);
       if (mounted) {
         setState(() {});
-        showStatusMessage(context, l10n.alphabeticalSortCompleted);
+        showStatusMessage(context, byDate
+            ? l10n.documentsSortedByDateAdded
+            : l10n.alphabeticalSortCompleted);
       }
     } else if (action == _DocumentAction.moveUp && currentIndex > 0) {
       final targetDoc = displayed[currentIndex - 1];
@@ -1882,6 +1893,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       final folderIndex = folderDocs.indexWhere((item) => item.id == doc.id);
       final actions = <AccessibleCustomAction>[
         if (folderDocs.length > 1) AccessibleCustomAction(id: 'sort_favorites', label: l10n.favoritesSortAlphabetically),
+        if (folderDocs.length > 1) AccessibleCustomAction(id: 'sort_by_date_added', label: l10n.documentsSortByDateAdded),
         if (_canTranslateDocument(doc))
           AccessibleCustomAction(id: 'translate', label: l10n.translateDocument),
         if (_canTranslateDocument(doc) || _isLocalMediaDocument(doc))
@@ -1928,6 +1940,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         actions: actions,
         visualActions: [
           if (folderDocs.length > 1) AccessibleVisualAction(id: 'sort_favorites', label: l10n.favoritesSortAlphabetically, icon: 'list'),
+          if (folderDocs.length > 1) AccessibleVisualAction(id: 'sort_by_date_added', label: l10n.documentsSortByDateAdded, icon: 'calendar'),
           if (_canTranslateDocument(doc))
             AccessibleVisualAction(id: 'translate', label: l10n.translateDocument, icon: 'translate'),
           if (_canTranslateDocument(doc) || _isLocalMediaDocument(doc))
@@ -1972,6 +1985,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         } else if (event.type == 'customAction') {
           switch (event.action) {
             case 'sort_favorites': await _handleAction(_DocumentAction.sortAlphabetically, doc); break;
+            case 'sort_by_date_added': await _handleAction(_DocumentAction.sortByDateAdded, doc); break;
             case 'translate': await _translateDocument(doc); break;
             case 'split_document': await _splitDocument(doc); break;
             case 'select': await _selectDocuments(initialDocumentId: doc.id); break;
@@ -2258,6 +2272,8 @@ class _DocumentTile extends StatelessWidget {
       customSemanticsActions: {
           if (!isFirst || !isLast)
             CustomSemanticsAction(label: l10n.favoritesSortAlphabetically): () => onAction(_DocumentAction.sortAlphabetically),
+          if (!isFirst || !isLast)
+            CustomSemanticsAction(label: l10n.documentsSortByDateAdded): () => onAction(_DocumentAction.sortByDateAdded),
           CustomSemanticsAction(label: l10n.translateDocument): ?onTranslate,
           CustomSemanticsAction(label: _splitLabel(doc, l10n)): ?onSplit,
           CustomSemanticsAction(
@@ -2402,6 +2418,12 @@ class _DocumentTile extends StatelessWidget {
                       icon: const Icon(Icons.sort_by_alpha),
                       onPressed: () => onAction(_DocumentAction.sortAlphabetically),
                     ),
+                  if (!isFirst || !isLast)
+                    ExcludeSemantics(child: IconButton(
+                      tooltip: l10n.documentsSortByDateAdded,
+                      icon: const Icon(Icons.calendar_today),
+                      onPressed: () => onAction(_DocumentAction.sortByDateAdded),
+                    )),
                   // Pulsante rimuovi
                   ExcludeSemantics(
                     child: Semantics(
@@ -2440,7 +2462,7 @@ class _AudiobookExportProgressUi {
   final double? value;
 }
 
-enum _DocumentAction { moveUp, moveDown, moveToPosition, sortAlphabetically }
+enum _DocumentAction { moveUp, moveDown, moveToPosition, sortAlphabetically, sortByDateAdded }
 
 enum _ExportAction { saveInSonarpad, share, close }
 

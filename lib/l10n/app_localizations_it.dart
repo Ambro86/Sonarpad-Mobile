@@ -9,6 +9,13 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
+  String get documentsSortByDateAdded => 'Ordina per data di aggiunta';
+
+  @override
+  String get documentsSortedByDateAdded =>
+      'Documenti ordinati per data di aggiunta, dal più recente.';
+
+  @override
   String get hideVideoControls => 'Nascondi controlli video';
 
   @override

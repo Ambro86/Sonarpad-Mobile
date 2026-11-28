@@ -1,4 +1,6 @@
 {
+  "documentsSortByDateAdded": "Eklenme tarihine göre sırala",
+  "documentsSortedByDateAdded": "Belgeler eklenme tarihine göre en yeniden en eskiye sıralandı.",
   "hideVideoControls": "Video denetimlerini gizle",
   "showVideoControls": "Video denetimlerini göster",
   "audioDescriptionDialogueOverlap": "Diyalog ve spiker anlatımı sırasında sesli betimlemeye izin ver",
