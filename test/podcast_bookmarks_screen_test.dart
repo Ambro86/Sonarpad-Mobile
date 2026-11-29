@@ -1,3 +1,7 @@
+import 'dart:io';
+// ignore: depend_on_referenced_packages
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'document_zip_import_test.dart' show ZipPaths;
 import 'package:sonarpad_mobile_starter/services/app_settings_service.dart';
 import 'package:sonarpad_mobile_starter/models/document_item.dart';
 import 'package:sonarpad_mobile_starter/services/document_library_service.dart';
@@ -59,6 +63,77 @@ void main() {
       expect(await settings.mediaBookmarks(), isEmpty);
     },
   );
+  testWidgets('manage folder and ZIP bookmarks independently of individual files', (tester) async {
+    final root = await tester.runAsync(() => Directory.systemTemp.createTemp('manager-folders-'));
+    final provider = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = ZipPaths(root!.path);
+    addTearDown(() async {
+      PathProviderPlatform.instance = provider;
+      await root.delete(recursive: true);
+    });
+    await tester.runAsync(() async {
+      await File('${root.path}/Libro B.zip').create();
+      await File('${root.path}/parte.mp3').create();
+    });
+    Future<void> waitForRows(bool Function(List<AccessibleListRow>) ready) async {
+      for (var i = 0; i < 100; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.pump(const Duration(milliseconds: 50));
+        final views = tester.widgetList<UniversalAccessibleList>(find.byType(UniversalAccessibleList));
+        if (views.any((view) => ready(view.sections.single.rows))) return;
+      }
+      fail('Bookmark list did not reload');
+    }
+    final library = [
+      DocumentItem(id: 'folder', name: 'Libro A', path: '', extension: 'folder',
+          isFolder: true, addedAt: DateTime(2026)),
+      DocumentItem(id: 'zip', name: 'Libro B.zip', path: 'Libro B.zip', extension: 'zip',
+          addedAt: DateTime(2026)),
+      DocumentItem(id: 'part', name: 'Parte 3.mp3', path: 'parte.mp3', extension: 'mp3',
+          addedAt: DateTime(2026)),
+    ];
+    SharedPreferences.setMockInitialValues({
+      'document_library_v1': DocumentItem.listToJsonString(library),
+      'document_folder_bookmark_folder': ['document_media:part', '61123'],
+      'document_folder_bookmark_zip': ['document_media:part', '72000'],
+      'bookmark_document_media:part': 5,
+    });
+    final settings = AppSettingsService();
+    await settings.setAutoBookmarkEnabled(false);
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('it'), localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const PodcastBookmarksScreen(includeDocuments: true),
+    ));
+    await waitForRows((rows) => rows.any((r) => r.id == 'folder:folder'));
+    AccessibleListRow row(String id) => tester.widget<UniversalAccessibleList>(find.byType(UniversalAccessibleList))
+        .sections.single.rows.singleWhere((r) => r.id == id);
+    expect(row('folder:folder').title, 'Cartella · Libro A');
+    expect(row('folder:zip').title, 'ZIP · Libro B');
+    expect(row('folder:folder').subtitle, 'Parte 3 · 0:01:01');
+    expect(row('folder:folder').visualActions.single.id, 'remove');
+    for (final confirm in [false, true]) {
+      final remove = row('folder:folder').onCustomAction!('remove');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(confirm ? 'Elimina' : 'Annulla'));
+      await tester.pumpAndSettle();
+      if (confirm) await waitForRows((rows) => !rows.any((r) => r.id == 'folder:folder'));
+      await remove;
+      final stored = await settings.folderBookmarks(includeDisabled: true);
+      expect(stored.containsKey('folder'), !confirm);
+      expect(stored['zip']!.position.inSeconds, 72);
+      expect(await settings.getMediaBookmark('document_media:part'), 5);
+    }
+    final clear = row('delete_all_bookmarks').onActivate!();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Elimina'));
+    await tester.pumpAndSettle();
+    await waitForRows((rows) => rows.any((r) => r.id == 'empty'));
+    await clear;
+    expect(await settings.folderBookmarks(includeDisabled: true), isEmpty);
+    expect(row('empty').title, isNotEmpty);
+  });
+
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     testWidgets(
       'all bookmarks removes only the chosen document position $platform',

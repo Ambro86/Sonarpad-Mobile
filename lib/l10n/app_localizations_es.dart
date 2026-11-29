@@ -9,6 +9,18 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get goToPreviousFile => 'Ir al archivo anterior';
+
+  @override
+  String get goToNextFile => 'Ir al archivo siguiente';
+
+  @override
+  String get playEntireFolder => 'Reproducir toda la carpeta';
+
+  @override
+  String get resumeFolderPlayback => 'Continuar la reproducción de la carpeta';
+
+  @override
   String get documentsSortByDateAdded => 'Ordenar por fecha de incorporación';
 
   @override

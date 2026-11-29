@@ -31,7 +31,7 @@ void main() {
       source,
       contains('if (!_isRemoteAudioDocument(doc) && !_isLocalMediaDocument(doc))'),
     );
-    expect(source, contains('_localMediaDocumentExtensions'));
+    expect(source, contains('localMediaDocumentExtensions'));
     expect(source, contains('.contains(doc.extension.toLowerCase())'));
   });
 }

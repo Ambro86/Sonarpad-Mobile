@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:developer' as dev;
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:archive/archive_io.dart';
 import 'package:crypto/crypto.dart';
+import 'package:collection/collection.dart' show compareNatural;
 import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -16,6 +18,43 @@ import '../utils/document_unicode_normalizer.dart';
 import 'rar_document_archive.dart';
 import 'document_media_split_service.dart';
 import 'media_join_service.dart';
+
+const Set<String> audioDocumentExtensions = {
+  'mp3',
+  'm4a',
+  'm4b',
+  'aac',
+  'wav',
+  'ogg',
+  'flac',
+};
+
+// Keep this aligned with the video formats accepted by Media Cutter. Files
+// saved in Sonarpad Documents must remain media items instead of being opened
+// by the text document reader.
+const Set<String> videoDocumentExtensions = {
+  'mp4',
+  'avi',
+  'mov',
+  'mkv',
+  'm4v',
+  'webm',
+  'mpg',
+  'mpeg',
+  'ts',
+  'm2ts',
+  'mts',
+  'wmv',
+  'asf',
+  'flv',
+  'vob',
+  '3gp',
+};
+
+const Set<String> localMediaDocumentExtensions = {
+  ...audioDocumentExtensions,
+  ...videoDocumentExtensions,
+};
 
 class DocumentRenameConflictException implements Exception {
   const DocumentRenameConflictException();
@@ -138,6 +177,62 @@ class DocumentLibraryService {
     return doc;
   }
 
+  List<DocumentItem> folderMedia(String folderId) {
+    final children = <String?, List<DocumentItem>>{};
+    for (final doc in _documents) {
+      (children[doc.parentId] ??= []).add(doc);
+    }
+    final visited = <String>{};
+    final result = <DocumentItem>[];
+    void collect(String id) {
+      if (!visited.add(id)) return;
+      final entries = children[id] ?? [];
+      entries.sort((a, b) {
+        final cmp = compareNatural(a.name.toLowerCase(), b.name.toLowerCase());
+        return cmp != 0 ? cmp : a.id.compareTo(b.id);
+      });
+      for (final item in entries) {
+        if (item.isFolder) {
+          collect(item.id);
+        } else if (localMediaDocumentExtensions.contains(item.extension.toLowerCase())) {
+          result.add(item);
+        }
+      }
+    }
+    collect(folderId);
+    return result;
+  }
+
+  static List<String> _archiveParts(ArchiveFile file) {
+    final path = file.name.replaceAll('\\', '/');
+    final parts = path.split('/').where((part) => part.isNotEmpty && part != '.').toList();
+    if (path.startsWith('/') || RegExp(r'^[A-Za-z]:').hasMatch(path) ||
+        parts.contains('..') || parts.any((part) => part.contains('\x00'))) {
+      throw const FormatException('Invalid ZIP path');
+    }
+    if (parts.isEmpty || parts.any((part) => part.startsWith('.') || part == '__MACOSX')) return [];
+    if ((file.mode & 0xf000) == 0xa000) return [];
+    return parts;
+  }
+
+  Future<bool> zipContainsMedia(DocumentItem doc) async {
+    final path = await resolveFilePath(doc);
+    return Isolate.run(() => _zipFileContainsMedia(path));
+  }
+
+  static Future<bool> _zipFileContainsMedia(String path) async {
+    final input = InputFileStream(path);
+    try {
+      return ZipDecoder().decodeBuffer(input).any((entry) {
+        final parts = _archiveParts(entry);
+        return entry.isFile && parts.isNotEmpty &&
+            localMediaDocumentExtensions.contains(p.extension(parts.last).toLowerCase().replaceFirst('.', ''));
+      });
+    } finally {
+      await input.close();
+    }
+  }
+
   /// Saved archives retain their original ZIP and reuse an extracted library
   /// subtree on subsequent opens, rather than opening binary data as text.
   Future<DocumentItem> openZip(DocumentItem document) async {
@@ -178,14 +273,8 @@ class DocumentLibraryService {
       {String? parentId, Future<List<int>> Function(ArchiveFile)? readContent}) async {
     final entries = <({ArchiveFile file, List<String> parts})>[];
     for (final file in archive) {
-      final path = file.name.replaceAll('\\', '/');
-      final parts = path.split('/').where((part) => part.isNotEmpty && part != '.').toList();
-      if (path.startsWith('/') || RegExp(r'^[A-Za-z]:').hasMatch(path) ||
-          parts.contains('..') || parts.any((part) => part.contains('\x00'))) {
-        throw const FormatException('Invalid ZIP path');
-      }
-      if (parts.isEmpty || parts.any((part) => part.startsWith('.') || part == '__MACOSX')) continue;
-      if ((file.mode & 0xf000) == 0xa000) continue;
+      final parts = _archiveParts(file);
+      if (parts.isEmpty) continue;
       entries.add((file: file, parts: parts));
     }
     // Our folder exports already include their root directory.

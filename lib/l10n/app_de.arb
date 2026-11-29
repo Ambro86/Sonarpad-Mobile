@@ -1,4 +1,8 @@
 {
+  "goToPreviousFile": "Zur vorherigen Datei",
+  "goToNextFile": "Zur nächsten Datei",
+  "playEntireFolder": "Gesamten Ordner abspielen",
+  "resumeFolderPlayback": "Ordnerwiedergabe fortsetzen",
   "documentsSortByDateAdded": "Nach Hinzufügedatum sortieren",
   "documentsSortedByDateAdded": "Dokumente nach Hinzufügedatum sortiert, neueste zuerst.",
   "hideVideoControls": "Videosteuerung ausblenden",

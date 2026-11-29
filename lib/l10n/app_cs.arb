@@ -1,4 +1,8 @@
 {
+  "goToPreviousFile": "Přejít na předchozí soubor",
+  "goToNextFile": "Přejít na další soubor",
+  "playEntireFolder": "Přehrát celou složku",
+  "resumeFolderPlayback": "Pokračovat v přehrávání složky",
   "documentsSortByDateAdded": "Seřadit podle data přidání",
   "documentsSortedByDateAdded": "Dokumenty jsou seřazeny podle data přidání od nejnovějších.",
   "hideVideoControls": "Skrýt ovládání videa",

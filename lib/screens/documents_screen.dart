@@ -51,45 +51,8 @@ import 'poetrydb_screen.dart';
 import 'podcast_episode_player_screen.dart';
 import '../utils/status_message.dart';
 
-const Set<String> _audioDocumentExtensions = {
-  'mp3',
-  'm4a',
-  'm4b',
-  'aac',
-  'wav',
-  'ogg',
-  'flac',
-};
-
-// Keep this aligned with the video formats accepted by Media Cutter. Files
-// saved in Sonarpad Documents must remain media items instead of being opened
-// by the text document reader.
-const Set<String> _videoDocumentExtensions = {
-  'mp4',
-  'avi',
-  'mov',
-  'mkv',
-  'm4v',
-  'webm',
-  'mpg',
-  'mpeg',
-  'ts',
-  'm2ts',
-  'mts',
-  'wmv',
-  'asf',
-  'flv',
-  'vob',
-  '3gp',
-};
-
-const Set<String> _localMediaDocumentExtensions = {
-  ..._audioDocumentExtensions,
-  ..._videoDocumentExtensions,
-};
-
 String _splitLabel(DocumentItem doc, AppLocalizations l) =>
-    _localMediaDocumentExtensions.contains(doc.extension.toLowerCase()) ? l.splitMediaFile : l.splitDocument;
+    localMediaDocumentExtensions.contains(doc.extension.toLowerCase()) ? l.splitMediaFile : l.splitDocument;
 
 /// Schermata libreria documenti.
 /// Permette di aggiungere file dal dispositivo (PDF, DOCX, EPUB, TXT, ecc.)
@@ -117,6 +80,73 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       AccessibleListController(debugName: 'documents');
   final _photoImport = const PhotoLibraryImportService();
   bool _loading = true;
+  final _zipMedia = <String, bool>{};
+  Map<String, ({String mediaId, Duration position})> _folderBookmarks = {};
+  late final StreamSubscription<String> _folderRemoval;
+  bool _openingFolderPlayer = false;
+
+  bool _canPlayFolder(DocumentItem doc) {
+    if (doc.isFolder) return _service.folderMedia(doc.id).isNotEmpty;
+    if (doc.extension.toLowerCase() != 'zip') return false;
+    if (_service.documents.any((item) => item.parentId == doc.id && item.isFolder)) {
+      return _service.folderMedia(doc.id).isNotEmpty;
+    }
+    if (!_zipMedia.containsKey(doc.id)) {
+      _zipMedia[doc.id] = false;
+      unawaited(_checkZipMedia(doc));
+    }
+    return _zipMedia[doc.id]!;
+  }
+
+  Future<void> _checkZipMedia(DocumentItem doc) async {
+    try {
+      final contains = await _service.zipContainsMedia(doc);
+      if (mounted && contains) setState(() => _zipMedia[doc.id] = true);
+    } catch (error) {
+      await AppLogger.log('Documents: ZIP media listing failed: ${error.runtimeType}');
+    }
+  }
+
+  bool _canResumeFolder(DocumentItem doc) {
+    final bookmark = _folderBookmarks[doc.id];
+    return bookmark != null && _service.folderMedia(doc.id)
+        .any((file) => 'document_media:${file.id}' == bookmark.mediaId);
+  }
+
+  Future<void> _playFolder(DocumentItem doc, {bool resume = false}) async {
+    if (_openingFolderPlayer) return;
+    _openingFolderPlayer = true;
+    try {
+      if (!doc.isFolder && !await _authorizeDocumentOpen(doc)) return;
+      final root = doc.isFolder ? doc : await _service.openZip(doc);
+      final files = _service.folderMedia(root.id);
+      final tracks = <PodcastEpisode>[];
+      for (final file in files) {
+        if (file.isPasswordProtected && !await _authorizeDocumentOpen(file)) return;
+        final path = await _service.resolveFilePath(file);
+        tracks.add(PodcastEpisode(id: 'document_media:${file.id}', title: file.displayName,
+            description: file.displayName, audioUrl: Uri.file(path).toString()));
+      }
+      final bookmark = resume ? (await AppSettingsService().folderBookmarks())[doc.id] : null;
+      final index = tracks.indexWhere((track) => track.id == bookmark?.mediaId);
+      if (!mounted || tracks.isEmpty) return;
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        settings: const RouteSettings(name: '/documents/media_player'),
+        builder: (_) => PodcastEpisodePlayerScreen(episode: tracks[index < 0 ? 0 : index],
+            localDocument: true, folderTracks: tracks, folderId: doc.id,
+            previousEpisodeLabel: AppLocalizations.of(context).goToPreviousFile,
+            nextEpisodeLabel: AppLocalizations.of(context).goToNextFile,
+            folderIndex: index < 0 ? 0 : index,
+            initialPlaybackPosition: index < 0 ? Duration.zero : bookmark!.position),
+      ));
+      if (mounted) await _load();
+    } catch (error) {
+      if (mounted) _showSnack(AppLocalizations.of(context).technicalErrorGeneric);
+      await AppLogger.log('Documents: folder playback failed: ${error.runtimeType}');
+    } finally {
+      _openingFolderPlayer = false;
+    }
+  }
   String? _errorMessage;
 
   List<DocumentItem> get _displayedDocs =>
@@ -215,6 +245,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
   @override
   void dispose() {
+    _folderRemoval.cancel();
     _searchController.dispose();
     _searchFocusNode.dispose();
     super.dispose();
@@ -265,6 +296,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   @override
   void initState() {
     super.initState();
+    _folderRemoval = AppSettingsService().folderBookmarkRemoved.listen((id) {
+      if (mounted && _folderBookmarks.containsKey(id)) {
+        setState(() => _folderBookmarks.remove(id));
+      }
+    });
     _load().then((_) {
       if (mounted && widget.initialArchive != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -277,6 +313,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   Future<void> _load() async {
     try {
       await _service.load();
+      _folderBookmarks = await AppSettingsService().folderBookmarks();
       if (_service.documents.isEmpty) {
         await _service.recoverVisibleDocuments(_allowedExtensions);
       }
@@ -1852,12 +1889,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
   bool _isLocalVideoDocument(DocumentItem doc) {
     final ext = doc.extension.toLowerCase();
-    return _videoDocumentExtensions.contains(ext);
+    return videoDocumentExtensions.contains(ext);
   }
 
   bool _isLocalMediaDocument(DocumentItem doc) {
     final ext = doc.extension.toLowerCase();
-    return _localMediaDocumentExtensions.contains(ext);
+    return localMediaDocumentExtensions.contains(ext);
   }
 
 
@@ -1891,7 +1928,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     for (var index = 0; index < docs.length; index++) {
       final doc = docs[index];
       final folderIndex = folderDocs.indexWhere((item) => item.id == doc.id);
+      final canPlay = _canPlayFolder(doc);
+      final canResume = canPlay && _canResumeFolder(doc);
       final actions = <AccessibleCustomAction>[
+        if (canResume) AccessibleCustomAction(id: 'resume_folder', label: l10n.resumeFolderPlayback),
+        if (canPlay) AccessibleCustomAction(id: 'play_folder', label: l10n.playEntireFolder),
         if (folderDocs.length > 1) AccessibleCustomAction(id: 'sort_favorites', label: l10n.favoritesSortAlphabetically),
         if (folderDocs.length > 1) AccessibleCustomAction(id: 'sort_by_date_added', label: l10n.documentsSortByDateAdded),
         if (_canTranslateDocument(doc))
@@ -1939,6 +1980,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         kind: 'action',
         actions: actions,
         visualActions: [
+          if (canResume) AccessibleVisualAction(id: 'resume_folder', label: l10n.resumeFolderPlayback, icon: 'play'),
+          if (canPlay) AccessibleVisualAction(id: 'play_folder', label: l10n.playEntireFolder, icon: 'playlist_play'),
           if (folderDocs.length > 1) AccessibleVisualAction(id: 'sort_favorites', label: l10n.favoritesSortAlphabetically, icon: 'list'),
           if (folderDocs.length > 1) AccessibleVisualAction(id: 'sort_by_date_added', label: l10n.documentsSortByDateAdded, icon: 'calendar'),
           if (_canTranslateDocument(doc))
@@ -1984,6 +2027,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           await _openDocument(doc);
         } else if (event.type == 'customAction') {
           switch (event.action) {
+            case 'play_folder': await _playFolder(doc); break;
+            case 'resume_folder': await _playFolder(doc, resume: true); break;
             case 'sort_favorites': await _handleAction(_DocumentAction.sortAlphabetically, doc); break;
             case 'sort_by_date_added': await _handleAction(_DocumentAction.sortByDateAdded, doc); break;
             case 'translate': await _translateDocument(doc); break;
@@ -2125,6 +2170,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                             doc: doc,
                             isFirst: isFirst,
                             isLast: isLast,
+                            onPlayFolder: _canPlayFolder(doc) ? () => _playFolder(doc) : null,
+                            onResumeFolder: _canResumeFolder(doc) ? () => _playFolder(doc, resume: true) : null,
                             onOpen: () => _openDocument(doc),
                             onSelect: doc.isFolder
                                 ? null
@@ -2169,6 +2216,8 @@ class _DocumentTile extends StatelessWidget {
   final DocumentItem doc;
   final bool isFirst;
   final bool isLast;
+  final VoidCallback? onPlayFolder;
+  final VoidCallback? onResumeFolder;
   final VoidCallback onOpen;
   final VoidCallback? onSelect;
   final VoidCallback onRemove;
@@ -2187,6 +2236,8 @@ class _DocumentTile extends StatelessWidget {
     required this.doc,
     required this.isFirst,
     required this.isLast,
+    this.onPlayFolder,
+    this.onResumeFolder,
     required this.onOpen,
     required this.onSelect,
     required this.onRemove,
@@ -2275,6 +2326,8 @@ class _DocumentTile extends StatelessWidget {
           if (!isFirst || !isLast)
             CustomSemanticsAction(label: l10n.documentsSortByDateAdded): () => onAction(_DocumentAction.sortByDateAdded),
           CustomSemanticsAction(label: l10n.translateDocument): ?onTranslate,
+          CustomSemanticsAction(label: l10n.resumeFolderPlayback): ?onResumeFolder,
+          CustomSemanticsAction(label: l10n.playEntireFolder): ?onPlayFolder,
           CustomSemanticsAction(label: _splitLabel(doc, l10n)): ?onSplit,
           CustomSemanticsAction(
               label: doc.isFolder
@@ -2291,7 +2344,7 @@ class _DocumentTile extends StatelessWidget {
           if (canShare) CustomSemanticsAction(label: l10n.share): onShare,
           if (doc.extension != 'librivox' &&
               doc.extension != 'archiveaudio' &&
-              !_localMediaDocumentExtensions
+              !localMediaDocumentExtensions
                   .contains(doc.extension.toLowerCase()))
             CustomSemanticsAction(label: doc.isFolder ? l10n.exportFolderZip : l10n.exportDocument): onExport,
           if (!isFirst)
@@ -2329,13 +2382,13 @@ class _DocumentTile extends StatelessWidget {
                       child: doc.isFolder
                           ? const Icon(Icons.folder,
                               color: Colors.white, size: 28)
-                          : _videoDocumentExtensions
+                          : videoDocumentExtensions
                                   .contains(doc.extension.toLowerCase())
                               ? const Icon(Icons.videocam,
                                   color: Colors.white, size: 28)
                               : doc.extension == 'librivox' ||
                                       doc.extension == 'archiveaudio' ||
-                                      _audioDocumentExtensions
+                                      audioDocumentExtensions
                                           .contains(doc.extension.toLowerCase())
                                   ? const Icon(Icons.headphones,
                                       color: Colors.white, size: 28)
@@ -2373,6 +2426,12 @@ class _DocumentTile extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (onResumeFolder != null)
+                    IconButton(onPressed: onResumeFolder, icon: const Icon(Icons.play_circle),
+                      tooltip: l10n.resumeFolderPlayback),
+                  if (onPlayFolder != null)
+                    IconButton(onPressed: onPlayFolder, icon: const Icon(Icons.playlist_play),
+                      tooltip: l10n.playEntireFolder),
                   if (!doc.isFolder && onSelect != null)
                     ExcludeSemantics(
                       child: IconButton(

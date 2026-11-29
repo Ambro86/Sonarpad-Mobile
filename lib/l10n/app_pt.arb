@@ -1,4 +1,8 @@
 {
+  "goToPreviousFile": "Ir para o ficheiro anterior",
+  "goToNextFile": "Ir para o ficheiro seguinte",
+  "playEntireFolder": "Reproduzir toda a pasta",
+  "resumeFolderPlayback": "Continuar a reprodução da pasta",
   "documentsSortByDateAdded": "Ordenar por data de adição",
   "documentsSortedByDateAdded": "Documentos ordenados por data de adição, do mais recente para o mais antigo.",
   "hideVideoControls": "Ocultar controlos de vídeo",

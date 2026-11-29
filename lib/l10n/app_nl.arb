@@ -1,4 +1,8 @@
 {
+  "goToPreviousFile": "Ga naar het vorige bestand",
+  "goToNextFile": "Ga naar het volgende bestand",
+  "playEntireFolder": "Hele map afspelen",
+  "resumeFolderPlayback": "Afspelen van map hervatten",
   "documentsSortByDateAdded": "Sorteren op datum van toevoegen",
   "documentsSortedByDateAdded": "Documenten gesorteerd op datum van toevoegen, nieuwste eerst.",
   "hideVideoControls": "Videobediening verbergen",

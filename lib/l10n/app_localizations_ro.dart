@@ -9,6 +9,18 @@ class AppLocalizationsRo extends AppLocalizations {
   AppLocalizationsRo([String locale = 'ro']) : super(locale);
 
   @override
+  String get goToPreviousFile => 'Mergi la fișierul anterior';
+
+  @override
+  String get goToNextFile => 'Mergi la fișierul următor';
+
+  @override
+  String get playEntireFolder => 'Redă întregul dosar';
+
+  @override
+  String get resumeFolderPlayback => 'Reia redarea dosarului';
+
+  @override
   String get documentsSortByDateAdded => 'Sortează după data adăugării';
 
   @override

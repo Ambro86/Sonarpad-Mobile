@@ -9,6 +9,18 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get goToPreviousFile => 'Önceki dosyaya git';
+
+  @override
+  String get goToNextFile => 'Sonraki dosyaya git';
+
+  @override
+  String get playEntireFolder => 'Klasörün tamamını oynat';
+
+  @override
+  String get resumeFolderPlayback => 'Klasörü oynatmaya devam et';
+
+  @override
   String get documentsSortByDateAdded => 'Eklenme tarihine göre sırala';
 
   @override

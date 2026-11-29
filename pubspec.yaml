@@ -36,6 +36,7 @@ dependencies:
   unrar:
     path: third_party/unrar
   image: ^4.0.17
+  collection: ^1.19.1
   archive: ^3.6.1
   epubx: ^4.0.0
   uuid: ^4.5.3

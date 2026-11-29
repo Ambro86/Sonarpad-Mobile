@@ -122,6 +122,30 @@ abstract class AppLocalizations {
     Locale('zh', 'CN'),
   ];
 
+  /// No description provided for @goToPreviousFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai al file precedente'**
+  String get goToPreviousFile;
+
+  /// No description provided for @goToNextFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai al file successivo'**
+  String get goToNextFile;
+
+  /// No description provided for @playEntireFolder.
+  ///
+  /// In it, this message translates to:
+  /// **'Riproduci intera cartella'**
+  String get playEntireFolder;
+
+  /// No description provided for @resumeFolderPlayback.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua la riproduzione della cartella'**
+  String get resumeFolderPlayback;
+
   /// No description provided for @documentsSortByDateAdded.
   ///
   /// In it, this message translates to:

@@ -9,6 +9,18 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get goToPreviousFile => 'Přejít na předchozí soubor';
+
+  @override
+  String get goToNextFile => 'Přejít na další soubor';
+
+  @override
+  String get playEntireFolder => 'Přehrát celou složku';
+
+  @override
+  String get resumeFolderPlayback => 'Pokračovat v přehrávání složky';
+
+  @override
   String get documentsSortByDateAdded => 'Seřadit podle data přidání';
 
   @override

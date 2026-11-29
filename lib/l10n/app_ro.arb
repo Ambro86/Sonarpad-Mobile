@@ -1,4 +1,8 @@
 {
+  "goToPreviousFile": "Mergi la fișierul anterior",
+  "goToNextFile": "Mergi la fișierul următor",
+  "playEntireFolder": "Redă întregul dosar",
+  "resumeFolderPlayback": "Reia redarea dosarului",
   "documentsSortByDateAdded": "Sortează după data adăugării",
   "documentsSortedByDateAdded": "Documentele au fost sortate după data adăugării, începând cu cel mai recent.",
   "hideVideoControls": "Ascunde comenzile video",

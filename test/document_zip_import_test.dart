@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:sonarpad_mobile_starter/services/document_library_service.dart';
 import 'package:sonarpad_mobile_starter/services/document_folder_export_service.dart';
+import 'package:sonarpad_mobile_starter/services/app_settings_service.dart';
 
 class ZipPaths extends PathProviderPlatform {
   ZipPaths(this.root);
@@ -43,6 +44,32 @@ void main() {
     for (final file in files) { archive.addFile(file); }
     return File('${work.path}/Books.zip').writeAsBytes(ZipEncoder().encode(archive)!);
   }
+
+  test('saved ZIP and imported folder expose only ordered media, with stable IDs on reopen', () async {
+    final bytes = await File('assets/audio/effect_sources/old_radio_static.mp3').readAsBytes();
+    final archive = await zip([
+      for (final n in [10, 2, 1]) ArchiveFile('Disc/Part $n.mp3', bytes.length, bytes),
+      ArchiveFile('Disc/Notes.txt', 1, [65]),
+    ]);
+    final saved = await service.importFile(archive);
+    await service.add(saved);
+    expect(await service.zipContainsMedia(saved), isTrue);
+    final folder = await service.openZip(saved);
+    final files = service.folderMedia(folder.id);
+    expect(files.map((f) => f.name), ['Part 1.mp3', 'Part 2.mp3', 'Part 10.mp3']);
+    final reloaded = DocumentLibraryService();
+    await reloaded.openZip(saved);
+    expect(reloaded.folderMedia(saved.id).map((f) => f.id), files.map((f) => f.id));
+    final other = await reloaded.createFolder('Other');
+    final note = await File('${work.path}/readme.txt').writeAsString('Notes');
+    await reloaded.add(await reloaded.importFile(note, parentId: other.id));
+    expect(reloaded.folderMedia(other.id), isEmpty);
+    for (final name in ['audio.mp3', 'audio2.mp3']) {
+      final item = await reloaded.importFile(File('assets/audio/effect_sources/old_radio_static.mp3'), originalName: name, parentId: other.id);
+      await reloaded.add(item);
+    }
+    expect(reloaded.folderMedia(other.id).map((f) => f.extension), ['mp3', 'mp3']);
+  });
 
   test('exported folder opens with audio, video, Unicode and empty subfolders', () async {
     final media = await File('${work.path}/source').writeAsBytes([0, 255, 4]);
@@ -104,6 +131,54 @@ void main() {
     await expectLater(service.importZip(file), throwsA(anything));
     expect(service.documents, isEmpty);
   });
+  testWidgets('Documents offers folder playback and resume as row actions and visual buttons', (tester) async {
+    late String folderId;
+    late String zipId;
+    late String emptyId;
+    await tester.runAsync(() async {
+      final archive = await zip([ArchiveFile('Part 1.mp3', 1, [0])]);
+      final saved = await service.importFile(archive);
+      await service.add(saved);
+      zipId = saved.id;
+      final folder = await service.importZip(archive);
+      folderId = folder.id;
+      final media = service.folderMedia(folder.id).single;
+      await AppSettingsService().saveFolderPlayback(folder.id, 'document_media:${media.id}',
+          media.name, const Duration(seconds: 3), finished: false);
+      emptyId = (await service.createFolder('Empty')).id;
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('en'), localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales, home: DocumentsScreen()));
+    });
+    for (var i = 0; i < 40; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+      await tester.pump();
+      final lists = tester.widgetList<UniversalAccessibleList>(find.byType(UniversalAccessibleList));
+      if (lists.any((v) => v.sections.expand((s) => s.rows).any((r) =>
+          r.id == zipId && r.actions.any((a) => a.id == 'play_folder')))) {
+        break;
+      }
+    }
+    final rows = tester.widget<UniversalAccessibleList>(find.byType(UniversalAccessibleList))
+        .sections.expand((section) => section.rows);
+    for (final id in [folderId, zipId, emptyId]) {
+      final row = rows.singleWhere((r) => r.id == id);
+      for (final actions in [row.actions.map((a) => a.id), row.visualActions.map((a) => a.id)]) {
+        expect(actions.contains('play_folder'), id != emptyId);
+        expect(actions.contains('resume_folder'), id == folderId);
+      }
+    }
+    expect(service.documents.where((doc) => doc.parentId == zipId), isEmpty);
+    await AppSettingsService().removeFolderBookmark(folderId);
+    await tester.pumpAndSettle();
+    final updated = tester.widget<UniversalAccessibleList>(find.byType(UniversalAccessibleList))
+        .sections.expand((section) => section.rows).singleWhere((row) => row.id == folderId);
+    expect(updated.actions.map((a) => a.id), contains('play_folder'));
+    expect(updated.actions.map((a) => a.id), isNot(contains('resume_folder')));
+    expect(updated.visualActions.map((a) => a.id), isNot(contains('resume_folder')));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('opening a saved ZIP navigates to Documents, never the reader', (tester) async {
     late String id;
     await tester.runAsync(() async {

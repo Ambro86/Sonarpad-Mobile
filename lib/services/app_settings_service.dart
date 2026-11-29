@@ -1,3 +1,4 @@
+import 'dart:async';
 import '../tts/gemini_tts_bridge.dart';
 import 'podcast_bookmarks_service.dart';
 import 'collection_storage.dart';
@@ -881,6 +882,46 @@ class AppSettingsService {
     result.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
     return result;
   }
+
+  static const _folderBookmarkPrefix = 'document_folder_bookmark_';
+  static final _folderBookmarkRemoved = StreamController<String>.broadcast();
+  Stream<String> get folderBookmarkRemoved => _folderBookmarkRemoved.stream;
+
+  Future<void> removeFolderBookmark(String id) => CollectionStorage.run(() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('$_folderBookmarkPrefix$id');
+    _folderBookmarkRemoved.add(id);
+  });
+
+  Future<Map<String, ({String mediaId, Duration position})>> folderBookmarks({
+    bool includeDisabled = false,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final result = <String, ({String mediaId, Duration position})>{};
+    if (!includeDisabled && !(prefs.getBool(_autoBookmarkKey) ?? true)) return result;
+    for (final key in prefs.getKeys().where((key) => key.startsWith(_folderBookmarkPrefix))) {
+      final value = prefs.getStringList(key);
+      if (value == null || value.length != 2) continue;
+      final ms = int.tryParse(value[1]);
+      if (ms != null && ms >= 0) {
+        result[key.substring(_folderBookmarkPrefix.length)] = (mediaId: value.first, position: Duration(milliseconds: ms));
+      }
+    }
+    return result;
+  }
+
+  Future<void> saveFolderPlayback(String folderId, String mediaId, String title,
+      Duration position, {required bool finished}) => CollectionStorage.run(() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!(prefs.getBool(_autoBookmarkKey) ?? true)) return;
+    final key = '$_folderBookmarkPrefix$folderId';
+    if (finished) {
+      await prefs.remove(key);
+    } else {
+      await prefs.setStringList(key, [mediaId, position.inMilliseconds.toString()]);
+    }
+    await saveMediaBookmark(mediaId, finished ? 0 : position.inSeconds, title: title);
+  });
 
   Future<int?> getMediaBookmark(String id) async {
     if (id.startsWith(PodcastBookmarksService.prefix)) {

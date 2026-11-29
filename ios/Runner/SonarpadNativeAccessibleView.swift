@@ -1659,6 +1659,7 @@ final class SonarpadNativeListView: NSObject, FlutterPlatformView, UITableViewDa
     case "lock": return "lock"
     case "lock_open": return "lock.open"
     case "play": return "play.fill"
+    case "playlist_play": return "music.note.list"
     case "record": return "record.circle"
     case "select": return "checkmark.square"
     default: return "ellipsis.circle"

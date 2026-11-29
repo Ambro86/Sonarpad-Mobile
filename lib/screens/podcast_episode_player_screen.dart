@@ -68,11 +68,17 @@ class PodcastEpisodePlayerScreen extends StatefulWidget {
     this.autoNavigateNext = false,
     this.extraActions = const <PodcastPlayerExtraAction>[],
     this.initialPlaybackPosition,
+    this.folderId,
+    this.folderTracks = const [],
+    this.folderIndex = 0,
   });
 
   final PodcastEpisode episode;
   final bool localDocument;
   final Duration? initialPlaybackPosition;
+  final String? folderId;
+  final List<PodcastEpisode> folderTracks;
+  final int folderIndex;
   final MediaPlaybackSpeedCategory speedCategory;
   final bool isVideoSupported;
   final bool startWithVideo;
@@ -690,6 +696,13 @@ class _PodcastEpisodePlayerScreenState
 
   Future<void> _loadEpisodeAudio(AppLocalizations l10n) async {
     final episode = _episode;
+    if (widget.folderId != null) {
+      await _audio.setUrl(episode.audioUrl, title: episode.title, mediaId: episode.id,
+          folderId: widget.folderId, folderTracks: widget.folderTracks,
+          folderIndex: widget.folderIndex,
+          folderPosition: widget.initialPlaybackPosition ?? Duration.zero);
+      return;
+    }
     if (widget.speedCategory == MediaPlaybackSpeedCategory.podcasts &&
         PodcastBookmarksService.isUrl(episode.audioUrl)) {
       final uri = Uri.parse(episode.audioUrl);
@@ -855,12 +868,12 @@ class _PodcastEpisodePlayerScreenState
   bool get _canNavigatePrevious =>
       widget.showPreviousEpisodeAction &&
       widget.previousEpisodeLabel != null &&
-      _hasNavigablePrevious;
+      (widget.folderId != null ? _loaded && _audio.canSkipFolderFile(-1) : _hasNavigablePrevious);
 
   bool get _canNavigateNext =>
       widget.showNextEpisodeAction &&
       widget.nextEpisodeLabel != null &&
-      _hasNavigableNext;
+      (widget.folderId != null ? _loaded && _audio.canSkipFolderFile(1) : _hasNavigableNext);
 
   void _invalidateNativeQueuedNext() {
     ++_nativeQueueRevision;
@@ -993,12 +1006,14 @@ class _PodcastEpisodePlayerScreenState
     required bool silentFailure,
   }) async {
     final navigate = widget.navigateEpisode;
-    if (navigate == null || _loading || _refreshingEpisode ||
+    if ((navigate == null && widget.folderId == null) || _loading || _refreshingEpisode ||
         _changingPlaybackSpeed) {
       return;
     }
-    if (direction < 0 && !_hasNavigablePrevious) return;
-    if (direction > 0 && !_hasNavigableNext) return;
+    if (widget.folderId == null) {
+      if (direction < 0 && !_hasNavigablePrevious) return;
+      if (direction > 0 && !_hasNavigableNext) return;
+    }
     final pauseGeneration = _androidPauseGeneration;
     _invalidateNativeQueuedNext();
 
@@ -1010,7 +1025,11 @@ class _PodcastEpisodePlayerScreenState
       _error = null;
     });
     try {
-      final replacement = await navigate(direction);
+      if (widget.folderId != null) {
+        await _audio.skipFolderFile(direction);
+        return;
+      }
+      final replacement = await navigate!(direction);
       if (!mounted || replacement == null) return;
 
       await _saveVideoBookmark();
@@ -1332,6 +1351,13 @@ class _PodcastEpisodePlayerScreenState
       });
     }
     _nativeQueueIndexSubscription = _audio.currentIndexStream.listen((index) {
+      if (mounted && widget.folderId != null && index != null &&
+          index >= 0 && index < widget.folderTracks.length) {
+        setState(() {
+          _refreshedEpisode = widget.folderTracks[index];
+          _detectedChapters = null;
+        });
+      }
       if (index != null && index == _nativeQueuedNextIndex) {
         unawaited(_handleNativeQueuedAdvance(index));
       }

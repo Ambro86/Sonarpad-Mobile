@@ -1,4 +1,8 @@
 {
+  "goToPreviousFile": "Önceki dosyaya git",
+  "goToNextFile": "Sonraki dosyaya git",
+  "playEntireFolder": "Klasörün tamamını oynat",
+  "resumeFolderPlayback": "Klasörü oynatmaya devam et",
   "documentsSortByDateAdded": "Eklenme tarihine göre sırala",
   "documentsSortedByDateAdded": "Belgeler eklenme tarihine göre en yeniden en eskiye sıralandı.",
   "hideVideoControls": "Video denetimlerini gizle",

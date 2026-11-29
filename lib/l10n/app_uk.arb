@@ -1,4 +1,8 @@
 {
+  "goToPreviousFile": "Перейти до попереднього файлу",
+  "goToNextFile": "Перейти до наступного файлу",
+  "playEntireFolder": "Відтворити всю папку",
+  "resumeFolderPlayback": "Продовжити відтворення папки",
   "documentsSortByDateAdded": "Сортувати за датою додавання",
   "documentsSortedByDateAdded": "Документи відсортовано за датою додавання, від найновіших.",
   "hideVideoControls": "Приховати елементи керування відео",

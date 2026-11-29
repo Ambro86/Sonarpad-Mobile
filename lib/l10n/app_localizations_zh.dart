@@ -9,6 +9,18 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get goToPreviousFile => '转到上一个文件';
+
+  @override
+  String get goToNextFile => '转到下一个文件';
+
+  @override
+  String get playEntireFolder => '播放整个文件夹';
+
+  @override
+  String get resumeFolderPlayback => '继续播放文件夹';
+
+  @override
   String get documentsSortByDateAdded => '按添加日期排序';
 
   @override
@@ -5946,6 +5958,18 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, as used in China (`zh_CN`).
 class AppLocalizationsZhCn extends AppLocalizationsZh {
   AppLocalizationsZhCn() : super('zh_CN');
+
+  @override
+  String get goToPreviousFile => '转到上一个文件';
+
+  @override
+  String get goToNextFile => '转到下一个文件';
+
+  @override
+  String get playEntireFolder => '播放整个文件夹';
+
+  @override
+  String get resumeFolderPlayback => '继续播放文件夹';
 
   @override
   String get documentsSortByDateAdded => '按添加日期排序';

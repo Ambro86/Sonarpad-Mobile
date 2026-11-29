@@ -1850,6 +1850,7 @@ class _UniversalAccessibleListState extends State<UniversalAccessibleList> {
         'lock' => Icons.lock_outline,
         'lock_open' => Icons.lock_open_outlined,
         'play' => Icons.play_arrow,
+        'playlist_play' => Icons.playlist_play,
         'record' => Icons.fiber_manual_record,
         'select' => Icons.check_box_outlined,
         _ => Icons.more_horiz,

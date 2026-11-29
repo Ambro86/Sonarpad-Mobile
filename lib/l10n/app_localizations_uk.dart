@@ -9,6 +9,18 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
+  String get goToPreviousFile => 'Перейти до попереднього файлу';
+
+  @override
+  String get goToNextFile => 'Перейти до наступного файлу';
+
+  @override
+  String get playEntireFolder => 'Відтворити всю папку';
+
+  @override
+  String get resumeFolderPlayback => 'Продовжити відтворення папки';
+
+  @override
   String get documentsSortByDateAdded => 'Сортувати за датою додавання';
 
   @override

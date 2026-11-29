@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'protected_wakelock.dart';
 
 import 'app_settings_service.dart';
+import '../models/podcast.dart';
 import '../utils/app_logger.dart';
 
 /// Tipo di sessione audio.
@@ -24,6 +25,11 @@ class AudioPlayerService {
   static AudioPlayerService? _activeService;
   bool _yieldedToAnotherPlayer = false;
   bool _disposed = false;
+  String? _folderId;
+  List<PodcastEpisode> _folderTracks = const [];
+  bool _folderFinished = false;
+  (int, int)? _manualFolderTransition;
+  StreamSubscription<int?>? _folderIndexSubscription;
   bool _bookmarkSourceReady = false;
   final Completer<void> _disposeFinished = Completer<void>();
   final Duration _sourceLoadTimeout;
@@ -239,6 +245,20 @@ class AudioPlayerService {
     }
 
     final pos = _player.position;
+    final folder = _folderId;
+    if (folder != null) {
+      final index = _player.currentIndex;
+      if (index == null || index < 0 || index >= _folderTracks.length) return;
+      final track = _folderTracks[index];
+      if (_player.processingState == ProcessingState.completed) {
+        _folderFinished = true;
+      } else if (_player.playing && _player.processingState == ProcessingState.ready) {
+        _folderFinished = false;
+      }
+      await _settings.saveFolderPlayback(folder, track.id!, track.title, pos,
+          finished: _folderFinished);
+      return;
+    }
     final isPodcast = mediaId.startsWith('podcast:');
     if (isPodcast && _lastPodcastBookmarkPosition == pos.inSeconds) return;
     if (pos.inSeconds < 3) {
@@ -289,6 +309,30 @@ class AudioPlayerService {
   Stream<Duration?> get durationStream => _player.durationStream;
   Stream<int?> get currentIndexStream => _player.currentIndexStream;
   int? get currentIndex => _player.currentIndex;
+
+  bool canSkipFolderFile(int direction) {
+    final index = _player.currentIndex;
+    return _folderId != null && _bookmarkSourceReady && index != null &&
+        (direction == -1 || direction == 1) &&
+        index + direction >= 0 && index + direction < _folderTracks.length;
+  }
+
+  Future<void> skipFolderFile(int direction) async {
+    if (!canSkipFolderFile(direction)) return;
+    final index = _player.currentIndex!;
+    await saveCurrentBookmark();
+    if (_disposed || _stopRequested || _player.currentIndex != index) return;
+    final target = index + direction;
+    _manualFolderTransition = (index, target);
+    try {
+      await _player.seek(Duration.zero, index: target);
+      _folderFinished = false;
+      await saveCurrentBookmark();
+    } catch (_) {
+      _manualFolderTransition = null;
+      rethrow;
+    }
+  }
 
   /// Prepare one already-resolved successor on the native player. No change to
   /// regular setUrl or other media readers. Native playback survives Dart
@@ -470,6 +514,10 @@ class AudioPlayerService {
     String? mediaId,
     Map<String, String>? headers,
     bool isLive = false,
+    String? folderId,
+    List<PodcastEpisode> folderTracks = const [],
+    int folderIndex = 0,
+    Duration folderPosition = Duration.zero,
   }) async {
     if (_pendingDispose != null) {
       AppLogger.log(
@@ -484,6 +532,12 @@ class AudioPlayerService {
 
     await saveCurrentBookmark();
     _bookmarkSourceReady = false;
+    await _folderIndexSubscription?.cancel();
+    _folderIndexSubscription = null;
+    _manualFolderTransition = null;
+    _folderId = folderId;
+    _folderTracks = folderTracks;
+    _folderFinished = false;
     _lastSavedBookmarkSecond = -1;
     _yieldedToAnotherPlayer = false;
     _stopRequested = false;
@@ -511,7 +565,12 @@ class AudioPlayerService {
       'Sonarpad audio: setAudioSource start title="$itemTitle" '
       'state=$_playerDebugState',
     );
-    final duration = await _loadSource(source);
+    final duration = folderId == null ? await _loadSource(source) : await _loadSources([
+      for (final track in folderTracks)
+        AudioSource.uri(Uri.parse(track.audioUrl),
+          tag: MediaItem(id: track.id!, album: 'Sonarpad', title: track.title)),
+    ], initialIndex: folderIndex, initialPosition: folderPosition);
+
     if (_disposed || _stopRequested) return;
     AppLogger.log(
       'Sonarpad audio: setAudioSource completed after '
@@ -519,6 +578,27 @@ class AudioPlayerService {
       'duration=$duration state=$_playerDebugState',
     );
 
+    if (folderId != null) {
+      _bookmarkSourceReady = true;
+      int lastIndex = folderIndex;
+      _folderIndexSubscription = _player.currentIndexStream.listen((index) {
+        if (index == null || index == lastIndex || index >= folderTracks.length) return;
+        final manual = _manualFolderTransition == (lastIndex, index);
+        _manualFolderTransition = null;
+        if (manual) _folderFinished = false;
+        final previous = folderTracks[lastIndex];
+        lastIndex = index;
+        _currentMediaId = folderTracks[index].id;
+        _currentTitle = folderTracks[index].title;
+        _lastSavedBookmarkSecond = -1;
+        if (!manual && _player.position.inSeconds < 1 && index > 0 && previous == folderTracks[index - 1]) {
+          unawaited(_clearFinishedFolderTrack(previous.id!));
+        }
+        unawaited(saveCurrentBookmark());
+      });
+      await saveCurrentBookmark();
+      return;
+    }
     if (!isLive && sessionType == AudioSessionType.playback &&
         _currentMediaId != null &&
         await _settings.isAutoBookmarkEnabled()) {
@@ -556,6 +636,10 @@ class AudioPlayerService {
     if (!_disposed && !_stopRequested) {
       _bookmarkSourceReady = !isLive;
     }
+  }
+
+  Future<void> _clearFinishedFolderTrack(String id) async {
+    if (await _settings.isAutoBookmarkEnabled()) await _settings.saveMediaBookmark(id, 0);
   }
 
   Future<void> play() async {
@@ -1070,6 +1154,7 @@ class AudioPlayerService {
     _stopRequested = true;
     AppLogger.log('Sonarpad audio: stop requested');
     await saveCurrentBookmark();
+    if (_folderId != null) _bookmarkSourceReady = false;
     _queuedTrackMetadata.clear();
     await _voicePreviewControls;
     await _player.stop();
@@ -1085,6 +1170,7 @@ class AudioPlayerService {
     _nativeErrorSubscription = null;
     if (identical(_activeService, this)) _activeService = null;
     _cancelVoicePreview();
+    unawaited(_folderIndexSubscription?.cancel() ?? Future<void>.value());
     unawaited(_queuedTrackIndexSubscription?.cancel() ?? Future<void>.value());
     final completer = Completer<void>();
     _pendingDispose = completer.future;
@@ -1093,6 +1179,7 @@ class AudioPlayerService {
       _stopRequested = true;
       AppLogger.log('Sonarpad audio: stopAndDispose requested');
       await saveCurrentBookmark();
+      if (_folderId != null) _bookmarkSourceReady = false;
       await _voicePreviewControls;
       await _player.stop();
       await _disableWakelock();
@@ -1126,11 +1213,13 @@ class AudioPlayerService {
     _nativeErrorSubscription = null;
     if (identical(_activeService, this)) _activeService = null;
     _cancelVoicePreview();
+    unawaited(_folderIndexSubscription?.cancel() ?? Future<void>.value());
     unawaited(_queuedTrackIndexSubscription?.cancel() ?? Future<void>.value());
     final completer = Completer<void>();
     _pendingDispose = completer.future;
 
     await saveCurrentBookmark();
+    if (_folderId != null) _bookmarkSourceReady = false;
     await _voicePreviewControls;
     await _disableWakelock();
     try {

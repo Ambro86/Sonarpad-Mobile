@@ -3,6 +3,7 @@
     "version": "0.5.5",
     "date": "2026-11-30",
     "it": [
+      "In Documenti puoi riprodurre in sequenza i file multimediali di una cartella o di uno ZIP, anche a schermo bloccato. Nel player puoi usare i pulsanti «Vai al file precedente» e «Vai al file successivo». Con i segnalibri automatici puoi riprendere dallo stesso file e dalla stessa posizione. In Impostazioni, da «Gestisci tutti i segnalibri», puoi eliminare separatamente il segnalibro della cartella o dello ZIP e quello del singolo file.",
       "In «Crea podcast» puoi attivare l’ascolto della base musicale mentre registri. Usa le cuffie per evitare che il microfono riprenda anche la musica.",
       "SonarTube: corretto il caso in cui un canale aperto dai preferiti mostrava «Nessun video» dopo la sincronizzazione. Ora viene conservato l’ID corretto del canale e vengono recuperati i preferiti già interessati dal problema, indipendentemente dalla lingua dell’interfaccia.",
       "Impostazioni: aggiunto Gestisci tutti i segnalibri, con i segnalibri dei documenti, dei podcast e di tutti i file multimediali. Ogni voce mostra la posizione salvata e può essere eliminata con conferma tramite azione accessibile o pulsante visibile escluso da VoiceOver. Per i nuovi segnalibri multimediali viene conservato anche il titolo.",
@@ -19,6 +20,7 @@
       "Durante una diretta TV puoi usare «Canale precedente» e «Canale successivo» in fondo ai controlli per cambiare canale seguendo l’ordine della categoria, dei preferiti o dei risultati di ricerca. Compaiono solo le direzioni disponibili e i pulsanti si nascondono insieme agli altri controlli video."
     ],
     "en": [
+      "In Documents, play media files in a folder or ZIP in sequence, even with the screen locked. The player has “Go to previous file” and “Go to next file” buttons. Automatic bookmarks let you resume at the same position in the same file. In Settings, open “Manage all bookmarks” to delete the folder or ZIP bookmark and the individual file bookmark independently.",
       "When creating a podcast, you can listen to the background music while recording. Use headphones to keep the microphone from picking up the music.",
       "SonarTube: fixed channels opened from favorites showing “No videos” after syncing. The correct channel ID is now preserved, and affected existing favorites are recovered regardless of the interface language.",
       "Settings: added Manage all bookmarks for documents, podcasts and all media files. Each entry shows the saved position and can be deleted with confirmation using an accessibility action or a visible button excluded from VoiceOver. New media bookmarks also retain the title.",
@@ -32,6 +34,7 @@
       "In Documents, use “Split media file” on an audio or video file, including from its accessibility actions. Choose the number of parts or enter your own. The numbered files are saved alongside the original."
     ],
     "fr": [
+      "Dans Documents, lisez à la suite les fichiers multimédias d’un dossier ou d’un ZIP, même écran verrouillé. Le lecteur propose les boutons « Aller au fichier précédent » et « Aller au fichier suivant ». Les signets automatiques permettent de reprendre au même endroit dans le même fichier. Dans les réglages, ouvrez « Gérer tous les signets » pour supprimer séparément le signet du dossier ou du ZIP et celui du fichier.",
       "Lors de la création d’un podcast, vous pouvez écouter la musique de fond pendant l’enregistrement. Utilisez un casque ou des écouteurs pour éviter que le micro capte aussi la musique.",
       "SonarTube : correction des chaînes ouvertes depuis les favoris affichant « Aucune vidéo » après la synchronisation. L’identifiant correct de la chaîne est désormais conservé et les favoris déjà concernés sont récupérés, quelle que soit la langue de l’interface.",
       "Réglages : ajout de Gérer tous les signets pour les documents, podcasts et tous les fichiers multimédias. Chaque entrée affiche la position enregistrée et peut être supprimée après confirmation via une action accessible ou un bouton visible exclu de VoiceOver. Les nouveaux signets multimédias conservent aussi le titre.",
@@ -45,6 +48,7 @@
       "Dans Documents, choisissez « Diviser le fichier multimédia » sur un fichier audio ou vidéo, y compris dans ses actions d’accessibilité. Choisissez ou saisissez le nombre de parties. Les fichiers numérotés sont enregistrés dans le dossier de l’original."
     ],
     "es": [
+      "En Documentos puedes reproducir en orden los archivos multimedia de una carpeta o ZIP, incluso con la pantalla bloqueada. El reproductor incluye los botones «Ir al archivo anterior» e «Ir al archivo siguiente». Los marcadores automáticos recuerdan el archivo y la posición. En los ajustes, abre «Gestionar todos los marcadores» para eliminar por separado el marcador de la carpeta o del ZIP y el del archivo individual.",
       "Al crear un pódcast, puedes escuchar la música de fondo mientras grabas. Usa auriculares para evitar que el micrófono capte también la música.",
       "SonarTube: corregidos los canales que mostraban «No hay vídeos» al abrirlos desde favoritos tras la sincronización. Ahora se conserva el identificador correcto del canal y se recuperan los favoritos afectados, independientemente del idioma de la interfaz.",
       "Ajustes: añadido Gestionar todos los marcadores para documentos, podcasts y todos los archivos multimedia. Cada entrada muestra la posición guardada y permite eliminarla con confirmación mediante una acción accesible o un botón visible excluido de VoiceOver. Los nuevos marcadores multimedia también conservan el título.",
@@ -58,6 +62,7 @@
       "En Documentos, elige «Dividir archivo multimedia» en un archivo de audio o vídeo, también desde sus acciones de accesibilidad. Selecciona o introduce el número de partes. Los archivos numerados se guardan junto al original."
     ],
     "pt": [
+      "Em Documentos pode reproduzir os ficheiros multimédia de uma pasta ou ZIP em sequência, mesmo com o ecrã bloqueado. O leitor inclui os botões «Ir para o ficheiro anterior» e «Ir para o ficheiro seguinte». Os marcadores automáticos guardam o ficheiro e a posição. Nas definições, abra «Gerir todos os marcadores» para eliminar separadamente o marcador da pasta ou do ZIP e o do ficheiro individual.",
       "Ao criar um podcast, pode ouvir a música de fundo enquanto grava. Use auscultadores para evitar que o microfone capte também a música.",
       "SonarTube: corrigidos os canais que mostravam «Nenhum vídeo» ao abrir a partir dos favoritos após a sincronização. O identificador correto do canal é agora preservado e os favoritos afetados são recuperados, independentemente do idioma da interface.",
       "Definições: adicionado Gerir todos os marcadores para documentos, podcasts e todos os ficheiros multimédia. Cada entrada mostra a posição guardada e permite eliminar com confirmação através de uma ação acessível ou de um botão visível excluído do VoiceOver. Os novos marcadores multimédia também guardam o título.",
@@ -71,6 +76,7 @@
       "Em Documentos, escolha «Dividir ficheiro multimédia» num ficheiro de áudio ou vídeo, também nas ações de acessibilidade. Escolha ou introduza o número de partes. Os ficheiros numerados ficam na pasta do original."
     ],
     "pt_BR": [
+      "Em Documentos, reproduza em sequência os arquivos de mídia de uma pasta ou ZIP, mesmo com a tela bloqueada. O player inclui os botões “Ir para o arquivo anterior” e “Ir para o próximo arquivo”. Os marcadores automáticos lembram o arquivo e a posição. Nas configurações, abra “Gerenciar todos os marcadores” para excluir separadamente o marcador da pasta ou do ZIP e o do arquivo individual.",
       "Ao criar um podcast, você pode ouvir a música de fundo enquanto grava. Use fones de ouvido para evitar que o microfone capte também a música.",
       "SonarTube: corrigidos os canais que exibiam “Nenhum vídeo” ao abrir pelos favoritos após a sincronização. O identificador correto do canal agora é preservado e os favoritos afetados são recuperados, independentemente do idioma da interface.",
       "Configurações: adicionado Gerenciar todos os marcadores para documentos, podcasts e todos os arquivos de mídia. Cada entrada mostra a posição salva e permite excluir com confirmação por uma ação acessível ou um botão visível excluído do VoiceOver. Os novos marcadores de mídia também guardam o título.",
@@ -84,6 +90,7 @@
       "Em Documentos, escolha «Dividir arquivo de mídia» em um arquivo de áudio ou vídeo, inclusive nas ações de acessibilidade. Escolha ou digite o número de partes. Os arquivos numerados são salvos na pasta do original."
     ],
     "pl": [
+      "W Dokumentach można kolejno odtwarzać multimedia z folderu lub archiwum ZIP, także przy zablokowanym ekranie. W odtwarzaczu dostępne są przyciski „Przejdź do poprzedniego pliku” i „Przejdź do następnego pliku”. Automatyczne zakładki zapamiętują plik i pozycję. W ustawieniach wybierz „Zarządzaj wszystkimi zakładkami”, aby osobno usunąć zakładkę folderu lub archiwum ZIP i zakładkę pojedynczego pliku.",
       "Podczas nagrywania podcastu możesz słuchać podkładu muzycznego. Użyj słuchawek, aby mikrofon nie nagrywał również muzyki.",
       "SonarTube: naprawiono wyświetlanie „Brak filmów” po otwarciu kanału z ulubionych po synchronizacji. Prawidłowy identyfikator kanału jest teraz zachowywany, a istniejące ulubione objęte problemem są odzyskiwane niezależnie od języka interfejsu.",
       "Ustawienia: dodano zarządzanie wszystkimi zakładkami dokumentów, podcastów i plików multimedialnych. Każda pozycja pokazuje zapisane miejsce i umożliwia usunięcie po potwierdzeniu za pomocą dostępnej akcji lub widocznego przycisku wyłączonego z VoiceOver. Nowe zakładki multimedialne zachowują także tytuł.",
@@ -97,6 +104,7 @@
       "W Dokumentach wybierz „Podziel plik multimedialny” dla pliku audio lub wideo, również w akcjach dostępności. Wybierz lub wpisz liczbę części. Ponumerowane pliki zostaną zapisane w folderze oryginału."
     ],
     "cs": [
+      "V Dokumentech můžete postupně přehrát média ve složce nebo archivu ZIP i se zamčenou obrazovkou. V přehrávači jsou tlačítka „Přejít na předchozí soubor“ a „Přejít na další soubor“. Automatické záložky si pamatují soubor i pozici. V nastavení zvolte „Spravovat všechny záložky“ a podle potřeby odstraňte zvlášť záložku složky či archivu ZIP a záložku jednotlivého souboru.",
       "Při nahrávání podcastu můžete poslouchat hudební podklad. Použijte sluchátka, aby mikrofon nezachytil i hudbu.",
       "SonarTube: opraveno zobrazování „Žádná videa“ při otevření kanálu z oblíbených po synchronizaci. Nyní se zachovává správný identifikátor kanálu a opravují se již dotčené oblíbené položky bez ohledu na jazyk rozhraní.",
       "Nastavení: přidána správa všech záložek dokumentů, podcastů a multimediálních souborů. Každá položka zobrazuje uloženou pozici a lze ji po potvrzení odstranit pomocí přístupné akce nebo viditelného tlačítka vyloučeného z VoiceOver. Nové multimediální záložky uchovávají také název.",
@@ -110,6 +118,7 @@
       "V Dokumentech zvolte u zvuku nebo videa „Rozdělit mediální soubor“, také v akcích přístupnosti. Vyberte nebo zadejte počet částí. Očíslované soubory se uloží do složky originálu."
     ],
     "de": [
+      "Unter Dokumente lassen sich die Mediendateien eines Ordners oder ZIP-Archivs auch bei gesperrtem Bildschirm der Reihe nach abspielen. Im Player gibt es die Schaltflächen „Zur vorherigen Datei“ und „Zur nächsten Datei“. Automatische Lesezeichen merken sich Datei und Position. In den Einstellungen können Sie unter „Alle Lesezeichen verwalten“ das Lesezeichen des Ordners oder ZIP-Archivs und das der einzelnen Datei getrennt löschen.",
       "Beim Aufnehmen eines Podcasts kannst du die Hintergrundmusik mithören. Verwende Kopfhörer, damit das Mikrofon die Musik nicht mit aufnimmt.",
       "SonarTube: Kanäle aus den Favoriten zeigen nach der Synchronisierung nicht mehr fälschlich „Keine Videos“ an. Die korrekte Kanal-ID bleibt erhalten und bereits betroffene Favoriten werden unabhängig von der Sprache der Oberfläche wiederhergestellt.",
       "Einstellungen: Alle Lesezeichen verwalten für Dokumente, Podcasts und sämtliche Mediendateien hinzugefügt. Jeder Eintrag zeigt die gespeicherte Position und lässt sich nach Bestätigung über eine barrierefreie Aktion oder eine sichtbare, von VoiceOver ausgeschlossene Schaltfläche löschen. Neue Medienlesezeichen speichern auch den Titel.",
@@ -123,6 +132,7 @@
       "Wähle in der Dokumentliste für Audio- oder Videodateien „Mediendatei teilen“, auch über die Bedienungshilfen-Aktionen. Wähle die Anzahl der Teile oder gib einen eigenen Wert ein. Die nummerierten Dateien werden im Ordner des Originals gespeichert."
     ],
     "zh_CN": [
+      "在文档中，可以按顺序播放文件夹或 ZIP 中的媒体文件，锁屏时也能继续播放。播放器中提供“转到上一个文件”和“转到下一个文件”按钮。自动书签会记住文件和播放位置。在设置中打开“管理所有书签”，即可分别删除文件夹或 ZIP 的书签和单个文件的书签。",
       "创建播客时，可以在录音过程中收听背景音乐。请使用耳机，以免麦克风同时录下音乐。",
       "SonarTube：修复同步后从收藏夹打开频道时显示“没有视频”的问题。现在会保留正确的频道 ID，并恢复已受影响的收藏项，不受界面语言影响。",
       "设置：新增管理所有书签，包含文档、播客和所有媒体文件的书签。每项显示保存的位置，可通过无障碍操作或不由 VoiceOver 朗读的可见按钮确认删除。新的媒体书签还会保存标题。",
@@ -136,6 +146,7 @@
       "在文档列表中，可对音频或视频选择“拆分媒体文件”，也可通过辅助功能操作打开。选择或输入份数，编号后的文件将保存在原文件所在的文件夹中。"
     ],
     "uk": [
+      "У Документах можна послідовно відтворювати медіафайли з папки або ZIP навіть із заблокованим екраном. У програвачі доступні кнопки «Перейти до попереднього файлу» і «Перейти до наступного файлу». Автоматичні закладки запам’ятовують файл і позицію. У налаштуваннях відкрийте «Керувати всіма закладками», щоб окремо видалити закладку папки чи ZIP-архіву та закладку окремого файлу.",
       "Під час запису подкасту можна слухати фонову музику. Використовуйте навушники, щоб мікрофон не записував також і музику.",
       "SonarTube: виправлено появу повідомлення «Немає відео» під час відкриття каналу з обраного після синхронізації. Тепер зберігається правильний ідентифікатор каналу, а вже пошкоджені записи обраного відновлюються незалежно від мови інтерфейсу.",
       "Налаштування: додано керування всіма закладками документів, подкастів і мультимедійних файлів. Кожен запис показує збережену позицію та дозволяє видалення з підтвердженням через доступну дію або видиму кнопку, виключену з VoiceOver. Нові мультимедійні закладки також зберігають назву.",
@@ -149,6 +160,7 @@
       "У Документах виберіть для аудіо чи відео «Розділити медіафайл», зокрема через дії доступності. Виберіть або введіть кількість частин. Пронумеровані файли зберігаються в папці оригіналу."
     ],
     "ro": [
+      "În Documente poți reda pe rând fișierele media dintr-un dosar sau ZIP, chiar și cu ecranul blocat. Playerul include butoanele „Mergi la fișierul anterior” și „Mergi la fișierul următor”. Marcajele automate rețin fișierul și poziția. În setări, deschide „Gestionează toate marcajele” pentru a șterge separat marcajul dosarului sau al arhivei ZIP și marcajul fișierului individual.",
       "Când creezi un podcast, poți asculta muzica de fundal în timp ce înregistrezi. Folosește căști pentru ca microfonul să nu capteze și muzica.",
       "SonarTube: corectată afișarea mesajului „Niciun videoclip” la deschiderea unui canal din favorite după sincronizare. Identificatorul corect al canalului este acum păstrat, iar favoritele deja afectate sunt recuperate indiferent de limba interfeței.",
       "Setări: adăugată gestionarea tuturor marcajelor pentru documente, podcasturi și toate fișierele media. Fiecare intrare arată poziția salvată și poate fi ștearsă cu confirmare printr-o acțiune accesibilă sau un buton vizibil exclus din VoiceOver. Noile marcaje media păstrează și titlul.",
@@ -162,6 +174,7 @@
       "În Documente, alege „Împarte fișierul media” pentru un fișier audio sau video, inclusiv din acțiunile de accesibilitate. Alege sau introdu numărul de părți. Fișierele numerotate sunt salvate în dosarul originalului."
     ],
     "tr": [
+      "Belgeler bölümünde bir klasör veya ZIP içindeki medya dosyalarını ekran kilitliyken de sırayla oynatabilirsiniz. Oynatıcıda “Önceki dosyaya git” ve “Sonraki dosyaya git” düğmeleri bulunur. Otomatik yer imleri dosyayı ve konumu hatırlar. Ayarlarda “Tüm yer işaretlerini yönet” seçeneğini açarak klasörün ya da ZIP arşivinin yer imini ve tek bir dosyanın yer imini ayrı ayrı silebilirsiniz.",
       "Podcast kaydederken fon müziğini dinleyebilirsiniz. Mikrofonun müziği de kaydetmesini önlemek için kulaklık kullanın.",
       "SonarTube: eşitlemeden sonra favorilerden açılan kanallarda “Video yok” görünmesi düzeltildi. Artık doğru kanal kimliği korunur ve etkilenen mevcut favoriler arayüz dilinden bağımsız olarak kurtarılır.",
       "Ayarlar: belgeler, podcastler ve tüm medya dosyaları için tüm yer işaretlerini yönetme eklendi. Her kayıt, kaydedilen konumu gösterir ve erişilebilir bir eylem veya VoiceOver dışında tutulan görünür bir düğme ile onay alınarak silinebilir. Yeni medya yer işaretleri başlığı da saklar.",
@@ -175,6 +188,7 @@
       "Belgelerde ses veya video dosyası için erişilebilirlik işlemlerinden de “Medya dosyasını böl” seçeneğine ulaşabilirsiniz. Parça sayısını seçin veya girin. Numaralı dosyalar özgün dosyayla aynı klasöre kaydedilir."
     ],
     "nl": [
+      "Speel in Documenten de mediabestanden in een map of ZIP achter elkaar af, ook met een vergrendeld scherm. De speler heeft de knoppen ‘Ga naar het vorige bestand’ en ‘Ga naar het volgende bestand’. Automatische bladwijzers onthouden het bestand en de positie. Onder ‘Alle bladwijzers beheren’ in de instellingen kun je de bladwijzer voor de map of het ZIP-bestand en die voor het afzonderlijke bestand apart verwijderen.",
       "Bij het opnemen van een podcast kun je naar de achtergrondmuziek luisteren. Gebruik een koptelefoon om te voorkomen dat de microfoon ook de muziek opneemt.",
       "SonarTube: opgelost dat kanalen uit favorieten na synchronisatie “Geen video’s” toonden. De juiste kanaal-ID blijft nu behouden en bestaande getroffen favorieten worden hersteld, ongeacht de interfacetaal.",
       "Instellingen: Alle bladwijzers beheren toegevoegd voor documenten, podcasts en alle mediabestanden. Elk item toont de opgeslagen positie en kan na bevestiging worden verwijderd via een toegankelijkheidsactie of een zichtbare knop die van VoiceOver is uitgesloten. Nieuwe mediabladwijzers bewaren ook de titel.",

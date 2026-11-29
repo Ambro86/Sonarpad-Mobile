@@ -1,4 +1,8 @@
 {
+  "goToPreviousFile": "Go to previous file",
+  "goToNextFile": "Go to next file",
+  "playEntireFolder": "Play entire folder",
+  "resumeFolderPlayback": "Resume folder playback",
   "documentsSortByDateAdded": "Sort by date added",
   "documentsSortedByDateAdded": "Documents sorted by date added, newest first.",
   "hideVideoControls": "Hide video controls",

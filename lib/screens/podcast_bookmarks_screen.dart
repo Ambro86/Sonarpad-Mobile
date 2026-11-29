@@ -64,6 +64,24 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
         for (final doc in _library.documents)
           'document_media:${doc.id}': doc.displayName,
       };
+      final containers = {for (final doc in _library.documents) doc.id: doc};
+      final folderBookmarks = await _settings.folderBookmarks(includeDisabled: true);
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      for (final entry in folderBookmarks.entries) {
+        final container = containers[entry.key];
+        final type = container?.extension.toLowerCase() == 'zip' ? 'ZIP' : l10n.folderTypeLabel;
+        final bookmark = entry.value;
+        rows.add({
+          'id': 'folder:${entry.key}',
+          'folderId': entry.key,
+          'trackTitle': documentTitles[bookmark.mediaId] ?? bookmark.mediaId,
+          'data': {
+            'title': '$type · ${container?.displayName ?? entry.key}',
+            'position_seconds': bookmark.position.inSeconds,
+          },
+        });
+      }
       for (final bookmark in await _settings.mediaBookmarks()) {
         rows.add({
           'id': 'media:${bookmark.id}',
@@ -168,7 +186,9 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
 
   Future<void> _deleteRow(Map<String, dynamic> row) async {
     final document = row['document'] as DocumentItem?;
-    if (row['mediaId'] != null) {
+    if (row['folderId'] != null) {
+      await _settings.removeFolderBookmark(row['folderId'] as String);
+    } else if (row['mediaId'] != null) {
       await _settings.removeMediaBookmark(row['mediaId'] as String);
     } else if (document == null) {
       await _service.save(row['id'] as String, 0, reset: true);
@@ -275,8 +295,11 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
                                 1,
                                 (row['index'] as int) + 1,
                               )
-                            : _time(row['data']['position_seconds'] as int),
-                        onActivate: row['mediaId'] == null
+                            : [
+                                if (row['trackTitle'] != null) row['trackTitle'] as String,
+                                _time(row['data']['position_seconds'] as int),
+                              ].join(' · '),
+                        onActivate: row['mediaId'] == null && row['folderId'] == null
                             ? () => _open(row)
                             : null,
                         actions: [

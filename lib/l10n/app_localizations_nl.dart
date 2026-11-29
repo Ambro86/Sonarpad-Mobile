@@ -9,6 +9,18 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get goToPreviousFile => 'Ga naar het vorige bestand';
+
+  @override
+  String get goToNextFile => 'Ga naar het volgende bestand';
+
+  @override
+  String get playEntireFolder => 'Hele map afspelen';
+
+  @override
+  String get resumeFolderPlayback => 'Afspelen van map hervatten';
+
+  @override
   String get documentsSortByDateAdded => 'Sorteren op datum van toevoegen';
 
   @override

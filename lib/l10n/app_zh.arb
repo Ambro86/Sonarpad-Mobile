@@ -1,4 +1,8 @@
 {
+  "goToPreviousFile": "转到上一个文件",
+  "goToNextFile": "转到下一个文件",
+  "playEntireFolder": "播放整个文件夹",
+  "resumeFolderPlayback": "继续播放文件夹",
   "documentsSortByDateAdded": "按添加日期排序",
   "documentsSortedByDateAdded": "文档已按添加日期从新到旧排序。",
   "hideVideoControls": "隐藏视频控件",
