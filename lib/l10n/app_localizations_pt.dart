@@ -1980,7 +1980,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get audiodescriptionFilm => 'Filmes';
 
   @override
-  String get audiodescriptionSearch => 'Pesquisar...';
+  String get audiodescriptionSearch => 'Pesquisar audiodescrições da Rai';
 
   @override
   String get audiodescriptionLoading => 'A carregar...';
@@ -8200,7 +8200,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get audiodescriptionFilm => 'Filmes';
 
   @override
-  String get audiodescriptionSearch => 'Pesquisar...';
+  String get audiodescriptionSearch => 'Pesquisar audiodescrições da Rai';
 
   @override
   String get audiodescriptionLoading => 'Carregando...';

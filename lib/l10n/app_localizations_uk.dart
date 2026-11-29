@@ -1970,7 +1970,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get audiodescriptionFilm => 'Фільми';
 
   @override
-  String get audiodescriptionSearch => 'Пошук...';
+  String get audiodescriptionSearch => 'Шукати аудіоописи Rai';
 
   @override
   String get audiodescriptionLoading => 'Завантаження...';

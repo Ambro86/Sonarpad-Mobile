@@ -1977,7 +1977,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get audiodescriptionFilm => 'Filme';
 
   @override
-  String get audiodescriptionSearch => 'Suchen…';
+  String get audiodescriptionSearch => 'Rai-Audiodeskriptionen suchen';
 
   @override
   String get audiodescriptionLoading => 'Wird geladen…';

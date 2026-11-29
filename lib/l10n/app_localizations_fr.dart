@@ -1989,7 +1989,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get audiodescriptionFilm => 'Films';
 
   @override
-  String get audiodescriptionSearch => 'Rechercher...';
+  String get audiodescriptionSearch =>
+      'Rechercher des audiodescriptions de Rai';
 
   @override
   String get audiodescriptionLoading => 'Chargement en cours...';

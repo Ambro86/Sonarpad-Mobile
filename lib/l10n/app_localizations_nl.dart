@@ -1979,7 +1979,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get audiodescriptionFilm => 'Films';
 
   @override
-  String get audiodescriptionSearch => 'Zoeken…';
+  String get audiodescriptionSearch => 'Zoeken naar audiodescripties van Rai';
 
   @override
   String get audiodescriptionLoading => 'Laden…';

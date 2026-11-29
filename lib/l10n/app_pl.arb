@@ -2462,7 +2462,7 @@
   "@audiodescriptionFilm": {
     "description": "Localized text for audiodescriptionFilm."
   },
-  "audiodescriptionSearch": "Szukaj...",
+  "audiodescriptionSearch": "Szukaj audiodeskrypcji Rai",
   "@audiodescriptionSearch": {
     "description": "Localized text for audiodescriptionSearch."
   },

@@ -1974,7 +1974,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get audiodescriptionFilm => 'Filmy';
 
   @override
-  String get audiodescriptionSearch => 'Hledat...';
+  String get audiodescriptionSearch => 'Hledat audiopopisy Rai';
 
   @override
   String get audiodescriptionLoading => 'Načítám...';

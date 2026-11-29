@@ -1979,7 +1979,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get audiodescriptionFilm => 'Filmler';
 
   @override
-  String get audiodescriptionSearch => 'Ara...';
+  String get audiodescriptionSearch => 'Rai sesli betimlemelerini ara';
 
   @override
   String get audiodescriptionLoading => 'Yükleniyor...';

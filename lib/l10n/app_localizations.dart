@@ -3664,7 +3664,7 @@ abstract class AppLocalizations {
   /// Localized text for audiodescriptionSearch.
   ///
   /// In it, this message translates to:
-  /// **'Cerca...'**
+  /// **'Cerca audiodescrizioni Rai'**
   String get audiodescriptionSearch;
 
   /// Localized text for audiodescriptionLoading.

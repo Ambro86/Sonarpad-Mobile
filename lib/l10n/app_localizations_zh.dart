@@ -1918,7 +1918,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get audiodescriptionFilm => '电影';
 
   @override
-  String get audiodescriptionSearch => '搜索...';
+  String get audiodescriptionSearch => '搜索 Rai 音频描述';
 
   @override
   String get audiodescriptionLoading => '正在加载...';
@@ -7872,7 +7872,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get audiodescriptionFilm => '电影';
 
   @override
-  String get audiodescriptionSearch => '搜索...';
+  String get audiodescriptionSearch => '搜索 Rai 音频描述';
 
   @override
   String get audiodescriptionLoading => '正在加载...';

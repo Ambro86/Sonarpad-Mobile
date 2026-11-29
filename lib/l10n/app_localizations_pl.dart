@@ -1975,7 +1975,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get audiodescriptionFilm => 'Filmy';
 
   @override
-  String get audiodescriptionSearch => 'Szukaj...';
+  String get audiodescriptionSearch => 'Szukaj audiodeskrypcji Rai';
 
   @override
   String get audiodescriptionLoading => 'Ładowanie...';

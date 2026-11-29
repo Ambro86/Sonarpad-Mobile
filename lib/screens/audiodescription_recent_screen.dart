@@ -28,6 +28,7 @@ class AudiodescriptionRecentScreen extends StatefulWidget {
 class _AudiodescriptionRecentScreenState
     extends State<AudiodescriptionRecentScreen> {
   final _service = AudiodescriptionService();
+  final _searchController = TextEditingController();
 
   List<AudiodescriptionItem> _items = [];
   bool _loading = true;
@@ -37,6 +38,12 @@ class _AudiodescriptionRecentScreenState
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -117,15 +124,51 @@ class _AudiodescriptionRecentScreenState
           child: Padding(
             padding:
                 const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: l10n.audiodescriptionSearch,
-                filled: true,
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      sortKey: const OrdinalSortKey(1),
+                      child: TextField(
+                        controller: _searchController,
+                        decoration: InputDecoration(
+                          labelText: l10n.audiodescriptionSearch,
+                          filled: true,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: _searchAll,
+                      ),
+                    ),
+                  ),
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _searchController,
+                    builder: (_, value, _) => value.text.isEmpty
+                        ? const SizedBox.shrink()
+                        : Semantics(
+                            sortKey: const OrdinalSortKey(2),
+                            child: IconButton(
+                              tooltip: l10n.clearSearch,
+                              icon: const Icon(Icons.clear),
+                              onPressed: _searchController.clear,
+                            ),
+                          ),
+                  ),
+                  Semantics(
+                    sortKey: const OrdinalSortKey(3),
+                    child: IconButton(
+                      tooltip: l10n.search,
+                      icon: const Icon(Icons.search),
+                      onPressed: () => _searchAll(_searchController.text),
+                    ),
+                  ),
+                ],
               ),
-              textInputAction: TextInputAction.search,
-              onSubmitted: _searchAll,
             ),
           ),
         ),

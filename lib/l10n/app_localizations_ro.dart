@@ -1980,7 +1980,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get audiodescriptionFilm => 'Filme';
 
   @override
-  String get audiodescriptionSearch => 'Caută...';
+  String get audiodescriptionSearch => 'Caută descrieri audio Rai';
 
   @override
   String get audiodescriptionLoading => 'Se încarcă...';

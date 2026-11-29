@@ -1965,7 +1965,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get audiodescriptionFilm => 'Movies';
 
   @override
-  String get audiodescriptionSearch => 'Search...';
+  String get audiodescriptionSearch => 'Search Rai audio descriptions';
 
   @override
   String get audiodescriptionLoading => 'Loading...';

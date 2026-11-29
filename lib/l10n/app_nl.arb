@@ -2478,7 +2478,7 @@
   "@audiodescriptionFilm": {
     "description": "Localized text for audiodescriptionFilm."
   },
-  "audiodescriptionSearch": "Zoeken…",
+  "audiodescriptionSearch": "Zoeken naar audiodescripties van Rai",
   "@audiodescriptionSearch": {
     "description": "Localized text for audiodescriptionSearch."
   },
