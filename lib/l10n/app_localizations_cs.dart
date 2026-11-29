@@ -9,6 +9,10 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get sonarpadAudiodescriptionsSearchLabel =>
+      'Hledat audiopopisy Sonarpad';
+
+  @override
   String get goToPreviousFile => 'Přejít na předchozí soubor';
 
   @override

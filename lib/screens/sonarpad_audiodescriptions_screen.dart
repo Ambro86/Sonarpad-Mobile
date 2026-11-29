@@ -195,7 +195,7 @@ class _SonarpadAudiodescriptionsScreenState
                           rows: [
                             AccessibleListRow(
                               id: 'search_query',
-                              title: AppLocalizations.of(context).search,
+                              title: AppLocalizations.of(context).sonarpadAudiodescriptionsSearchLabel,
                               kind: 'textField',
                               value: _searchController.text,
                               placeholder: AppLocalizations.of(context).sonarpadAudiodescriptionsSearchHint,
@@ -280,7 +280,7 @@ class _SonarpadAudiodescriptionsScreenState
           return TextField(
             controller: _searchController,
             decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).search,
+              labelText: AppLocalizations.of(context).sonarpadAudiodescriptionsSearchLabel,
               hintText: AppLocalizations.of(context).sonarpadAudiodescriptionsSearchHint,
             ),
             textInputAction: TextInputAction.search,

@@ -9,6 +9,10 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get sonarpadAudiodescriptionsSearchLabel =>
+      'Sonarpad-Audiodeskriptionen suchen';
+
+  @override
   String get goToPreviousFile => 'Zur vorherigen Datei';
 
   @override

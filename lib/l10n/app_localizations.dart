@@ -122,6 +122,12 @@ abstract class AppLocalizations {
     Locale('zh', 'CN'),
   ];
 
+  /// No description provided for @sonarpadAudiodescriptionsSearchLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca audiodescrizioni di Sonarpad'**
+  String get sonarpadAudiodescriptionsSearchLabel;
+
   /// No description provided for @goToPreviousFile.
   ///
   /// In it, this message translates to:

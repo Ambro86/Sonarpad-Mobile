@@ -1,4 +1,5 @@
 {
+  "sonarpadAudiodescriptionsSearchLabel": "搜索 Sonarpad 音频描述",
   "goToPreviousFile": "转到上一个文件",
   "goToNextFile": "转到下一个文件",
   "playEntireFolder": "播放整个文件夹",

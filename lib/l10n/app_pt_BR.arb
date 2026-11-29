@@ -1,4 +1,5 @@
 {
+  "sonarpadAudiodescriptionsSearchLabel": "Pesquisar audiodescrições do Sonarpad",
   "goToPreviousFile": "Ir para o arquivo anterior",
   "goToNextFile": "Ir para o próximo arquivo",
   "playEntireFolder": "Reproduzir toda a pasta",

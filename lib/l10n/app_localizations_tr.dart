@@ -9,6 +9,10 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get sonarpadAudiodescriptionsSearchLabel =>
+      'Sonarpad sesli betimlemelerini ara';
+
+  @override
   String get goToPreviousFile => 'Önceki dosyaya git';
 
   @override

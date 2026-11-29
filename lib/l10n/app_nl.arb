@@ -1,4 +1,5 @@
 {
+  "sonarpadAudiodescriptionsSearchLabel": "Zoeken naar audiodescripties van Sonarpad",
   "goToPreviousFile": "Ga naar het vorige bestand",
   "goToNextFile": "Ga naar het volgende bestand",
   "playEntireFolder": "Hele map afspelen",

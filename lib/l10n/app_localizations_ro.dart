@@ -9,6 +9,10 @@ class AppLocalizationsRo extends AppLocalizations {
   AppLocalizationsRo([String locale = 'ro']) : super(locale);
 
   @override
+  String get sonarpadAudiodescriptionsSearchLabel =>
+      'Caută descrieri audio Sonarpad';
+
+  @override
   String get goToPreviousFile => 'Mergi la fișierul anterior';
 
   @override

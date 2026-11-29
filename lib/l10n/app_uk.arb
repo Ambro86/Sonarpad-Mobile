@@ -1,4 +1,5 @@
 {
+  "sonarpadAudiodescriptionsSearchLabel": "Шукати аудіоописи Sonarpad",
   "goToPreviousFile": "Перейти до попереднього файлу",
   "goToNextFile": "Перейти до наступного файлу",
   "playEntireFolder": "Відтворити всю папку",
