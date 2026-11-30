@@ -9,6 +9,9 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get filterByLetter => '按首字母筛选';
+
+  @override
   String get sonarpadAudiodescriptionsSearchLabel => '搜索 Sonarpad 音频描述';
 
   @override
@@ -5965,6 +5968,9 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, as used in China (`zh_CN`).
 class AppLocalizationsZhCn extends AppLocalizationsZh {
   AppLocalizationsZhCn() : super('zh_CN');
+
+  @override
+  String get filterByLetter => '按首字母筛选';
 
   @override
   String get sonarpadAudiodescriptionsSearchLabel => '搜索 Sonarpad 音频描述';

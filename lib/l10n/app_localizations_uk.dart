@@ -9,6 +9,9 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
+  String get filterByLetter => 'Фільтрувати за першою літерою';
+
+  @override
   String get sonarpadAudiodescriptionsSearchLabel =>
       'Шукати аудіоописи Sonarpad';
 

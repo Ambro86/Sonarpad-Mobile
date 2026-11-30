@@ -9,6 +9,9 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get filterByLetter => 'Filtrer par lettre';
+
+  @override
   String get sonarpadAudiodescriptionsSearchLabel =>
       'Rechercher des audiodescriptions de Sonarpad';
 

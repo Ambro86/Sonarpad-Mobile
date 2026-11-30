@@ -122,6 +122,12 @@ abstract class AppLocalizations {
     Locale('zh', 'CN'),
   ];
 
+  /// No description provided for @filterByLetter.
+  ///
+  /// In it, this message translates to:
+  /// **'Filtra per lettera'**
+  String get filterByLetter;
+
   /// No description provided for @sonarpadAudiodescriptionsSearchLabel.
   ///
   /// In it, this message translates to:

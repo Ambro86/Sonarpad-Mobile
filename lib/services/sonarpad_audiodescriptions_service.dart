@@ -127,11 +127,12 @@ class SonarpadAudiodescriptionsService {
 
   Future<List<SonarpadAudiodescriptionItem>> search(
     String sonarpadCode,
-    String query,
-  ) =>
+    String query, {
+    bool byLetter = false,
+  }) =>
       _request(
         sonarpadCode,
-        action: 'search',
+        action: byLetter ? 'title_prefix' : 'search',
         query: query.trim(),
         sort: 'alpha',
         limit: 1000,
@@ -198,6 +199,27 @@ class SonarpadAudiodescriptionsService {
       if (folder != null && folder.isNotEmpty) 'folder': folder,
     };
 
+    final items = <SonarpadAudiodescriptionItem>[];
+    var offset = 0;
+    while (true) {
+      body['offset'] = offset;
+      final root = await _post(code, body);
+      final rawItems = root['items'];
+      if (rawItems is! List || rawItems.isEmpty) break;
+      items.addAll(rawItems
+          .whereType<Map<String, dynamic>>()
+          .map(SonarpadAudiodescriptionItem.fromJson)
+          .where((item) => item.title.isNotEmpty &&
+              (item.isFolder ||
+                  (item.streamUrl.isNotEmpty && item.downloadUrl.isNotEmpty))));
+      offset += rawItems.length;
+      final total = root['total'];
+      if (action != 'title_prefix' || total is! int || offset >= total) break;
+    }
+    return items;
+  }
+
+  Future<Map<String, dynamic>> _post(String code, Map<String, Object?> body) async {
     final response = await _client.post(
       Uri.parse(_apiUrl),
       headers: {
@@ -229,18 +251,6 @@ class SonarpadAudiodescriptionsService {
       );
     }
 
-    final rawItems = root['items'];
-    if (rawItems is! List) return const [];
-
-    return rawItems
-        .whereType<Map<String, dynamic>>()
-        .map(SonarpadAudiodescriptionItem.fromJson)
-        .where(
-          (item) =>
-              item.title.isNotEmpty &&
-              (item.isFolder ||
-                  (item.streamUrl.isNotEmpty && item.downloadUrl.isNotEmpty)),
-        )
-        .toList(growable: false);
+    return root;
   }
 }

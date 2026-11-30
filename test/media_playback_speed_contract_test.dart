@@ -31,7 +31,7 @@ void main() {
     expect(player, contains('_lastConfirmedVideoSpeed'));
     expect(player, contains('_changingPlaybackSpeed'));
     final sonar = File('lib/screens/sonartube_screen.dart').readAsStringSync();
-    expect(sonar, contains('isLive: item.isLive || media.isLive'));
+    expect(sonar, contains('isLive: media.isLive'));
     expect(sonar, contains('speedCategory: MediaPlaybackSpeedCategory.sonartube'));
   });
 

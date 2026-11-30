@@ -149,6 +149,13 @@ class _SonarpadAudiodescriptionsScreenState
     }
   }
 
+  Future<void> _openLetters() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const _AudiodescriptionLettersScreen()),
+    );
+    if (mounted) await _refreshFavorites();
+  }
+
   Future<void> _openAll() async {
     await Navigator.of(context).push(
       MaterialPageRoute(
@@ -208,6 +215,12 @@ class _SonarpadAudiodescriptionsScreenState
                               title: AppLocalizations.of(context).search,
                               kind: 'button',
                               onActivate: () => _search(_searchController.text),
+                            ),
+                            AccessibleListRow(
+                              id: 'filter_by_letter',
+                              title: AppLocalizations.of(context).filterByLetter,
+                              kind: 'button',
+                              onActivate: _openLetters,
                             ),
                             AccessibleListRow(
                               id: 'all',
@@ -273,7 +286,7 @@ class _SonarpadAudiodescriptionsScreenState
   Widget _legacyHome() {
     return ListView.separated(
       padding: const EdgeInsets.all(16),
-      itemCount: _items.length + 4,
+      itemCount: _items.length + 5,
       separatorBuilder: (_, _) => const Divider(),
       itemBuilder: (context, index) {
         if (index == 0) {
@@ -294,20 +307,26 @@ class _SonarpadAudiodescriptionsScreenState
           );
         }
         if (index == 2) {
+          return FilledButton(
+            onPressed: _openLetters,
+            child: Text(AppLocalizations.of(context).filterByLetter),
+          );
+        }
+        if (index == 3) {
           return ListTile(
             title: Text(AppLocalizations.of(context).sonarpadAudiodescriptionsAll),
             trailing: const Icon(Icons.chevron_right),
             onTap: _openAll,
           );
         }
-        if (index == 3) {
+        if (index == 4) {
           return ListTile(
             title: Text(AppLocalizations.of(context).sonarTubeFavorites),
             trailing: const Icon(Icons.favorite_border),
             onTap: _openFavorites,
           );
         }
-        final item = _items[index - 4];
+        final item = _items[index - 5];
         return _legacyItem(item);
       },
     );
@@ -650,13 +669,50 @@ class _SonarpadAudiodescriptionsFolderScreenState
   }
 }
 
+class _AudiodescriptionLettersScreen extends StatelessWidget {
+  const _AudiodescriptionLettersScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    Future<void> open(String letter) async {
+      await Navigator.of(context).push<void>(MaterialPageRoute(
+        builder: (_) => SonarpadAudiodescriptionsSearchScreen(
+          query: letter,
+          byLetter: true,
+        ),
+      ));
+    }
+
+    return Scaffold(
+      appBar: SonarpadAppBar(title: Text(AppLocalizations.of(context).filterByLetter)),
+      body: useSharedAccessibleViewModel
+          ? UniversalAccessibleList(
+              sections: [
+                AccessibleListSection(rows: [
+                  for (final letter in letters)
+                    AccessibleListRow(id: letter, title: letter, kind: 'button',
+                        onActivate: () => open(letter)),
+                ]),
+              ],
+            )
+          : ListView(children: [
+              for (final letter in letters)
+                ListTile(title: Text(letter), onTap: () => open(letter)),
+            ]),
+    );
+  }
+}
+
 class SonarpadAudiodescriptionsSearchScreen extends StatefulWidget {
   const SonarpadAudiodescriptionsSearchScreen({
     super.key,
     required this.query,
+    this.byLetter = false,
   });
 
   final String query;
+  final bool byLetter;
 
   @override
   State<SonarpadAudiodescriptionsSearchScreen> createState() =>
@@ -681,7 +737,7 @@ class _SonarpadAudiodescriptionsSearchScreenState
   Future<void> _load() async {
     try {
       final code = (await _settings.getTvSecretCode()).trim();
-      final items = await _service.search(code, widget.query);
+      final items = await _service.search(code, widget.query, byLetter: widget.byLetter);
       if (!mounted) return;
       setState(() {
         _items = items;
@@ -707,7 +763,9 @@ class _SonarpadAudiodescriptionsSearchScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: SonarpadAppBar(title: Text(AppLocalizations.of(context).searchResults)),
+      appBar: SonarpadAppBar(title: Text(widget.byLetter
+          ? '${AppLocalizations.of(context).searchResults} – ${widget.query}'
+          : AppLocalizations.of(context).searchResults)),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error.isNotEmpty

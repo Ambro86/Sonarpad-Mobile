@@ -1,4 +1,5 @@
 {
+  "filterByLetter": "Filtrer par lettre",
   "sonarpadAudiodescriptionsSearchLabel": "Rechercher des audiodescriptions de Sonarpad",
   "goToPreviousFile": "Aller au fichier précédent",
   "goToNextFile": "Aller au fichier suivant",

@@ -9,6 +9,9 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get filterByLetter => 'Filtrovat podle písmene';
+
+  @override
   String get sonarpadAudiodescriptionsSearchLabel =>
       'Hledat audiopopisy Sonarpad';
 

@@ -40,6 +40,24 @@ void main() {
       expect(requests.length, 1);
     },
   );
+  test('recovery classifies the playable stream even for a stale live result', () async {
+    const item = SonarTubeItem(kind: SonarTubeItemKind.video,
+        id: '7CaEz2toGFE', title: 'Concert', url: '', isLive: true);
+    const vod = 'https://rr4.googlevideo.com/videoplayback?source=youtube&dur=5596.148';
+    const hls = 'https://manifest.googlevideo.com/index.m3u8';
+    for (final (stream, metadata, expected) in [
+      (vod, {'is_live': false}, false),
+      (vod, {'is_live': true}, false), // Legacy resolver, archived concert.
+      (hls, {'is_live': true, 'live_status': 'was_live'}, false),
+      (hls, {'is_live': true, 'live_status': 'is_live'}, true),
+      (hls, <String, Object>{}, true),
+    ]) {
+      final service = SonarTubeService(client: MockClient((_) async =>
+          http.Response(jsonEncode({'ok': true, 'stream': stream, ...metadata}), 200)));
+      expect((await service.recoverPlayback(item)).isLive, expected);
+    }
+  });
+
   test('HLS timeout gets only one fresh server request', () async {
     var calls = 0;
     final service = SonarTubeService(

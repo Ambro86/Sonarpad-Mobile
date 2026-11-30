@@ -9,6 +9,9 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get filterByLetter => 'Baş harfe göre filtrele';
+
+  @override
   String get sonarpadAudiodescriptionsSearchLabel =>
       'Sonarpad sesli betimlemelerini ara';
 

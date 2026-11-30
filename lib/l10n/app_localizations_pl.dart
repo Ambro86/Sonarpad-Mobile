@@ -9,6 +9,9 @@ class AppLocalizationsPl extends AppLocalizations {
   AppLocalizationsPl([String locale = 'pl']) : super(locale);
 
   @override
+  String get filterByLetter => 'Filtruj według pierwszej litery';
+
+  @override
   String get sonarpadAudiodescriptionsSearchLabel =>
       'Szukaj audiodeskrypcji Sonarpad';
 

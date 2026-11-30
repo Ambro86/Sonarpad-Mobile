@@ -570,6 +570,7 @@ class SonarTubeService {
       item.url.isEmpty ? item.id : item.url,
       fallbackTitle: item.title,
       fallbackChannel: item.channel,
+      fallbackLive: item.isLive,
     );
   }
 
@@ -582,7 +583,7 @@ class SonarTubeService {
     await AppLogger.log('SonarTube playback recovery id=${item.id} provider=server');
     Future<SonarTubeResolvedMedia> request() => _resolveUrlServer(
       item.url.isEmpty ? item.id : item.url,
-      fallbackTitle: item.title, fallbackChannel: item.channel, preferHls: true,
+      fallbackTitle: item.title, fallbackChannel: item.channel, fallbackLive: item.isLive, preferHls: true,
     ).timeout(const Duration(seconds: 30));
     late SonarTubeResolvedMedia media;
     try {
@@ -601,6 +602,7 @@ class SonarTubeService {
     String url, {
     required String fallbackTitle,
     String? fallbackChannel,
+    bool fallbackLive = false,
   }) async {
     final trimmedUrl = url.trim();
     if (trimmedUrl.isEmpty) {
@@ -634,6 +636,7 @@ class SonarTubeService {
       trimmedUrl,
       fallbackTitle: fallbackTitle,
       fallbackChannel: fallbackChannel,
+      fallbackLive: fallbackLive,
     );
   }
 
@@ -641,6 +644,7 @@ class SonarTubeService {
     String url, {
     required String fallbackTitle,
     String? fallbackChannel,
+    bool fallbackLive = false,
     bool preferHls = false,
   }) async {
     final data = await _request({
@@ -666,15 +670,29 @@ class SonarTubeService {
       audioTracks: MediaAudioTrack.fromServer(data['audio_tracks']),
       selectedAudioTrackId: _string(data['selected_audio_track_id']),
       videoUrl: hasSeparateStreams ? streamVideo : null,
-      // Older server responses have no live metadata. Treat unclassified
-      // YouTube HLS conservatively; normal progressive/on-demand files remain
-      // eligible. This only controls UI/rate eligibility, not URL selection.
-      isLive: data['is_live'] == true || data['isLive'] == true ||
-          data['live'] == true || data['live_status'] == 'is_live' ||
-          (data['is_live'] == null && data['isLive'] == null &&
-              data['live'] == null && data['live_status'] == null &&
-              (Uri.tryParse(stream)?.path.toLowerCase().endsWith('.m3u8') ?? false)),
+      isLive: switch (data['live_status']) {
+        'is_live' => true,
+        'was_live' || 'post_live' || 'not_live' => false,
+        _ when _isFixedYoutubeFile(stream) => false,
+        _ => data['is_live'] == true || data['isLive'] == true ||
+            data['live'] == true ||
+            (data['is_live'] == null && data['isLive'] == null &&
+                data['live'] == null && data['live_status'] == null &&
+                (fallbackLive || (Uri.tryParse(stream)?.path.toLowerCase().endsWith('.m3u8') ?? false))),
+      },
     );
+  }
+
+  // Older resolvers also mark archived broadcasts as live. A finite
+  // Googlevideo VOD file can be resumed even if it originated as a live event.
+  static bool _isFixedYoutubeFile(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.host.endsWith('.googlevideo.com') ||
+        uri.queryParameters['source'] != 'youtube') {
+      return false;
+    }
+    final duration = double.tryParse(uri.queryParameters['dur'] ?? '');
+    return duration != null && duration.isFinite && duration > 0;
   }
 
   Future<SonarTubeResolvedMedia> _resolveDirectPlayer(
@@ -755,11 +773,6 @@ class SonarTubeService {
         liveDetails?['isLiveNow'] == true;
     final liveNow = liveDetails?['isLiveNow'];
     final detailsLive = details?['isLive'];
-    final playbackIsLive = liveNow is bool
-        ? liveNow
-        : detailsLive is bool
-            ? detailsLive
-            : isLive && liveDetails?['endTimestamp'] == null;
     final hls = _string(streaming['hlsManifestUrl']);
 
     String? audioUrl;
@@ -785,6 +798,13 @@ class SonarTubeService {
       throw const FormatException('youtube_no_direct_stream');
     }
 
+    final playbackIsLive = liveNow is bool
+        ? liveNow
+        : liveDetails?['endTimestamp'] != null
+            ? false
+            : detailsLive is bool
+                ? detailsLive
+                : isLive && !_isFixedYoutubeFile(audioUrl);
     // The playing codec can differ from the AAC variant offered in the picker.
     // A progressive stream can contain the original language even when a
     // dubbed adaptive track is marked audioIsDefault. Only identify the track

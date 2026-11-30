@@ -9,6 +9,9 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get filterByLetter => 'Filteren op beginletter';
+
+  @override
   String get sonarpadAudiodescriptionsSearchLabel =>
       'Zoeken naar audiodescripties van Sonarpad';
 

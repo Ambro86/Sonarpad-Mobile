@@ -1,4 +1,5 @@
 {
+  "filterByLetter": "按首字母筛选",
   "sonarpadAudiodescriptionsSearchLabel": "搜索 Sonarpad 音频描述",
   "goToPreviousFile": "转到上一个文件",
   "goToNextFile": "转到下一个文件",

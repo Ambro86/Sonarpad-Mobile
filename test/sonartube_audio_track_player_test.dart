@@ -108,6 +108,7 @@ Future<void> pumpTestPlayer(
   bool fullscreen = false,
   bool audioOnly = false,
   bool remote = false,
+  Future<PodcastEpisode?> Function()? refreshEpisode,
   bool live = false,
   List<MediaAudioTrack> tracks = const [],
   String? selectedTrackId = 'it',
@@ -130,8 +131,10 @@ Future<void> pumpTestPlayer(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: PodcastEpisodePlayerScreen(
+          refreshEpisode: refreshEpisode,
           extraActions: extraActions,
           episode: PodcastEpisode(
+            id: refreshEpisode == null ? null : 'sonartube:concert',
             title: 'Prova velocità',
             isLive: live,
             description: '',
@@ -169,6 +172,7 @@ Future<void> disposeTestPlayer(WidgetTester tester) async {
 
 class PlayerTestAudioPlatform extends JustAudioPlatform {
   PlayerTestAudioBackend? latest;
+  Completer<PlayResponse>? pendingPlay;
   bool rejectLoad = false;
   bool rejectPrimary = false;
   final requestedUrls = <String>[];
@@ -235,7 +239,9 @@ class PlayerTestAudioBackend extends AudioPlayerPlatform {
   @override
   Future<PlayResponse> play(PlayRequest request) async {
     playing = true;
-    return PlayResponse();
+    final pending = owner.pendingPlay;
+    owner.pendingPlay = null;
+    return pending == null ? PlayResponse() : await pending.future;
   }
 
   @override
@@ -343,6 +349,33 @@ void main() {
   Future<void> event(WidgetTester tester, String id) async {
     await form(tester).onEvent!(AccessibleListEvent(type: 'activate', id: id));
     await tester.pumpAndSettle();
+  }
+
+  for (final live in [false, true]) {
+    testWidgets('YouTube refresh restores audio position only for recordings (live=$live)', (tester) async {
+      final failure = Completer<PlayResponse>();
+      audio.pendingPlay = failure;
+      const renewed = 'https://example.org/renewed';
+      await pumpTestPlayer(tester, remote: true, audioOnly: true, live: live,
+        refreshEpisode: () async => PodcastEpisode(id: 'sonartube:concert',
+            title: 'Concert', description: '', audioUrl: renewed, isLive: live));
+      expect(await AppSettingsService().isAutoBookmarkEnabled(), isFalse);
+      final first = audio.latest!;
+      first.position = const Duration(minutes: 4, seconds: 7);
+      first.notify();
+      await tester.pump();
+      await tester.runAsync(() async {
+        failure.completeError(PlatformException(code: 'expired'));
+        for (var i = 0; i < 100 && audio.latest?.url != renewed; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+          await tester.pump();
+        }
+      });
+      await tester.pumpAndSettle();
+      expect(audio.latest!.url, renewed);
+      expect(audio.latest!.position.inMilliseconds, live ? 0 : closeTo(247000, 1500));
+      await disposeTestPlayer(tester);
+    });
   }
 
   testWidgets('live video/audio transitions skip old timeline while recordings retain it', (tester) async {
