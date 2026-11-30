@@ -99,7 +99,7 @@ void main() {
       expect(screen, contains("'$rowPrefix"), reason: rowPrefix);
     }
     expect(screen, contains("AccessibleCustomAction(id: 'favorite', label: favoriteLabel)"));
-    expect(screen, contains("AccessibleVisualAction(\n              id: 'favorite'"));
+    expect(screen, contains(RegExp(r"AccessibleVisualAction\(\s*id: 'favorite'")));
     expect(screen, contains("event.action == 'favorite'"));
     expect(screen, contains('ExcludeSemantics('));
     expect(screen, contains('SonarpadAudiodescriptionsFavoritesScreen'));
