@@ -4215,6 +4215,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get audioDescriptionLanguage => 'Jazyk audiopopisu';
 
   @override
+  String get audioDescriptionCustomInstructions =>
+      'Pokyny pro Gemini (nepovinné). Například se zaměř hlavně na oblečení nebo používej jednodušší jazyk.';
+
+  @override
   String get audioDescriptionDetailLevel => 'Úroveň podrobnosti';
 
   @override

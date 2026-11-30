@@ -105,6 +105,7 @@ class _CreateAiAudiodescriptionScreenState
   bool _dialogueOverlap = false;
   bool _recognizeCharacters = true;
   bool _recognizeScreenText = true;
+  String _customInstructions = '';
   String _tmdbTitle = '';
   String _tmdbYear = '';
   bool _keepCharacterCatalog = false;
@@ -812,6 +813,7 @@ class _CreateAiAudiodescriptionScreenState
         geminiModel: _model,
         languageCode: _language,
         verbosity: _verbosity,
+        customInstructions: _customInstructions.trim(),
         allowExtendedPauses: _extendedPauses && !_createVideoOutput,
         allowNonverbalVocals: _nonverbalVocals,
         allowDialogueOverlap: _dialogueOverlap,
@@ -1996,6 +1998,13 @@ class _CreateAiAudiodescriptionScreenState
                       ],
                     ),
                     AccessibleListRow(
+                      id: 'custom_instructions',
+                      title: l10n.audioDescriptionCustomInstructions,
+                      kind: 'textField',
+                      value: _customInstructions,
+                      enabled: !_running,
+                    ),
+                    AccessibleListRow(
                       id: 'dialogue_overlap',
                       title: l10n.audioDescriptionDialogueOverlap,
                       kind: 'toggle',
@@ -2418,6 +2427,9 @@ class _CreateAiAudiodescriptionScreenState
                   final value = event.value?.toString() ?? '';
                   setState(() {
                     switch (id) {
+                      case 'custom_instructions':
+                        _customInstructions = value;
+                        break;
                       case 'tmdb_title':
                         _tmdbTitle = value;
                         break;

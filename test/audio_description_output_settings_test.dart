@@ -40,6 +40,17 @@ void main() {
     expect((await AiAudioDescriptionPreferences.load())['dialogueOverlap'], isFalse);
   });
 
+  test('empty or whitespace-only instructions preserve the exact Gemini prompt', () {
+    const original = 'Existing prompt\nwith its original trailing newline.\n';
+    for (final instructions in ['', '  \n  ']) {
+      expect(_settings.copyWith(customInstructions: instructions)
+          .applyCustomInstructions(original), original);
+    }
+    final custom = _settings.copyWith(customInstructions: '  Descrivi solo gli abiti.  ');
+    expect(custom.copyWith(verbosity: 'short').applyCustomInstructions(original),
+        "$original\n*   **User's Specific Focus:** Descrivi solo gli abiti.");
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() => SharedPreferences.setMockInitialValues({}));

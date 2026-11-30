@@ -14,7 +14,8 @@
       "Ora si aprono anche gli EPUB in cui il percorso interno di container.xml usa maiuscole e minuscole diverse da quelle previste.",
       "Quando apri un file audio o video locale dai Documenti, nel lettore compare «Trasmetti con Chromecast». Se disattivi «Mostra Chromecast nei player compatibili» nelle impostazioni, il pulsante resta nascosto.",
       "Nell’elenco Documenti scegli «Dividi documento» dalle azioni secondarie del file o con il pulsante accanto al titolo. Scegli il numero di parti o i caratteri per parte con due slider accessibili, anche con valori personalizzati. Le parti vengono salvate come file TXT numerati nella stessa cartella dell’originale.",
-      "In Documenti puoi scegliere «Dividi file media» per un file audio o video, anche dalle azioni secondarie. Scegli il numero di parti, anche personalizzato: i file numerati vengono salvati nella stessa cartella dell’originale."
+      "In Documenti puoi scegliere «Dividi file media» per un file audio o video, anche dalle azioni secondarie. Scegli il numero di parti, anche personalizzato: i file numerati vengono salvati nella stessa cartella dell’originale.",
+      "In Crea audiodescrizione puoi dare a Gemini istruzioni facoltative. Ad esempio, «Descrivi soprattutto gli abiti» oppure «Soffermati sugli sguardi tra i personaggi». Per un evento sportivo puoi chiedere «Descrivi soprattutto le azioni di gioco». Puoi anche indicare lo stile, ad esempio «Usa un linguaggio più semplice» o «Usa un tono meno formale». Lascia il campo vuoto per ottenere un’audiodescrizione come prima."
     ],
     "it_extra": [
       "Durante una diretta TV puoi usare «Canale precedente» e «Canale successivo» in fondo ai controlli per cambiare canale seguendo l’ordine della categoria, dei preferiti o dei risultati di ricerca. Compaiono solo le direzioni disponibili e i pulsanti si nascondono insieme agli altri controlli video."
@@ -31,7 +32,8 @@
       "EPUB books now also open when the internal path to container.xml uses different capitalization.",
       "When you open a local audio or video file from Documents, the player now shows “Cast with Chromecast”. The button stays hidden if you turn off “Show Chromecast in compatible players” in Settings.",
       "In Documents, choose “Split document” from the file’s accessibility actions or use the button beside its title. Two accessible sliders let you split by number of parts or characters per part, including custom values. The numbered TXT files are saved alongside the original.",
-      "In Documents, use “Split media file” on an audio or video file, including from its accessibility actions. Choose the number of parts or enter your own. The numbered files are saved alongside the original."
+      "In Documents, use “Split media file” on an audio or video file, including from its accessibility actions. Choose the number of parts or enter your own. The numbered files are saved alongside the original.",
+      "When creating an audio description, you can give Gemini optional instructions such as “Focus on the clothing” or “Describe the looks the characters exchange.” For a sporting event, try “Focus on the action on the field.” You can also ask for “simpler language” or “a less formal tone.” Leave the field blank for the usual audio description."
     ],
     "fr": [
       "Dans Documents, lisez à la suite les fichiers multimédias d’un dossier ou d’un ZIP, même écran verrouillé. Le lecteur propose les boutons « Aller au fichier précédent » et « Aller au fichier suivant ». Les signets automatiques permettent de reprendre au même endroit dans le même fichier. Dans les réglages, ouvrez « Gérer tous les signets » pour supprimer séparément le signet du dossier ou du ZIP et celui du fichier.",
@@ -45,7 +47,8 @@
       "Les livres EPUB s’ouvrent désormais même si le chemin interne de container.xml utilise des majuscules ou des minuscules différentes.",
       "Lorsque vous ouvrez un fichier audio ou vidéo local depuis Documents, le lecteur affiche désormais « Diffuser avec Chromecast ». Le bouton reste masqué si vous désactivez « Afficher Chromecast dans les lecteurs compatibles » dans les réglages.",
       "Dans Documents, choisissez « Diviser le document » dans les actions d’accessibilité du fichier ou utilisez le bouton à côté du titre. Deux curseurs accessibles permettent de choisir le nombre de parties ou de caractères par partie, y compris une valeur personnalisée. Les fichiers TXT numérotés sont enregistrés dans le même dossier que l’original.",
-      "Dans Documents, choisissez « Diviser le fichier multimédia » sur un fichier audio ou vidéo, y compris dans ses actions d’accessibilité. Choisissez ou saisissez le nombre de parties. Les fichiers numérotés sont enregistrés dans le dossier de l’original."
+      "Dans Documents, choisissez « Diviser le fichier multimédia » sur un fichier audio ou vidéo, y compris dans ses actions d’accessibilité. Choisissez ou saisissez le nombre de parties. Les fichiers numérotés sont enregistrés dans le dossier de l’original.",
+      "Lors de la création d’une audiodescription, vous pouvez donner des consignes à Gemini, par exemple « Décris surtout les vêtements » ou « Attarde-toi sur les regards qu’échangent les personnages ». Pour une rencontre sportive, essayez « Décris surtout les actions de jeu ». Vous pouvez aussi demander un langage plus simple ou un ton moins formel. Laissez le champ vide pour obtenir l’audiodescription habituelle."
     ],
     "es": [
       "En Documentos puedes reproducir en orden los archivos multimedia de una carpeta o ZIP, incluso con la pantalla bloqueada. El reproductor incluye los botones «Ir al archivo anterior» e «Ir al archivo siguiente». Los marcadores automáticos recuerdan el archivo y la posición. En los ajustes, abre «Gestionar todos los marcadores» para eliminar por separado el marcador de la carpeta o del ZIP y el del archivo individual.",
@@ -59,7 +62,8 @@
       "Ahora también se abren los libros EPUB que usan mayúsculas y minúsculas distintas en la ruta interna de container.xml.",
       "Al abrir un archivo de audio o vídeo local desde Documentos, el reproductor muestra «Transmitir con Chromecast». El botón permanece oculto si desactivas «Mostrar Chromecast en reproductores compatibles» en los ajustes.",
       "En Documentos, elige «Dividir documento» en las acciones de accesibilidad del archivo o usa el botón junto al título. Dos controles deslizantes accesibles permiten elegir el número de partes o de caracteres por parte, con valores personalizados. Los archivos TXT numerados se guardan junto al original.",
-      "En Documentos, elige «Dividir archivo multimedia» en un archivo de audio o vídeo, también desde sus acciones de accesibilidad. Selecciona o introduce el número de partes. Los archivos numerados se guardan junto al original."
+      "En Documentos, elige «Dividir archivo multimedia» en un archivo de audio o vídeo, también desde sus acciones de accesibilidad. Selecciona o introduce el número de partes. Los archivos numerados se guardan junto al original.",
+      "Al crear una audiodescripción, puedes dar instrucciones opcionales a Gemini, como «Describe sobre todo la ropa» o «Fíjate en las miradas que intercambian los personajes». Para un evento deportivo, prueba «Céntrate en las jugadas». También puedes pedir un lenguaje más sencillo o un tono menos formal. Deja el campo vacío para crear la audiodescripción como hasta ahora."
     ],
     "pt": [
       "Em Documentos pode reproduzir os ficheiros multimédia de uma pasta ou ZIP em sequência, mesmo com o ecrã bloqueado. O leitor inclui os botões «Ir para o ficheiro anterior» e «Ir para o ficheiro seguinte». Os marcadores automáticos guardam o ficheiro e a posição. Nas definições, abra «Gerir todos os marcadores» para eliminar separadamente o marcador da pasta ou do ZIP e o do ficheiro individual.",
@@ -73,7 +77,8 @@
       "Agora também é possível abrir livros EPUB cujo caminho interno para container.xml usa maiúsculas e minúsculas diferentes.",
       "Ao abrir um ficheiro de áudio ou vídeo local a partir dos Documentos, o leitor apresenta «Transmitir com Chromecast». O botão fica oculto se desativar «Mostrar Chromecast nos leitores compatíveis» nas definições.",
       "Em Documentos, escolha «Dividir documento» nas ações de acessibilidade do ficheiro ou use o botão junto ao título. Dois controlos deslizantes acessíveis permitem escolher o número de partes ou de caracteres por parte, incluindo valores personalizados. Os ficheiros TXT numerados são guardados na pasta do original.",
-      "Em Documentos, escolha «Dividir ficheiro multimédia» num ficheiro de áudio ou vídeo, também nas ações de acessibilidade. Escolha ou introduza o número de partes. Os ficheiros numerados ficam na pasta do original."
+      "Em Documentos, escolha «Dividir ficheiro multimédia» num ficheiro de áudio ou vídeo, também nas ações de acessibilidade. Escolha ou introduza o número de partes. Os ficheiros numerados ficam na pasta do original.",
+      "Ao criar uma audiodescrição, pode dar instruções ao Gemini, como «Descreve sobretudo a roupa» ou «Detém-te nos olhares que as personagens trocam». Para um evento desportivo, experimente «Descreve sobretudo os lances do jogo». Também pode pedir uma linguagem mais simples ou um tom menos formal. Deixe o campo em branco para criar a audiodescrição como antes."
     ],
     "pt_BR": [
       "Em Documentos, reproduza em sequência os arquivos de mídia de uma pasta ou ZIP, mesmo com a tela bloqueada. O player inclui os botões “Ir para o arquivo anterior” e “Ir para o próximo arquivo”. Os marcadores automáticos lembram o arquivo e a posição. Nas configurações, abra “Gerenciar todos os marcadores” para excluir separadamente o marcador da pasta ou do ZIP e o do arquivo individual.",
@@ -87,7 +92,8 @@
       "Agora também é possível abrir livros EPUB que usam maiúsculas e minúsculas diferentes no caminho interno de container.xml.",
       "Ao abrir um arquivo de áudio ou vídeo local em Documentos, o reprodutor exibe “Transmitir com Chromecast”. O botão fica oculto se você desativar “Mostrar Chromecast nos reprodutores compatíveis” nas configurações.",
       "Em Documentos, escolha «Dividir documento» nas ações de acessibilidade do arquivo ou use o botão ao lado do título. Dois controles deslizantes acessíveis permitem escolher o número de partes ou de caracteres por parte, inclusive com valores personalizados. Os arquivos TXT numerados são salvos na pasta do original.",
-      "Em Documentos, escolha «Dividir arquivo de mídia» em um arquivo de áudio ou vídeo, inclusive nas ações de acessibilidade. Escolha ou digite o número de partes. Os arquivos numerados são salvos na pasta do original."
+      "Em Documentos, escolha «Dividir arquivo de mídia» em um arquivo de áudio ou vídeo, inclusive nas ações de acessibilidade. Escolha ou digite o número de partes. Os arquivos numerados são salvos na pasta do original.",
+      "Ao criar uma audiodescrição, você pode dar instruções ao Gemini, como “Descreva principalmente as roupas” ou “Dê atenção à troca de olhares entre os personagens”. Para um evento esportivo, experimente “Descreva principalmente os lances da partida”. Você também pode pedir uma linguagem mais simples ou um tom menos formal. Deixe o campo em branco para criar a audiodescrição como antes."
     ],
     "pl": [
       "W Dokumentach można kolejno odtwarzać multimedia z folderu lub archiwum ZIP, także przy zablokowanym ekranie. W odtwarzaczu dostępne są przyciski „Przejdź do poprzedniego pliku” i „Przejdź do następnego pliku”. Automatyczne zakładki zapamiętują plik i pozycję. W ustawieniach wybierz „Zarządzaj wszystkimi zakładkami”, aby osobno usunąć zakładkę folderu lub archiwum ZIP i zakładkę pojedynczego pliku.",
@@ -101,7 +107,8 @@
       "Teraz otwierają się również książki EPUB, w których ścieżka do pliku container.xml różni się wielkością liter.",
       "Po otwarciu lokalnego pliku audio lub wideo z Dokumentów w odtwarzaczu pojawia się przycisk „Przesyłaj przez Chromecast”. Przycisk pozostaje ukryty, jeśli w ustawieniach wyłączysz opcję „Pokazuj Chromecast w zgodnych odtwarzaczach”.",
       "Na liście dokumentów wybierz „Podziel dokument” w akcjach dostępności pliku lub użyj przycisku obok tytułu. Dwa dostępne suwaki pozwalają ustawić liczbę części lub znaków na część, również według własnych wartości. Ponumerowane pliki TXT są zapisywane w folderze oryginału.",
-      "W Dokumentach wybierz „Podziel plik multimedialny” dla pliku audio lub wideo, również w akcjach dostępności. Wybierz lub wpisz liczbę części. Ponumerowane pliki zostaną zapisane w folderze oryginału."
+      "W Dokumentach wybierz „Podziel plik multimedialny” dla pliku audio lub wideo, również w akcjach dostępności. Wybierz lub wpisz liczbę części. Ponumerowane pliki zostaną zapisane w folderze oryginału.",
+      "Podczas tworzenia audiodeskrypcji możesz podać Gemini własne wskazówki, np. „Opisz przede wszystkim stroje” lub „Skup się na spojrzeniach, jakie wymieniają postacie”. W przypadku meczu spróbuj „Opisuj głównie akcje na boisku”. Możesz też poprosić o prostszy język lub mniej formalny ton. Pozostaw pole puste, aby utworzyć audiodeskrypcję tak jak dotychczas."
     ],
     "cs": [
       "V Dokumentech můžete postupně přehrát média ve složce nebo archivu ZIP i se zamčenou obrazovkou. V přehrávači jsou tlačítka „Přejít na předchozí soubor“ a „Přejít na další soubor“. Automatické záložky si pamatují soubor i pozici. V nastavení zvolte „Spravovat všechny záložky“ a podle potřeby odstraňte zvlášť záložku složky či archivu ZIP a záložku jednotlivého souboru.",
@@ -115,7 +122,8 @@
       "Nyní lze otevřít i knihy EPUB, které v interní cestě k souboru container.xml používají odlišnou velikost písmen.",
       "Při otevření místního zvukového souboru nebo videa z Dokumentů se v přehrávači zobrazí tlačítko „Odesílat přes Chromecast“. Pokud v nastavení vypnete možnost „Zobrazit Chromecast v podporovaných přehrávačích“, tlačítko zůstane skryté.",
       "V seznamu dokumentů vyberte „Rozdělit dokument“ v akcích přístupnosti souboru nebo použijte tlačítko vedle názvu. Dvěma přístupnými posuvníky nastavíte počet částí nebo počet znaků na část, včetně vlastních hodnot. Očíslované soubory TXT se uloží do stejné složky jako originál.",
-      "V Dokumentech zvolte u zvuku nebo videa „Rozdělit mediální soubor“, také v akcích přístupnosti. Vyberte nebo zadejte počet částí. Očíslované soubory se uloží do složky originálu."
+      "V Dokumentech zvolte u zvuku nebo videa „Rozdělit mediální soubor“, také v akcích přístupnosti. Vyberte nebo zadejte počet částí. Očíslované soubory se uloží do složky originálu.",
+      "Při vytváření zvukového popisu můžete zadat vlastní pokyny pro Gemini, například „Zaměř se hlavně na oblečení“ nebo „Popiš pohledy, které si postavy vyměňují“. U sportovního přenosu zkuste „Zaměř se hlavně na průběh hry“. Můžete také požádat o jednodušší jazyk nebo méně formální tón. Pokud pole necháte prázdné, zvukový popis se vytvoří jako dosud."
     ],
     "de": [
       "Unter Dokumente lassen sich die Mediendateien eines Ordners oder ZIP-Archivs auch bei gesperrtem Bildschirm der Reihe nach abspielen. Im Player gibt es die Schaltflächen „Zur vorherigen Datei“ und „Zur nächsten Datei“. Automatische Lesezeichen merken sich Datei und Position. In den Einstellungen können Sie unter „Alle Lesezeichen verwalten“ das Lesezeichen des Ordners oder ZIP-Archivs und das der einzelnen Datei getrennt löschen.",
@@ -129,7 +137,8 @@
       "EPUB-Bücher lassen sich jetzt auch öffnen, wenn die Groß- und Kleinschreibung im internen Pfad zu container.xml abweicht.",
       "Beim Öffnen einer lokalen Audio- oder Videodatei aus „Dokumente“ erscheint im Player die Schaltfläche „Mit Chromecast übertragen“. Sie bleibt ausgeblendet, wenn „Chromecast in kompatiblen Playern anzeigen“ in den Einstellungen deaktiviert ist.",
       "Wähle in der Dokumentliste „Dokument teilen“ über die Bedienungshilfen-Aktionen der Datei oder die Schaltfläche neben dem Titel. Mit zwei barrierefreien Schiebereglern wählst du die Anzahl der Teile oder die Zeichen pro Teil. Eigene Werte sind ebenfalls möglich. Die nummerierten TXT-Dateien werden im Ordner des Originals gespeichert.",
-      "Wähle in der Dokumentliste für Audio- oder Videodateien „Mediendatei teilen“, auch über die Bedienungshilfen-Aktionen. Wähle die Anzahl der Teile oder gib einen eigenen Wert ein. Die nummerierten Dateien werden im Ordner des Originals gespeichert."
+      "Wähle in der Dokumentliste für Audio- oder Videodateien „Mediendatei teilen“, auch über die Bedienungshilfen-Aktionen. Wähle die Anzahl der Teile oder gib einen eigenen Wert ein. Die nummerierten Dateien werden im Ordner des Originals gespeichert.",
+      "Beim Erstellen einer Audiodeskription können Sie Gemini eigene Hinweise geben, etwa „Beschreibe vor allem die Kleidung“ oder „Achte auf die Blicke, die die Figuren austauschen“. Bei Sportübertragungen bietet sich „Beschreibe vor allem das Spielgeschehen“ an. Sie können auch um einfachere Sprache oder einen weniger förmlichen Ton bitten. Bleibt das Feld leer, wird die Audiodeskription wie bisher erstellt."
     ],
     "zh_CN": [
       "在文档中，可以按顺序播放文件夹或 ZIP 中的媒体文件，锁屏时也能继续播放。播放器中提供“转到上一个文件”和“转到下一个文件”按钮。自动书签会记住文件和播放位置。在设置中打开“管理所有书签”，即可分别删除文件夹或 ZIP 的书签和单个文件的书签。",
@@ -143,7 +152,8 @@
       "现在，即使 container.xml 的内部路径大小写不符合规范，也能打开 EPUB 图书。",
       "从“文档”打开本地音频或视频文件时，播放器现在会显示“通过 Chromecast 投放”按钮。如果在设置中关闭“在兼容的播放器中显示 Chromecast”，该按钮会保持隐藏。",
       "在文档列表中，从文件的辅助功能操作中选择“拆分文档”，或使用标题旁边的按钮。通过两个无障碍滑块选择按份数或每份字符数拆分，也可输入自定义值。拆分后的 TXT 文件按顺序编号，保存在原文档所在的文件夹中。",
-      "在文档列表中，可对音频或视频选择“拆分媒体文件”，也可通过辅助功能操作打开。选择或输入份数，编号后的文件将保存在原文件所在的文件夹中。"
+      "在文档列表中，可对音频或视频选择“拆分媒体文件”，也可通过辅助功能操作打开。选择或输入份数，编号后的文件将保存在原文件所在的文件夹中。",
+      "创建音频描述时，可以向 Gemini 提供额外指示，例如“重点描述人物的服装”或“留意人物之间的眼神交流”。对于体育赛事，可以要求“重点描述场上的比赛动作”。也可以要求“用更简单的语言”或“语气轻松一些，不必太正式”。将此栏留空即可按以往方式生成音频描述。"
     ],
     "uk": [
       "У Документах можна послідовно відтворювати медіафайли з папки або ZIP навіть із заблокованим екраном. У програвачі доступні кнопки «Перейти до попереднього файлу» і «Перейти до наступного файлу». Автоматичні закладки запам’ятовують файл і позицію. У налаштуваннях відкрийте «Керувати всіма закладками», щоб окремо видалити закладку папки чи ZIP-архіву та закладку окремого файлу.",
@@ -157,7 +167,8 @@
       "Тепер відкриваються й книги EPUB, у яких внутрішній шлях до container.xml відрізняється регістром літер.",
       "Коли ви відкриваєте локальний аудіо- чи відеофайл із розділу документів, у програвачі з’являється кнопка «Транслювати через Chromecast». Якщо в налаштуваннях вимкнути «Показувати Chromecast у сумісних програвачах», кнопка залишиться прихованою.",
       "У списку документів виберіть «Розділити документ» серед дій доступності файлу або натисніть кнопку поруч із назвою. Два доступні повзунки дають змогу вибрати кількість частин або символів на частину, зокрема вказати власне значення. Пронумеровані файли TXT зберігаються в папці оригіналу.",
-      "У Документах виберіть для аудіо чи відео «Розділити медіафайл», зокрема через дії доступності. Виберіть або введіть кількість частин. Пронумеровані файли зберігаються в папці оригіналу."
+      "У Документах виберіть для аудіо чи відео «Розділити медіафайл», зокрема через дії доступності. Виберіть або введіть кількість частин. Пронумеровані файли зберігаються в папці оригіналу.",
+      "Створюючи аудіоопис, можна дати Gemini додаткові вказівки, наприклад «Описуй насамперед одяг» або «Зверни увагу на погляди, якими обмінюються персонажі». Для спортивної трансляції спробуйте «Зосередься на ігрових моментах». Також можна попросити про простішу мову або менш офіційний тон. Залиште поле порожнім, щоб створити аудіоопис як раніше."
     ],
     "ro": [
       "În Documente poți reda pe rând fișierele media dintr-un dosar sau ZIP, chiar și cu ecranul blocat. Playerul include butoanele „Mergi la fișierul anterior” și „Mergi la fișierul următor”. Marcajele automate rețin fișierul și poziția. În setări, deschide „Gestionează toate marcajele” pentru a șterge separat marcajul dosarului sau al arhivei ZIP și marcajul fișierului individual.",
@@ -171,7 +182,8 @@
       "Acum se deschid și cărțile EPUB în care calea internă către container.xml folosește alte combinații de majuscule și minuscule.",
       "Când deschizi un fișier audio sau video local din Documente, în player apare butonul „Transmite cu Chromecast”. Butonul rămâne ascuns dacă dezactivezi „Afișează Chromecast în playerele compatibile” în setări.",
       "În lista Documente, alege „Împarte documentul” din acțiunile de accesibilitate ale fișierului sau folosește butonul de lângă titlu. Două glisoare accesibile permit alegerea numărului de părți sau de caractere pe parte, inclusiv valori personalizate. Fișierele TXT numerotate sunt salvate în dosarul originalului.",
-      "În Documente, alege „Împarte fișierul media” pentru un fișier audio sau video, inclusiv din acțiunile de accesibilitate. Alege sau introdu numărul de părți. Fișierele numerotate sunt salvate în dosarul originalului."
+      "În Documente, alege „Împarte fișierul media” pentru un fișier audio sau video, inclusiv din acțiunile de accesibilitate. Alege sau introdu numărul de părți. Fișierele numerotate sunt salvate în dosarul originalului.",
+      "Când creezi o descriere audio, poți cere ca Gemini să se concentreze pe haine, pe privirile dintre personaje sau pe fazele unui meci. Poți cere și un limbaj mai simplu sau mai puțin formal. Lasă câmpul gol pentru descrierea obișnuită."
     ],
     "tr": [
       "Belgeler bölümünde bir klasör veya ZIP içindeki medya dosyalarını ekran kilitliyken de sırayla oynatabilirsiniz. Oynatıcıda “Önceki dosyaya git” ve “Sonraki dosyaya git” düğmeleri bulunur. Otomatik yer imleri dosyayı ve konumu hatırlar. Ayarlarda “Tüm yer işaretlerini yönet” seçeneğini açarak klasörün ya da ZIP arşivinin yer imini ve tek bir dosyanın yer imini ayrı ayrı silebilirsiniz.",
@@ -185,7 +197,8 @@
       "container.xml dosyasının iç yolunda büyük ve küçük harf kullanımı farklı olan EPUB kitapları da artık açılabiliyor.",
       "Belgeler bölümünden yerel bir ses veya video dosyası açtığınızda oynatıcıda “Chromecast ile yayınla” düğmesi görünür. Ayarlarda “Uyumlu oynatıcılarda Chromecast göster” seçeneğini kapatırsanız düğme gizli kalır.",
       "Belgeler listesinde dosyanın erişilebilirlik işlemlerinden “Belgeyi böl” seçeneğini veya başlığın yanındaki düğmeyi kullanın. İki erişilebilir kaydırıcıyla parça sayısını veya parça başına karakter sayısını belirleyebilir, özel değerler girebilirsiniz. Numaralı TXT dosyaları özgün belgeyle aynı klasöre kaydedilir.",
-      "Belgelerde ses veya video dosyası için erişilebilirlik işlemlerinden de “Medya dosyasını böl” seçeneğine ulaşabilirsiniz. Parça sayısını seçin veya girin. Numaralı dosyalar özgün dosyayla aynı klasöre kaydedilir."
+      "Belgelerde ses veya video dosyası için erişilebilirlik işlemlerinden de “Medya dosyasını böl” seçeneğine ulaşabilirsiniz. Parça sayısını seçin veya girin. Numaralı dosyalar özgün dosyayla aynı klasöre kaydedilir.",
+      "Sesli betimleme oluştururken Gemini’ye isteğe bağlı talimatlar verebilirsiniz. Örneğin “Özellikle kıyafetleri betimle” veya “Karakterlerin birbirlerine nasıl baktığına odaklan” yazabilirsiniz. Bir spor karşılaşması için “Sahadaki oyun hareketlerine odaklan” talimatını deneyin. Daha sade bir dil veya daha az resmî bir üslup da isteyebilirsiniz. Sesli betimlemeyi eskisi gibi oluşturmak için alanı boş bırakın."
     ],
     "nl": [
       "Speel in Documenten de mediabestanden in een map of ZIP achter elkaar af, ook met een vergrendeld scherm. De speler heeft de knoppen ‘Ga naar het vorige bestand’ en ‘Ga naar het volgende bestand’. Automatische bladwijzers onthouden het bestand en de positie. Onder ‘Alle bladwijzers beheren’ in de instellingen kun je de bladwijzer voor de map of het ZIP-bestand en die voor het afzonderlijke bestand apart verwijderen.",
@@ -199,7 +212,8 @@
       "EPUB-boeken openen nu ook als het interne pad naar container.xml afwijkt in hoofdlettergebruik.",
       "Als je vanuit Documenten een lokaal audio- of videobestand opent, verschijnt in de speler de knop ‘Casten via Chromecast’. De knop blijft verborgen als je ‘Chromecast tonen in compatibele spelers’ uitschakelt in de instellingen.",
       "Kies in de documentenlijst ‘Document splitsen’ via de toegankelijkheidsacties van het bestand of gebruik de knop naast de titel. Met twee toegankelijke schuifregelaars kies je het aantal delen of het aantal tekens per deel. Je kunt ook eigen waarden invoeren. De genummerde TXT-bestanden worden opgeslagen in dezelfde map als het origineel.",
-      "Kies in Documenten bij een audio- of videobestand ‘Mediabestand splitsen’, ook via de toegankelijkheidsacties. Kies het aantal delen of voer zelf een aantal in. De genummerde bestanden worden bij het origineel opgeslagen."
+      "Kies in Documenten bij een audio- of videobestand ‘Mediabestand splitsen’, ook via de toegankelijkheidsacties. Kies het aantal delen of voer zelf een aantal in. De genummerde bestanden worden bij het origineel opgeslagen.",
+      "Bij het maken van een audiodescriptie kun je Gemini vragen om vooral kleding, blikken tussen personages of het spelverloop bij een wedstrijd te beschrijven. Je kunt ook vragen om eenvoudiger taal of een minder formele toon. Laat het veld leeg voor de gebruikelijke audiodescriptie."
     ]
   },
   {

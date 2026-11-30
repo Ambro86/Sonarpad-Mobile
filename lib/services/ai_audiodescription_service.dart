@@ -46,6 +46,7 @@ class AiAudioDescriptionSettings {
     required this.geminiModel,
     required this.languageCode,
     required this.verbosity,
+    this.customInstructions = '',
     required this.allowExtendedPauses,
     this.allowNonverbalVocals = false,
     this.allowDialogueOverlap = false,
@@ -73,6 +74,7 @@ class AiAudioDescriptionSettings {
   final String geminiModel;
   final String languageCode;
   final String verbosity;
+  final String customInstructions;
   final bool allowExtendedPauses;
   final bool allowNonverbalVocals;
   final bool allowDialogueOverlap;
@@ -96,12 +98,20 @@ class AiAudioDescriptionSettings {
   /// Crea audiodescrizione supplies its own persisted value.
   final double? ttsPitch;
 
+  String applyCustomInstructions(String prompt) {
+    final instructions = customInstructions.trim();
+    return instructions.isEmpty
+        ? prompt
+        : "$prompt\n*   **User's Specific Focus:** $instructions";
+  }
+
   AiAudioDescriptionSettings copyWith({
     String? provider,
     String? geminiApiKey,
     String? sonarpadCode,
     int? audioStreamIndex,
     String? verbosity,
+    String? customInstructions,
     String? geminiModel,
     bool? keepCharacterCatalog,
     String? characterCatalogName,
@@ -116,6 +126,7 @@ class AiAudioDescriptionSettings {
         geminiModel: geminiModel ?? this.geminiModel,
         languageCode: languageCode,
         verbosity: verbosity ?? this.verbosity,
+        customInstructions: customInstructions ?? this.customInstructions,
         allowExtendedPauses: allowExtendedPauses,
         allowNonverbalVocals: allowNonverbalVocals,
         allowDialogueOverlap: allowDialogueOverlap,
@@ -298,6 +309,7 @@ class AudioDescriptionEditableProject {
     required this.outputDurationSec,
     required this.languageCode,
     required this.verbosity,
+    this.customInstructions = '',
     required this.allowExtendedPauses,
     this.allowNonverbalVocals = false,
     this.allowDialogueOverlap = false,
@@ -333,6 +345,7 @@ class AudioDescriptionEditableProject {
   final double outputDurationSec;
   final String languageCode;
   final String verbosity;
+  final String customInstructions;
   final bool allowExtendedPauses;
   final bool allowNonverbalVocals;
   final bool allowDialogueOverlap;
@@ -393,6 +406,7 @@ class AudioDescriptionEditableProject {
         outputDurationSec: outputDurationSec ?? this.outputDurationSec,
         languageCode: languageCode,
         verbosity: verbosity,
+        customInstructions: customInstructions,
         allowExtendedPauses: allowExtendedPauses,
         allowNonverbalVocals: allowNonverbalVocals,
         allowDialogueOverlap: allowDialogueOverlap,
@@ -445,6 +459,7 @@ class AudioDescriptionEditableProject {
       'language': windowsLanguageCode,
       'language_code': windowsLanguageCode,
       'verbosity': verbosity,
+      if (customInstructions.isNotEmpty) 'custom_instructions': customInstructions,
       'allow_extended_pauses': allowExtendedPauses,
       'allow_nonverbal_vocals': allowNonverbalVocals,
       'allow_dialogue_overlap': allowDialogueOverlap,
@@ -1818,6 +1833,7 @@ class AiAudioDescriptionService {
 
       final checkpoint = await _loadCheckpoint(
         sourcePath: sourcePath,
+        customInstructions: settings.customInstructions.trim(),
         audioStreamIndex: settings.audioStreamIndex,
         durationSec: pyannote.durationSec,
         chunkCount: chunkCount,
@@ -1834,6 +1850,9 @@ class AiAudioDescriptionService {
         if (resume) {
           // Bitrate and source gain are export-only settings. Keep the current
           // UI choices when resuming; accepted AI chunks are independent of them.
+          if (checkpoint.customInstructions.isNotEmpty) {
+            settings = settings.copyWith(customInstructions: checkpoint.customInstructions);
+          }
           startChunk = checkpoint.completedChunks.clamp(0, chunkCount);
           descriptions.addAll(checkpoint.descriptions);
           if (settings.allowNonverbalVocals) approvedNonverbalIds.addAll(checkpoint.approvedNonverbalIds);
@@ -1963,6 +1982,7 @@ class AiAudioDescriptionService {
           durationSec: pyannote.durationSec,
           chunkCount: chunkCount,
           completedChunks: chunkIndex + 1,
+          customInstructions: settings.customInstructions.trim(),
           geminiModel: activeGeminiModel,
           keepCharacterCatalog: settings.recognizeCharacters && settings.keepCharacterCatalog,
           characterCatalogName: effectiveCharacterCatalogName,
@@ -2562,6 +2582,7 @@ class AiAudioDescriptionService {
 
   Future<_AdCheckpoint?> _loadCheckpoint({
     required String sourcePath,
+    required String customInstructions,
     required double durationSec,
     required int chunkCount,
     bool allowNonverbalVocals = false,
@@ -2575,6 +2596,8 @@ class AiAudioDescriptionService {
       if (decoded is! Map || decoded['schema'] != 'sonarpad-mobile-ad-checkpoint-v1') {
         return null;
       }
+      final savedInstructions = decoded['custom_instructions']?.toString() ?? '';
+      if (customInstructions.isNotEmpty && customInstructions != savedInstructions) return null;
       // An old checkpoint or one from a different mode must not be reused:
       // the verified IDs and prompt behavior would no longer correspond.
       if ((decoded['allow_nonverbal_vocals'] == true) != allowNonverbalVocals ||
@@ -2617,6 +2640,7 @@ class AiAudioDescriptionService {
       }
       return _AdCheckpoint(
         path: file.path,
+        customInstructions: savedInstructions,
         completedChunks: (decoded['completed_chunks'] as num?)?.toInt() ?? 0,
         model: decoded['gemini_model']?.toString() ?? '',
         keepCharacterCatalog: decoded['keep_character_catalog'] == true,
@@ -2642,6 +2666,7 @@ class AiAudioDescriptionService {
     required double durationSec,
     required int chunkCount,
     required int completedChunks,
+    required String customInstructions,
     required String geminiModel,
     required bool keepCharacterCatalog,
     required String? characterCatalogName,
@@ -2665,6 +2690,7 @@ class AiAudioDescriptionService {
         'duration_sec': durationSec,
         'chunk_count': chunkCount,
         'completed_chunks': completedChunks,
+        if (customInstructions.isNotEmpty) 'custom_instructions': customInstructions,
         'gemini_model': geminiModel,
         'allow_nonverbal_vocals': allowNonverbalVocals,
         'allow_dialogue_overlap': allowDialogueOverlap,
@@ -3030,7 +3056,7 @@ $nonverbalInstruction''';
     return _GeminiPromptBundle(
       characterReferences: _tmdbCandidates.isNotEmpty && settings.recognizeCharacters,
       systemInstruction: systemInstruction,
-      userPrompt: userPromptParts.join('\n'),
+      userPrompt: settings.applyCustomInstructions(userPromptParts.join('\n')),
     );
   }
 
@@ -3233,7 +3259,7 @@ $nonverbalInstruction''';
       systemInstruction: _tmdbCandidates.isNotEmpty && enableGlossary
           ? '$systemInstruction\n$_referenceRule Target language: ${settings.languageCode}.'
           : systemInstruction,
-      userPrompt: promptParts.join('\n'),
+      userPrompt: settings.applyCustomInstructions(promptParts.join('\n')),
     );
   }
 
@@ -3667,7 +3693,7 @@ $nonverbalInstruction''';
         systemInstruction: _tmdbCandidates.isNotEmpty && settings.recognizeCharacters
             ? '$systemInstruction\n$_referenceRule Target language: ${settings.languageCode}.'
             : systemInstruction,
-        userPrompt: userPrompt,
+        userPrompt: settings.applyCustomInstructions(userPrompt),
       ),
       idempotencyKey: 'ad-repair-${const Uuid().v4()}',
       enableThinking: false,
@@ -5791,6 +5817,7 @@ $nonverbalInstruction''';
       ),
       languageCode: language,
       verbosity: settings.verbosity,
+      customInstructions: settings.customInstructions,
       allowExtendedPauses: settings.allowExtendedPauses,
       allowNonverbalVocals: settings.allowNonverbalVocals,
       allowDialogueOverlap: settings.allowDialogueOverlap,
@@ -6016,6 +6043,7 @@ $nonverbalInstruction''';
       outputDurationSec: outputDuration,
       languageCode: language,
       verbosity: string(map['verbosity'], 'detailed'),
+      customInstructions: string(map['custom_instructions'], ''),
       allowExtendedPauses: boolean(map['allow_extended_pauses'], true),
       allowNonverbalVocals: boolean(map['allow_nonverbal_vocals'], false),
       allowDialogueOverlap: map['allow_dialogue_overlap'] == true,
@@ -6432,6 +6460,7 @@ $nonverbalInstruction''';
         audioStreamIndex: project.audioStreamIndex,
         languageCode: project.languageCode,
         verbosity: project.verbosity,
+        customInstructions: project.customInstructions,
         allowExtendedPauses: project.allowExtendedPauses,
         allowNonverbalVocals: project.allowNonverbalVocals,
         allowDialogueOverlap: project.allowDialogueOverlap,
@@ -8739,6 +8768,7 @@ class _AdCheckpoint {
   const _AdCheckpoint({
     required this.path,
     required this.completedChunks,
+    required this.customInstructions,
     required this.model,
     required this.keepCharacterCatalog,
     required this.characterCatalogName,
@@ -8748,6 +8778,7 @@ class _AdCheckpoint {
   });
   final String path;
   final int completedChunks;
+  final String customInstructions;
   final String model;
   final bool keepCharacterCatalog;
   final String? characterCatalogName;

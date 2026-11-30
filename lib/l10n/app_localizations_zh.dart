@@ -4060,6 +4060,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get audioDescriptionLanguage => '音频描述语言';
 
   @override
+  String get audioDescriptionCustomInstructions =>
+      '给 Gemini 的指示（可选）。例如，重点描述服装，或使用更简单的语言。';
+
+  @override
   String get audioDescriptionDetailLevel => '详细程度';
 
   @override
@@ -10012,6 +10016,10 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get audioDescriptionLanguage => '音频描述语言';
+
+  @override
+  String get audioDescriptionCustomInstructions =>
+      '给 Gemini 的指示（可选）。例如，重点描述服装，或使用更简单的语言。';
 
   @override
   String get audioDescriptionDetailLevel => '详细程度';

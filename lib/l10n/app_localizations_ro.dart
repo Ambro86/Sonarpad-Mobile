@@ -4233,6 +4233,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get audioDescriptionLanguage => 'Limba audiodescrierii';
 
   @override
+  String get audioDescriptionCustomInstructions =>
+      'Instrucțiuni pentru Gemini (opțional). De exemplu, descrie mai ales hainele sau folosește un limbaj mai simplu.';
+
+  @override
   String get audioDescriptionDetailLevel => 'Nivel de detaliu';
 
   @override

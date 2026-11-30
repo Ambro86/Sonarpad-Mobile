@@ -4822,6 +4822,7 @@
   "@audioDescriptionLanguage": {
     "description": "Localized text for audioDescriptionLanguage."
   },
+  "audioDescriptionCustomInstructions": "Вказівки для Gemini (необов’язково). Наприклад, зосередься на одязі або використовуй простішу мову.",
   "audioDescriptionDetailLevel": "Рівень деталізації",
   "@audioDescriptionDetailLevel": {
     "description": "Localized text for audioDescriptionDetailLevel."

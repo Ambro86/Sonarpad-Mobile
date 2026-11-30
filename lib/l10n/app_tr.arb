@@ -3244,6 +3244,7 @@
   "@audioDescriptionLanguage": {
     "description": "Localized text for audioDescriptionLanguage."
   },
+  "audioDescriptionCustomInstructions": "Gemini için talimatlar (isteğe bağlı). Örneğin özellikle kıyafetleri anlat veya daha sade bir dil kullan.",
   "audioDescriptionDetailLevel": "Ayrıntı düzeyi",
   "@audioDescriptionDetailLevel": {
     "description": "Localized text for audioDescriptionDetailLevel."

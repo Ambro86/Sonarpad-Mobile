@@ -3244,6 +3244,7 @@
   "@audioDescriptionLanguage": {
     "description": "Localized text for audioDescriptionLanguage."
   },
+  "audioDescriptionCustomInstructions": "给 Gemini 的指示（可选）。例如，重点描述服装，或使用更简单的语言。",
   "audioDescriptionDetailLevel": "详细程度",
   "@audioDescriptionDetailLevel": {
     "description": "Localized text for audioDescriptionDetailLevel."

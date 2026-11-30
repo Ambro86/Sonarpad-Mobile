@@ -4212,6 +4212,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get audioDescriptionLanguage => 'Мова аудіоопису';
 
   @override
+  String get audioDescriptionCustomInstructions =>
+      'Вказівки для Gemini (необов’язково). Наприклад, зосередься на одязі або використовуй простішу мову.';
+
+  @override
   String get audioDescriptionDetailLevel => 'Рівень деталізації';
 
   @override

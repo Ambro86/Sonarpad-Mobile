@@ -3244,6 +3244,7 @@
   "@audioDescriptionLanguage": {
     "description": "Localized text for audioDescriptionLanguage."
   },
+  "audioDescriptionCustomInstructions": "Instrucțiuni pentru Gemini (opțional). De exemplu, descrie mai ales hainele sau folosește un limbaj mai simplu.",
   "audioDescriptionDetailLevel": "Nivel de detaliu",
   "@audioDescriptionDetailLevel": {
     "description": "Localized text for audioDescriptionDetailLevel."

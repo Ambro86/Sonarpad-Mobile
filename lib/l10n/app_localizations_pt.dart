@@ -4237,6 +4237,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get audioDescriptionLanguage => 'Idioma da audiodescrição';
 
   @override
+  String get audioDescriptionCustomInstructions =>
+      'Instruções para o Gemini (opcional). Por exemplo, descreve sobretudo a roupa ou usa uma linguagem mais simples.';
+
+  @override
   String get audioDescriptionDetailLevel => 'Nível de detalhe';
 
   @override
@@ -10451,6 +10455,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get audioDescriptionLanguage => 'Idioma da audiodescrição';
+
+  @override
+  String get audioDescriptionCustomInstructions =>
+      'Instruções para o Gemini (opcional). Por exemplo, descreva principalmente as roupas ou use uma linguagem mais simples.';
 
   @override
   String get audioDescriptionDetailLevel => 'Nível de detalhe';

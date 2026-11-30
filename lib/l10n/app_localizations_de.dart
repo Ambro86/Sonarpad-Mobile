@@ -4233,6 +4233,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get audioDescriptionLanguage => 'Sprache der Audiodeskription';
 
   @override
+  String get audioDescriptionCustomInstructions =>
+      'Hinweise für Gemini (optional). Beschreibe zum Beispiel vor allem die Kleidung oder verwende einfachere Sprache.';
+
+  @override
   String get audioDescriptionDetailLevel => 'Detailgrad';
 
   @override

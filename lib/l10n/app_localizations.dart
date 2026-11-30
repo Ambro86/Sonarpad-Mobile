@@ -7587,6 +7587,12 @@ abstract class AppLocalizations {
   /// **'Lingua dell’audiodescrizione'**
   String get audioDescriptionLanguage;
 
+  /// No description provided for @audioDescriptionCustomInstructions.
+  ///
+  /// In it, this message translates to:
+  /// **'Istruzioni per Gemini (facoltative). Ad esempio, descrivi soprattutto gli abiti oppure utilizza un linguaggio più semplice.'**
+  String get audioDescriptionCustomInstructions;
+
   /// Localized text for audioDescriptionDetailLevel.
   ///
   /// In it, this message translates to:

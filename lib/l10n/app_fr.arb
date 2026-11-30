@@ -3250,6 +3250,7 @@
   "@audioDescriptionLanguage": {
     "description": "Localized text for audioDescriptionLanguage."
   },
+  "audioDescriptionCustomInstructions": "Consignes pour Gemini (facultatif). Par exemple, décris surtout les vêtements ou utilise un langage plus simple.",
   "audioDescriptionDetailLevel": "Niveau de détail",
   "@audioDescriptionDetailLevel": {
     "description": "Localized text for audioDescriptionDetailLevel."

@@ -3247,6 +3247,7 @@
   "@audioDescriptionLanguage": {
     "description": "Localized text for audioDescriptionLanguage."
   },
+  "audioDescriptionCustomInstructions": "Pokyny pro Gemini (nepovinné). Například se zaměř hlavně na oblečení nebo používej jednodušší jazyk.",
   "audioDescriptionDetailLevel": "Úroveň podrobnosti",
   "@audioDescriptionDetailLevel": {
     "description": "Localized text for audioDescriptionDetailLevel."

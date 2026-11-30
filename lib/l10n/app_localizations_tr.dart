@@ -4222,6 +4222,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get audioDescriptionLanguage => 'Sesli betimleme dili';
 
   @override
+  String get audioDescriptionCustomInstructions =>
+      'Gemini için talimatlar (isteğe bağlı). Örneğin özellikle kıyafetleri anlat veya daha sade bir dil kullan.';
+
+  @override
   String get audioDescriptionDetailLevel => 'Ayrıntı düzeyi';
 
   @override
