@@ -563,6 +563,7 @@ class AiAudioDescriptionPreferences {
   static const _modelKey = 'ad_mobile_gemini_model';
   static const _languageKey = 'ad_mobile_language';
   static const _verbosityKey = 'ad_mobile_verbosity';
+  static const _customInstructionsKey = 'ad_mobile_custom_instructions';
   static const _extendedKey = 'ad_mobile_extended_v2';
   static const _dialogueOverlapKey = 'ad_mobile_dialogue_overlap';
   static const _nonverbalKey = 'ad_mobile_nonverbal_vocals';
@@ -592,6 +593,7 @@ class AiAudioDescriptionPreferences {
       'model': prefs.getString(_modelKey) ?? 'gemini-3.5-flash-lite',
       'language': prefs.getString(_languageKey) ?? defaultLanguage,
       'verbosity': prefs.getString(_verbosityKey) ?? 'detailed',
+      'customInstructions': prefs.getString(_customInstructionsKey) ?? '',
       'extended': prefs.getBool(_extendedKey) ?? false,
       'nonverbal': prefs.getBool(_nonverbalKey) ?? true,
       'dialogueOverlap': prefs.getBool(_dialogueOverlapKey) ?? false,
@@ -624,6 +626,11 @@ class AiAudioDescriptionPreferences {
     if (normalized == null) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble(_creationPitchKey, normalized);
+  }
+
+  static Future<void> saveCustomInstructions(String text) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_customInstructionsKey, text);
   }
 
   static Future<void> saveDialogueOverlap(bool enabled) async {

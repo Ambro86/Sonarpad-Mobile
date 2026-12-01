@@ -4,59 +4,73 @@
     "date": "2026-12-01",
     "it": [
       "Il dizionario online ora cerca in minuscolo le parole scritte con l’iniziale maiuscola o tutte in maiuscolo. Ad esempio, «Casa» e «CASA» vengono cercate come «casa».",
-      "Ora puoi leggere anche i documenti RTF condivisi con estensione .doc, che prima potevano apparire vuoti."
+      "Ora puoi leggere anche i documenti RTF condivisi con estensione .doc, che prima potevano apparire vuoti.",
+      "In «Crea audiodescrizione», SonarPad ricorda le istruzioni facoltative per Gemini finché non le modifichi o le cancelli."
     ],
     "en": [
       "The online dictionary now looks up words in lowercase when you enter them with a capital first letter or in all caps. For example, both “House” and “HOUSE” are looked up as “house”.",
-      "RTF documents shared with a .doc extension now open correctly. Previously, they could appear empty."
+      "RTF documents shared with a .doc extension now open correctly. Previously, they could appear empty.",
+      "When you create an audio description, SonarPad remembers your optional instructions for Gemini until you change or clear them."
     ],
     "fr": [
       "Le dictionnaire en ligne recherche désormais en minuscules les mots saisis avec une majuscule initiale ou entièrement en majuscules. Par exemple, « Maison » et « MAISON » sont recherchés sous la forme « maison ».",
-      "Les documents RTF partagés avec l’extension .doc s’ouvrent désormais correctement. Ils pouvaient auparavant apparaître vides."
+      "Les documents RTF partagés avec l’extension .doc s’ouvrent désormais correctement. Ils pouvaient auparavant apparaître vides.",
+      "Lorsque vous créez une audiodescription, SonarPad conserve vos instructions facultatives pour Gemini jusqu’à ce que vous les modifiiez ou les effaciez."
     ],
     "es": [
       "El diccionario en línea ahora busca en minúsculas las palabras escritas con mayúscula inicial o enteramente en mayúsculas. Por ejemplo, tanto «Casa» como «CASA» se buscan como «casa».",
-      "Los documentos RTF compartidos con la extensión .doc ahora se abren correctamente. Antes podían aparecer vacíos."
+      "Los documentos RTF compartidos con la extensión .doc ahora se abren correctamente. Antes podían aparecer vacíos.",
+      "Al crear una audiodescripción, SonarPad recuerda tus instrucciones opcionales para Gemini hasta que las cambies o las borres."
     ],
     "pt": [
       "O dicionário online passa a pesquisar em minúsculas as palavras escritas com inicial maiúscula ou só com maiúsculas. Por exemplo, «Casa» e «CASA» são pesquisadas como «casa».",
-      "Os documentos RTF partilhados com a extensão .doc abrem agora corretamente. Antes podiam aparecer vazios."
+      "Os documentos RTF partilhados com a extensão .doc abrem agora corretamente. Antes podiam aparecer vazios.",
+      "Ao criar uma audiodescrição, o SonarPad guarda as instruções opcionais para o Gemini até que as altere ou apague."
     ],
     "pt_BR": [
       "O dicionário on-line agora busca em minúsculas as palavras digitadas com inicial maiúscula ou inteiramente em maiúsculas. Por exemplo, tanto “Casa” quanto “CASA” são buscadas como “casa”.",
-      "Os documentos RTF compartilhados com a extensão .doc agora abrem corretamente. Antes, podiam aparecer vazios."
+      "Os documentos RTF compartilhados com a extensão .doc agora abrem corretamente. Antes, podiam aparecer vazios.",
+      "Ao criar uma audiodescrição, o SonarPad guarda suas instruções opcionais para o Gemini até você alterá-las ou apagá-las."
     ],
     "pl": [
       "Słownik online wyszukuje teraz małymi literami słowa wpisane wielką literą lub samymi wielkimi literami. Na przykład „Dom” i „DOM” są wyszukiwane jako „dom”.",
-      "Dokumenty RTF udostępnione z rozszerzeniem .doc otwierają się teraz poprawnie. Wcześniej mogły wyglądać na puste."
+      "Dokumenty RTF udostępnione z rozszerzeniem .doc otwierają się teraz poprawnie. Wcześniej mogły wyglądać na puste.",
+      "Podczas tworzenia audiodeskrypcji SonarPad pamięta opcjonalne instrukcje dla Gemini, dopóki ich nie zmienisz lub nie usuniesz."
     ],
     "cs": [
       "Online slovník nyní hledá slova zadaná s velkým počátečním písmenem nebo samými velkými písmeny v podobě s malými písmeny. Například „Dům“ i „DŮM“ vyhledá jako „dům“.",
-      "Dokumenty RTF sdílené s příponou .doc se nyní otevírají správně. Dříve se mohly zobrazit jako prázdné."
+      "Dokumenty RTF sdílené s příponou .doc se nyní otevírají správně. Dříve se mohly zobrazit jako prázdné.",
+      "Při vytváření audiopopisu si SonarPad pamatuje volitelné pokyny pro Gemini, dokud je nezměníte nebo nesmažete."
     ],
     "de": [
       "Das Online-Wörterbuch sucht Wörter jetzt in Kleinschreibung, wenn sie mit einem Großbuchstaben beginnen oder ganz in Großbuchstaben eingegeben werden. So wird bei „Lesen“ und „LESEN“ nach „lesen“ gesucht.",
-      "RTF-Dokumente, die mit der Dateiendung .doc geteilt werden, lassen sich jetzt korrekt öffnen. Bisher konnten sie leer erscheinen."
+      "RTF-Dokumente, die mit der Dateiendung .doc geteilt werden, lassen sich jetzt korrekt öffnen. Bisher konnten sie leer erscheinen.",
+      "Beim Erstellen einer Audiodeskription merkt sich SonarPad die optionalen Anweisungen für Gemini, bis sie geändert oder gelöscht werden."
     ],
     "zh_CN": [
       "在线词典现在会将首字母大写或全部大写的单词转换为小写后再查询。例如，输入“House”或“HOUSE”都会查询“house”。",
-      "现在可以正常打开以 .doc 扩展名分享的 RTF 文档。此前，这些文档可能会显示为空白。"
+      "现在可以正常打开以 .doc 扩展名分享的 RTF 文档。此前，这些文档可能会显示为空白。",
+      "创建音频描述时，SonarPad 会记住你为 Gemini 填写的可选指令，直到你修改或清除它们。"
     ],
     "uk": [
       "Онлайн-словник тепер шукає слова з малої літери, якщо їх введено з великої літери або повністю великими літерами. Наприклад, «Дім» і «ДІМ» шукаються як «дім».",
-      "RTF-документи, якими поділилися з розширенням .doc, тепер відкриваються правильно. Раніше вони могли відображатися порожніми."
+      "RTF-документи, якими поділилися з розширенням .doc, тепер відкриваються правильно. Раніше вони могли відображатися порожніми.",
+      "Під час створення аудіоопису SonarPad запам’ятовує ваші необов’язкові вказівки для Gemini, доки ви їх не зміните або не видалите."
     ],
     "ro": [
       "Dicționarul online caută acum cu litere mici cuvintele introduse cu inițială majusculă sau scrise integral cu majuscule. De exemplu, „Casă” și „CASĂ” sunt căutate ca „casă”.",
-      "Documentele RTF partajate cu extensia .doc se deschid acum corect. Înainte puteau apărea goale."
+      "Documentele RTF partajate cu extensia .doc se deschid acum corect. Înainte puteau apărea goale.",
+      "Când creezi o audiodescriere, SonarPad reține instrucțiunile opționale pentru Gemini până când le modifici sau le ștergi."
     ],
     "tr": [
       "Çevrimiçi sözlük, baş harfi büyük veya tamamı büyük harfle yazılan sözcükleri artık küçük harfe çevirerek arıyor. Örneğin “Işık” ve “IŞIK” yazıldığında “ışık” aranır.",
-      ".doc uzantısıyla paylaşılan RTF belgeleri artık düzgün açılıyor. Önceden bu belgeler boş görünebiliyordu."
+      ".doc uzantısıyla paylaşılan RTF belgeleri artık düzgün açılıyor. Önceden bu belgeler boş görünebiliyordu.",
+      "Sesli betimleme oluştururken SonarPad, Gemini için girdiğiniz isteğe bağlı talimatları siz değiştirene veya silene kadar hatırlar."
     ],
     "nl": [
       "Het online woordenboek zoekt woorden nu in kleine letters op als je ze met een beginhoofdletter of helemaal in hoofdletters invoert. Zo worden ‘Huis’ en ‘HUIS’ beide opgezocht als ‘huis’.",
-      "RTF-documenten die met de extensie .doc worden gedeeld, openen nu correct. Voorheen konden ze leeg lijken."
+      "RTF-documenten die met de extensie .doc worden gedeeld, openen nu correct. Voorheen konden ze leeg lijken.",
+      "Bij het maken van een audiodescriptie onthoudt SonarPad je optionele instructies voor Gemini totdat je ze wijzigt of wist."
     ]
   },
   {

@@ -307,6 +307,7 @@ class _CreateAiAudiodescriptionScreenState
         _model = preferences['model']?.toString() ?? 'gemini-3.5-flash-lite';
         _models = <String>{_model, 'gemini-3.5-flash-lite'}.toList();
         _language = preferences['language']?.toString() ?? 'it';
+        _customInstructions = preferences['customInstructions']?.toString() ?? '';
         final savedVerbosity = preferences['verbosity']?.toString() ?? 'detailed';
         _verbosity = switch (savedVerbosity) {
           'concise' => 'short',
@@ -2445,7 +2446,9 @@ class _CreateAiAudiodescriptionScreenState
                         break;
                     }
                   });
-                  if (id == 'api_key' && value.trim().isNotEmpty) {
+                  if (id == 'custom_instructions') {
+                    await AiAudioDescriptionPreferences.saveCustomInstructions(value);
+                  } else if (id == 'api_key' && value.trim().isNotEmpty) {
                     unawaited(AiAudioDescriptionPreferences.saveGeminiApiKey(value));
                   } else if (id == 'sonarpad_code' && value.trim().isNotEmpty) {
                     await AiAudioDescriptionPreferences.saveSonarpadCode(value);

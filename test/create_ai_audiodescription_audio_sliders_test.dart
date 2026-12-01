@@ -542,14 +542,19 @@ void main() {
       expect(row.kind, 'textField');
       expect(row.value, '');
       expect(row.title, AppLocalizations.of(tester.element(find.byKey(_formKey))).audioDescriptionCustomInstructions);
-      for (final text in ['Descrivi solo gli abiti.', '']) {
+    });
+    for (final text in ['Descrivi solo gli abiti.', 'Descrivi gli sguardi.', '']) {
+      await _exerciseScreen(tester, () async {
         await _form(tester).onEvent!(AccessibleListEvent(
           type: 'textChanged', id: 'custom_instructions', value: text,
         ));
         await tester.pump();
         expect(_row(tester, 'custom_instructions').value, text);
-      }
-    });
+      });
+      await _exerciseScreen(tester, () async {
+        expect(_row(tester, 'custom_instructions').value, text);
+      });
+    }
   }, variant: TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
 
   testWidgets('dialogue overlap checkbox is off by default and remembers explicit changes', (tester) async {
