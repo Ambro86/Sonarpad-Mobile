@@ -65,6 +65,12 @@ class OnlineDictionaryService {
         !RegExp(r'^[a-z]{2,3}(?:-[a-z]+)?$').hasMatch(language)) {
       throw const DictionaryRequestException('invalid_query');
     }
+    if (RegExp(r'^\p{Lu}', unicode: true).hasMatch(word)) {
+      if (language == 'tr') {
+        word = word.replaceAll('İ', 'i').replaceAll('I', 'ı');
+      }
+      word = word.toLowerCase();
+    }
     final info = await _request(language, {
       'action': 'query',
       'prop': 'info',

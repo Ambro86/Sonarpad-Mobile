@@ -186,12 +186,36 @@ void main() {
         }),
       );
       addTearDown(service.close);
-      final entry = await service.lookup(' Città & mondo ', language: 'it');
-      expect(requests.first.queryParameters['titles'], 'Città & mondo');
+      final entry = await service.lookup(' CittÀ & Mondo ', language: 'it');
+      expect(requests.first.queryParameters['titles'], 'città & mondo');
       expect(requests.last.queryParameters['page'], 'città');
       expect(requests.last.queryParameters['section'], '1');
       expect(entry.definitions, ['Una città italiana.']);
       expect(entry.source.host, 'it.wiktionary.org');
+    },
+  );
+  test(
+    'fully uppercase words are sent in lowercase, including accented letters',
+    () async {
+      for (final (language, input, expected) in [
+        ('it', 'CASA', 'casa'),
+        ('it', 'CITTÀ', 'città'),
+        ('tr', 'İNCİR', 'incir'),
+        ('tr', 'IŞIK', 'ışık'),
+        ('en', 'iPhone', 'iPhone'),
+      ]) {
+        final service = OnlineDictionaryService(
+          client: MockClient((request) async {
+            expect(request.url.queryParameters['titles'], expected);
+            return http.Response('{"query":{"pages":[]}}', 200);
+          }),
+        );
+        addTearDown(service.close);
+        await expectLater(
+          service.lookup(input, language: language),
+          throwsA(isA<DictionaryRequestException>()),
+        );
+      }
     },
   );
   test(

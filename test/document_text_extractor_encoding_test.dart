@@ -6,6 +6,18 @@ import 'package:sonarpad_mobile_starter/services/document_text_extractor.dart';
 
 void main() {
   group('DocumentTextExtractor encoding', () {
+    test('reads RTF content shared with a .doc extension', () async {
+      final dir = await Directory.systemTemp.createTemp('sonarpad_shared_doc_');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File.fromUri(dir.uri.resolve('book.doc'));
+      await file.writeAsString(r'{\rtf1\ansi Titolo\par Ultima pagina}');
+      final result = await DocumentTextExtractor().extract(
+        path: file.path,
+        extension: 'doc',
+      );
+      expect(result.text, 'Titolo\nUltima pagina');
+    });
+
     test('decodes Czech Windows-1250 text', () {
       const bytes = [
         0x50,

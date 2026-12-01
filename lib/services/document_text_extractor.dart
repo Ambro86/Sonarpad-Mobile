@@ -670,6 +670,9 @@ class DocumentTextExtractor {
         case 'doc':
         case 'docx':
           final bytes = await File(path).readAsBytes();
+          if (extension == 'doc' && _startsWith(bytes, r'{\rtf'.codeUnits)) {
+            return ExtractionResult(text: decodeRtfDocumentTextBytes(bytes));
+          }
           if (extension.toLowerCase() == 'doc' &&
               bytes.length >= 8 &&
               ByteData.sublistView(bytes).getUint32(0) == 0xd0cf11e0 &&
