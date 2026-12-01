@@ -413,6 +413,8 @@
   "readDocument": "Read document",
   "documentReaderTitle": "Document reader",
   "documentReaderEditHint": "Tap a paragraph to edit it. Swipe up or down to add a bookmark.",
+  "goToDocumentStart": "Go to beginning of document",
+  "goToDocumentEnd": "Go to end of document",
   "documentParagraphSelectionStartAction": "Start paragraph selection",
   "@documentParagraphSelectionStartAction": {
     "description": "Localized text for documentParagraphSelectionStartAction."

@@ -1142,6 +1142,12 @@ class AppLocalizationsCs extends AppLocalizations {
       'Klepnutím na odstavec ho upravíte. Přejetím nahoru nebo dolů přidáte záložku.';
 
   @override
+  String get goToDocumentStart => 'Přejít na začátek dokumentu';
+
+  @override
+  String get goToDocumentEnd => 'Přejít na konec dokumentu';
+
+  @override
   String get documentParagraphSelectionStartAction => 'Spustit výběr odstavců';
 
   @override

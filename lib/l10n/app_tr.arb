@@ -413,6 +413,8 @@
   "readDocument": "Belgeyi oku",
   "documentReaderTitle": "Belge okuyucu",
   "documentReaderEditHint": "Bir paragrafı düzenlemek için üzerine dokunun. Yer işareti eklemek için yukarı veya aşağı kaydırın.",
+  "goToDocumentStart": "Belgenin başına git",
+  "goToDocumentEnd": "Belgenin sonuna git",
   "documentParagraphSelectionStartAction": "Paragraf seçimini başlat",
   "@documentParagraphSelectionStartAction": {
     "description": "Localized text for documentParagraphSelectionStartAction."

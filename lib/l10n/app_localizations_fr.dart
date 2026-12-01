@@ -1148,6 +1148,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Touchez un paragraphe pour le modifier. Balayez vers le haut ou vers le bas pour ajouter un signet.';
 
   @override
+  String get goToDocumentStart => 'Aller au début du document';
+
+  @override
+  String get goToDocumentEnd => 'Aller à la fin du document';
+
+  @override
   String get documentParagraphSelectionStartAction =>
       'Démarrer la sélection de paragraphes';
 

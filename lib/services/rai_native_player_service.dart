@@ -45,6 +45,10 @@ class RaiNativePlayerService {
     await _commands.invokeMethod<void>('play');
   }
 
+  Future<void> seekBehindLive(int seconds) async {
+    if (isSupported) await _commands.invokeMethod<void>('seekBehindLive', seconds);
+  }
+
   Future<void> pause() async {
     if (!isSupported) return;
     await _commands.invokeMethod<void>('pause');

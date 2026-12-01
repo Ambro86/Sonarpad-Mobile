@@ -1144,6 +1144,12 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir paragrafı düzenlemek için üzerine dokunun. Yer işareti eklemek için yukarı veya aşağı kaydırın.';
 
   @override
+  String get goToDocumentStart => 'Belgenin başına git';
+
+  @override
+  String get goToDocumentEnd => 'Belgenin sonuna git';
+
+  @override
   String get documentParagraphSelectionStartAction =>
       'Paragraf seçimini başlat';
 

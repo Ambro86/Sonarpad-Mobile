@@ -413,6 +413,8 @@
   "readDocument": "Leer documento",
   "documentReaderTitle": "Lector de documentos",
   "documentReaderEditHint": "Toca un párrafo para editarlo. Desliza hacia arriba o hacia abajo para añadir un marcador.",
+  "goToDocumentStart": "Ir al inicio del documento",
+  "goToDocumentEnd": "Ir al final del documento",
   "documentParagraphSelectionStartAction": "Iniciar selección de párrafos",
   "@documentParagraphSelectionStartAction": {
     "description": "Localized text for documentParagraphSelectionStartAction."

@@ -413,6 +413,8 @@
   "readDocument": "阅读文档",
   "documentReaderTitle": "文档阅读器",
   "documentReaderEditHint": "轻点段落可进行编辑。向上或向下轻扫可添加书签。",
+  "goToDocumentStart": "转到文档开头",
+  "goToDocumentEnd": "转到文档末尾",
   "documentParagraphSelectionStartAction": "开始选择段落",
   "@documentParagraphSelectionStartAction": {
     "description": "Localized text for documentParagraphSelectionStartAction."

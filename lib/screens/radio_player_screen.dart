@@ -13,6 +13,7 @@ import 'package:media_kit_video/media_kit_video.dart' as mkv;
 import 'package:path/path.dart' as p;
 import '../services/protected_wakelock.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n/localized_dynamic_labels.dart';
 import '../models/radio_station.dart';
 import '../services/audio_player_service.dart';
 import '../services/android_media_playback_service.dart';
@@ -161,6 +162,14 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   bool _nativeTvFallbackSelected = false;
   bool _raiNativeActive = false;
   bool _raiNativePlaying = false;
+  int _tvWindow = 0;
+  int _tvDelay = 0;
+  int _tvSliderStep = 60;
+  bool _followingLive = true;
+  late final bool _supportsTvSeek = widget.tvChannel != null &&
+      (widget.tvChannel!.name.toLowerCase().startsWith('rai') ||
+       Uri.tryParse(widget.station.streamUrl)?.host.endsWith('.mediaset.net') == true);
+  bool get _hasTvSeek => _raiNativeActive && _tvWindow > 0;
   bool _raiNativeBuffering = false;
   bool _raiNativeFallbackInProgress = false;
   int _raiNativeGeneration = 0;
@@ -236,6 +245,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _showCast = await _settings.isChromecastButtonEnabled();
+      if (_supportsTvSeek) _tvSliderStep = await _settings.loadSeekSliderStep();
       _isVideoEnabled = await _settings.isVideoEnabled();
       _displayVideoInPortrait = await _settings.displayVideoInPortrait();
       _isFavorite = await _loadIsFavorite();
@@ -522,6 +532,9 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     }
 
     _raiNativeActive = true;
+    _tvWindow = 0;
+    _tvDelay = 0;
+    _followingLive = true;
     _raiNativePlaying = false;
     _raiNativeBuffering = true;
     _raiNativeFallbackInProgress = false;
@@ -650,6 +663,19 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
       final positionMs = (event['positionMs'] as num?)?.toInt() ?? 0;
       final durationMs = (event['durationMs'] as num?)?.toInt() ?? 0;
       final position = Duration(milliseconds: positionMs);
+      if (_supportsTvSeek) {
+        final edge = (event['liveEdgeMs'] as num?)?.toInt() ?? 0;
+        final cursor = (event['windowPositionMs'] as num?)?.toInt() ?? positionMs;
+        final window = edge ~/ 1000;
+        if (_streamUserPaused) _followingLive = false;
+        final delay = _followingLive ? 0 : ((edge - cursor) / 1000).round().clamp(0, window);
+        if (window != _tvWindow || delay != _tvDelay) {
+          setState(() {
+            _tvWindow = window;
+            _tvDelay = delay;
+          });
+        }
+      }
       if (_raiNativeRestartCount > 0 && _raiNativeStability.observe(
         elapsed: _raiNativeRecoveryClock.elapsed,
         position: position,
@@ -3037,12 +3063,14 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
                 runSpacing: 12,
                 alignment: WrapAlignment.center,
                 children: [
+                  if (_hasTvSeek) _tvSeekButton(l10n, forward: false),
                   FilledButton.icon(
                     onPressed: _loading ? null : _toggleVideoPlayback,
                     icon:
                         Icon(_isVideoPlaying ? Icons.pause : Icons.play_arrow),
                     label: Text(_isVideoPlaying ? l10n.pause : l10n.play),
                   ),
+                  if (_hasTvSeek) _tvSeekButton(l10n, forward: true),
                   if (_canRecordStream && _recording)
                     _recordingPauseButton(l10n),
                   if (_canRecordStream)
@@ -3107,6 +3135,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
                   onChanged: _setMediaKitVolume,
                 ),
               ],
+              if (_hasTvSeek) _tvPositionSlider(l10n),
               ..._channelButtons(l10n),
             ],
           ),
@@ -3157,6 +3186,39 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     );
   }
 
+  Future<void> _seekTv(int secondsBehind) async {
+    if (!_hasTvSeek) return;
+    final target = secondsBehind.clamp(0, _tvWindow);
+    setState(() {
+      _followingLive = target == 0;
+      _tvDelay = target;
+    });
+    await _raiNativePlayer.seekBehindLive(target);
+  }
+
+  String _tvPositionLabel(AppLocalizations l10n, int delay) => delay <= 0
+      ? l10n.sonarTubeLive
+      : '−${l10n.formatPlaybackSpokenDuration(Duration(seconds: delay))}';
+
+  Widget _tvSeekButton(AppLocalizations l10n, {required bool forward}) {
+    final enabled = forward ? _tvDelay > 0 : _tvDelay < _tvWindow;
+    return FilledButton.icon(
+      onPressed: enabled ? () => _seekTv(_tvDelay + (forward ? -15 : 15)) : null,
+      icon: Icon(forward ? Icons.forward : Icons.replay),
+      label: Text(forward ? l10n.forward15s : l10n.rewind15s),
+    );
+  }
+
+  Widget _tvPositionSlider(AppLocalizations l10n) => Semantics(
+    label: l10n.playbackPosition,
+    child: Slider(
+      value: (_tvWindow - _tvDelay).toDouble(),
+      max: _tvWindow.toDouble(),
+      semanticFormatterCallback: (v) => _tvPositionLabel(l10n, _tvWindow - v.round()),
+      onChanged: (v) => _seekTv(_tvWindow - v.round()),
+    ),
+  );
+
   Widget _buildSharedAccessiblePlayerBody(AppLocalizations l10n, bool showStationDetails) {
     Widget buildControls(bool audioPlaying) {
       final videoMode =
@@ -3174,12 +3236,31 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
         if (widget.isVideoSupported) AccessibleListRow(id: 'video', title: l10n.enableVideo, kind: 'toggle', toggleValue: _isVideoEnabled),
         if (_showCastButton) AccessibleListRow(id: 'chromecast',
           title: l10n.castToDevice, kind: 'button', enabled: !_loading && !_castRouteOpen),
+        if (_hasTvSeek)
+          AccessibleListRow(id: 'rewind', kind: 'button', title: l10n.rewind15s,
+              enabled: _tvDelay < _tvWindow),
         AccessibleListRow(
           id: 'play_pause',
           title: videoMode ? (_isVideoPlaying ? l10n.pause : l10n.play) : (audioPlaying ? l10n.pause : l10n.play),
           kind: 'button',
           enabled: !_loading,
         ),
+        if (_hasTvSeek) ...[
+          AccessibleListRow(id: 'forward', kind: 'button', title: l10n.forward15s,
+              enabled: _tvDelay > 0),
+          AccessibleListRow(id: 'accessible_volume', kind: 'slider', title: l10n.adjustVolume,
+              valueLabel: '${(_mediaKitVolume * 100).round()}%', sliderValue: _mediaKitVolume,
+              sliderIncreasedValueLabel: '${((_mediaKitVolume + 0.1).clamp(0, 1) * 100).round()}%',
+              sliderDecreasedValueLabel: '${((_mediaKitVolume - 0.1).clamp(0, 1) * 100).round()}%',
+              sliderMin: 0, sliderMax: 1, sliderStep: 0.1, nativeSliderAccessibilityElement: true),
+          AccessibleListRow(id: 'accessible_position', kind: 'slider', title: l10n.playbackPosition,
+              valueLabel: _tvPositionLabel(l10n, _tvDelay),
+              sliderValue: (_tvWindow - _tvDelay).toDouble(),
+              sliderMin: 0, sliderMax: _tvWindow.toDouble(), sliderStep: _tvSliderStep.toDouble(),
+              sliderIncreasedValueLabel: _tvPositionLabel(l10n, _tvDelay - _tvSliderStep),
+              sliderDecreasedValueLabel: _tvPositionLabel(l10n, (_tvDelay + _tvSliderStep).clamp(0, _tvWindow)),
+              nativeSliderAccessibilityElement: true),
+        ],
         if (_canRecordStream && _recording)
           AccessibleListRow(id: 'pause_recording', kind: 'button', title: _recordingService.isPaused ? l10n.resumeRecording : l10n.pauseRecording, enabled: !_recordingService.isRecordingTransitioning),
         if (_canRecordStream)
@@ -3211,7 +3292,15 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
       return UniversalAccessibleList(
         sections: [AccessibleListSection(rows: rows)],
         onEvent: (event) async {
-          if (event.id == 'chromecast' && event.type == 'activate') {
+          if (_hasTvSeek && event.type == 'activate' && event.id == 'rewind') {
+            await _seekTv(_tvDelay + 15);
+          } else if (_hasTvSeek && event.type == 'activate' && event.id == 'forward') {
+            await _seekTv(_tvDelay - 15);
+          } else if (_hasTvSeek && event.type == 'slider' && event.value is num) {
+            final value = event.value as num;
+            if (event.id == 'accessible_position') await _seekTv(_tvWindow - value.round());
+            if (event.id == 'accessible_volume') _setMediaKitVolume(value.toDouble());
+          } else if (event.id == 'chromecast' && event.type == 'activate') {
             await _openChromecast();
           } else if (event.id == 'retry_stream' && event.type == 'activate') {
             await _retryStreamPlayback();
@@ -3267,7 +3356,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: _PlayerVolumeSlider(volume: _videoPlayerVolume, onChanged: _setVideoPlayerVolume),
           ),
-        if (_mediaKitPlayer != null || _raiNativeActive)
+        if ((_mediaKitPlayer != null || _raiNativeActive) && !_hasTvSeek)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: _PlayerVolumeSlider(volume: _mediaKitVolume, onChanged: _setMediaKitVolume),
@@ -3373,6 +3462,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
             runSpacing: 12,
             alignment: WrapAlignment.center,
             children: [
+              if (_hasTvSeek) _tvSeekButton(l10n, forward: false),
               if (_raiNativeActive ||
                   _mediaKitPlayer != null ||
                   _videoController != null)
@@ -3393,6 +3483,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
                     );
                   },
                 ),
+              if (_hasTvSeek) _tvSeekButton(l10n, forward: true),
               if (_canRecordStream && _recording)
                 _recordingPauseButton(l10n),
               if (_canRecordStream)
@@ -3456,6 +3547,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
               onChanged: _setMediaKitVolume,
             ),
           ],
+          if (_hasTvSeek) _tvPositionSlider(l10n),
           const SizedBox(height: 24),
           OutlinedButton.icon(
             onPressed: _toggleFavorite,

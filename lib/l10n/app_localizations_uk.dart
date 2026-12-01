@@ -1142,6 +1142,12 @@ class AppLocalizationsUk extends AppLocalizations {
       'Торкніться абзацу, щоб змінити його. Проведіть угору або вниз, щоб додати закладку.';
 
   @override
+  String get goToDocumentStart => 'Перейти на початок документа';
+
+  @override
+  String get goToDocumentEnd => 'Перейти в кінець документа';
+
+  @override
   String get documentParagraphSelectionStartAction => 'Почати вибір абзаців';
 
   @override

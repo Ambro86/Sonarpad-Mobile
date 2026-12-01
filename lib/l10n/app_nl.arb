@@ -1366,6 +1366,8 @@
   "@documentReaderEditHint": {
     "description": "Localized text for documentReaderEditHint."
   },
+  "goToDocumentStart": "Ga naar het begin van het document",
+  "goToDocumentEnd": "Ga naar het einde van het document",
   "documentParagraphSelectionStartAction": "Alineaselectie starten",
   "@documentParagraphSelectionStartAction": {
     "description": "Localized text for documentParagraphSelectionStartAction."

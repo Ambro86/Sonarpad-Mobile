@@ -1366,6 +1366,8 @@
   "@documentReaderEditHint": {
     "description": "Localized text for documentReaderEditHint."
   },
+  "goToDocumentStart": "Перейти на початок документа",
+  "goToDocumentEnd": "Перейти в кінець документа",
   "documentParagraphSelectionStartAction": "Почати вибір абзаців",
   "@documentParagraphSelectionStartAction": {
     "description": "Localized text for documentParagraphSelectionStartAction."

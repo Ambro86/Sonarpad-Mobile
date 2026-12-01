@@ -1366,6 +1366,8 @@
   "@documentReaderEditHint": {
     "description": "Localized text for documentReaderEditHint."
   },
+  "goToDocumentStart": "Vai a inizio documento",
+  "goToDocumentEnd": "Vai a fine documento",
   "documentParagraphSelectionStartAction": "Avvia selezione paragrafi",
   "@documentParagraphSelectionStartAction": {
     "description": "Localized text for documentParagraphSelectionStartAction."

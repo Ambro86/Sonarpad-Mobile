@@ -36,11 +36,18 @@ class RaiAndroidPlayerPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, E
     private var selecting = false
     private var bufferingSince = 0L
     private var stallReported = false
+    private fun liveEdgeMs(current: ExoPlayer): Long {
+        if (!current.isCurrentMediaItemLive || !current.isCurrentMediaItemSeekable ||
+            current.currentTimeline.isEmpty) return 0
+        return current.currentTimeline.getWindow(current.currentMediaItemIndex, Timeline.Window())
+            .defaultPositionMs.coerceAtLeast(0)
+    }
     private val position = object : Runnable {
         override fun run() {
             val current = player ?: return
             emit("position", mapOf("positionMs" to current.currentPosition.coerceAtLeast(0),
-                "durationMs" to current.duration.coerceAtLeast(0)))
+                "durationMs" to current.duration.coerceAtLeast(0),
+                "liveEdgeMs" to liveEdgeMs(current)))
             if (current.playWhenReady && current.playbackState == Player.STATE_BUFFERING) {
                 if (bufferingSince == 0L) bufferingSince = android.os.SystemClock.elapsedRealtime()
                 if (!stallReported && android.os.SystemClock.elapsedRealtime() - bufferingSince >= 12000) {
@@ -101,6 +108,14 @@ class RaiAndroidPlayerPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, E
                 "open" -> open(call)
                 "play" -> player?.play()
                 "pause" -> player?.pause()
+                "seekBehindLive" -> player?.let { current ->
+                    val edge = liveEdgeMs(current)
+                    val seconds = (call.arguments as Number).toLong()
+                    if (edge > 0) {
+                        if (seconds <= 0) current.seekToDefaultPosition()
+                        else current.seekTo((edge - seconds * 1000).coerceIn(0L, edge))
+                    }
+                }
                 "stop", "dispose" -> release()
                 "setVolume" -> player?.volume = (call.arguments as Number).toFloat().coerceIn(0f, 1f)
                 "setVideoEnabled" -> { videoEnabled = call.arguments == true; selectTracks() }

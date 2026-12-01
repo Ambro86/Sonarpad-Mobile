@@ -1366,6 +1366,8 @@
   "@documentReaderEditHint": {
     "description": "Localized text for documentReaderEditHint."
   },
+  "goToDocumentStart": "Zum Dokumentanfang springen",
+  "goToDocumentEnd": "Zum Dokumentende springen",
   "documentParagraphSelectionStartAction": "Absatzauswahl starten",
   "@documentParagraphSelectionStartAction": {
     "description": "Localized text for documentParagraphSelectionStartAction."

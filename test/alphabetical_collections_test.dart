@@ -218,6 +218,24 @@ void main() {
           await tester.pumpAndSettle();
           expect(await tester.runAsync(savedNames), ['anna', 'Zeta', 'Beta']);
         }
+        if (collection == 'tv') {
+          final favorites = tester.widget<UniversalAccessibleList>(
+            find.byType(UniversalAccessibleList),
+          );
+          final target = rows().firstWhere((r) => r.title == 'Zeta');
+          final remove = target.actions.singleWhere((a) => a.id == 'remove');
+          await tester.runAsync(() async {
+            await favorites.onEvent!(AccessibleListEvent(
+              type: 'customAction', id: target.id, action: remove.id,
+            ));
+            await Future<void>.delayed(const Duration(milliseconds: 400));
+          });
+          await tester.pumpAndSettle();
+          expect(rows().map((r) => r.title), ['anna', 'Beta']);
+          expect(await tester.runAsync(savedNames), ['anna', 'Beta']);
+          expect(tester.takeAnnouncements().map((a) => a.message),
+              ['Zeta rimosso dai preferiti']);
+        }
         if (collection == 'documents') {
           const action = 'sort_by_date_added';
           expect(row.actions.singleWhere((a) => a.id == action).label,

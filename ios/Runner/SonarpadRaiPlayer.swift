@@ -13,6 +13,7 @@ final class SonarpadRaiPlayerPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
   private var eventSink: FlutterEventSink?
   private var player: AVPlayer?
   private var playerItem: AVPlayerItem?
+  private var liveMargin: Double?
   private var preferAudioDescription = true
   private var videoEnabled = false
   private var currentURL: URL?
@@ -100,6 +101,18 @@ final class SonarpadRaiPlayerPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
 
     case "dispose":
       disposePlayer()
+      result(nil)
+
+    case "seekBehindLive":
+      if let seconds = call.arguments as? NSNumber, let range = liveRange {
+        if seconds.intValue <= 0 {
+          player?.seek(to: .positiveInfinity)
+        } else {
+          let target = max(range.start, range.edge - seconds.doubleValue)
+          player?.seek(to: CMTime(seconds: target, preferredTimescale: 600),
+                       toleranceBefore: .zero, toleranceAfter: .zero)
+        }
+      }
       result(nil)
 
     case "setVolume":
@@ -240,10 +253,18 @@ final class SonarpadRaiPlayerPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
       guard let self = self else { return }
       let positionMs = self.milliseconds(time)
       let durationMs = self.milliseconds(item.duration)
+      if self.liveMargin == nil, self.player?.timeControlStatus == .playing,
+         let range = item.seekableTimeRanges.last?.timeRangeValue,
+         time.seconds >= range.start.seconds, time.seconds <= range.end.seconds {
+        self.liveMargin = max(0, range.end.seconds - time.seconds)
+      }
+      let range = self.liveRange
       self.emit([
         "type": "position",
         "positionMs": positionMs,
         "durationMs": durationMs,
+        "liveEdgeMs": range.map { Int64(($0.edge - $0.start) * 1000) } ?? 0,
+        "windowPositionMs": range.map { max(0, positionMs - Int64($0.start * 1000)) } ?? 0,
       ])
     }
 
@@ -389,6 +410,14 @@ final class SonarpadRaiPlayerPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
     return Int64(seconds * 1000)
   }
 
+  private var liveRange: (start: Double, edge: Double)? {
+    guard let margin = liveMargin, let range = playerItem?.seekableTimeRanges.last?.timeRangeValue else { return nil }
+    let start = range.start.seconds
+    let edge = range.end.seconds - margin
+    guard start.isFinite, edge.isFinite, edge > start else { return nil }
+    return (start, edge)
+  }
+
   private func safeURL(_ url: URL) -> String {
     guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
       return url.host ?? "rai-stream"
@@ -400,6 +429,7 @@ final class SonarpadRaiPlayerPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
   }
 
   private func disposePlayer(emitDisposed: Bool = true) {
+    liveMargin = nil
     if let observer = periodicTimeObserver, let player = player {
       player.removeTimeObserver(observer)
     }

@@ -410,6 +410,8 @@
   "readDocument": "Číst dokument",
   "documentReaderTitle": "Čtečka dokumentů",
   "documentReaderEditHint": "Klepnutím na odstavec ho upravíte. Přejetím nahoru nebo dolů přidáte záložku.",
+  "goToDocumentStart": "Přejít na začátek dokumentu",
+  "goToDocumentEnd": "Přejít na konec dokumentu",
   "documentParagraphSelectionStartAction": "Spustit výběr odstavců",
   "@documentParagraphSelectionStartAction": {
     "description": "Localized text for documentParagraphSelectionStartAction."

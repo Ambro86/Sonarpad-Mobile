@@ -1146,6 +1146,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Toca un párrafo para editarlo. Desliza hacia arriba o hacia abajo para añadir un marcador.';
 
   @override
+  String get goToDocumentStart => 'Ir al inicio del documento';
+
+  @override
+  String get goToDocumentEnd => 'Ir al final del documento';
+
+  @override
   String get documentParagraphSelectionStartAction =>
       'Iniciar selección de párrafos';
 

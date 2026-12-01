@@ -2150,6 +2150,18 @@ abstract class AppLocalizations {
   /// **'Tocca un paragrafo per modificarlo. Scorri verso l’alto o verso il basso per aggiungere un segnalibro.'**
   String get documentReaderEditHint;
 
+  /// No description provided for @goToDocumentStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai a inizio documento'**
+  String get goToDocumentStart;
+
+  /// No description provided for @goToDocumentEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai a fine documento'**
+  String get goToDocumentEnd;
+
   /// Localized text for documentParagraphSelectionStartAction.
   ///
   /// In it, this message translates to:

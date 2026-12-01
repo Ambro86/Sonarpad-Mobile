@@ -413,6 +413,8 @@
   "readDocument": "Citește documentul",
   "documentReaderTitle": "Cititor de documente",
   "documentReaderEditHint": "Atinge un paragraf pentru a-l edita. Glisează în sus sau în jos pentru a adăuga un semn de carte.",
+  "goToDocumentStart": "Mergi la începutul documentului",
+  "goToDocumentEnd": "Mergi la sfârșitul documentului",
   "documentParagraphSelectionStartAction": "Începe selectarea paragrafelor",
   "@documentParagraphSelectionStartAction": {
     "description": "Localized text for documentParagraphSelectionStartAction."

@@ -1137,6 +1137,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap a paragraph to edit it. Swipe up or down to add a bookmark.';
 
   @override
+  String get goToDocumentStart => 'Go to beginning of document';
+
+  @override
+  String get goToDocumentEnd => 'Go to end of document';
+
+  @override
   String get documentParagraphSelectionStartAction =>
       'Start paragraph selection';
 

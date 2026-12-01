@@ -102,12 +102,13 @@ class _FavoriteTvsScreenState extends State<FavoriteTvsScreen> {
   Future<void> _removeFromFavorites(TvChannel channel) async {
     final favs = await _service.loadFavorites();
     final removedNames = favs.where((favorite) => _service.isSameFavoriteChannel(favorite, channel)).map((favorite) => favorite.name).toList();
-    favs.removeWhere((favorite) =>
-        _service.isSameFavoriteChannel(favorite, channel));
-    await _service.saveFavorites(favs, explicitlyRemoved: removedNames);
+    final remaining = favs.where((favorite) =>
+        !_service.isSameFavoriteChannel(favorite, channel)).toList();
+    await _service.saveFavorites(remaining, explicitlyRemoved: removedNames);
+    if (!mounted) return;
+    await _load();
     if (!mounted) return;
     showStatusMessage(context, '${channel.name} rimosso dai preferiti');
-    _load();
   }
 
   @override

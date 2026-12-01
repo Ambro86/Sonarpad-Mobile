@@ -1142,6 +1142,12 @@ class AppLocalizationsPl extends AppLocalizations {
       'Dotknij akapitu, aby go edytować. Przesuń w górę lub w dół, aby dodać zakładkę.';
 
   @override
+  String get goToDocumentStart => 'Przejdź do początku dokumentu';
+
+  @override
+  String get goToDocumentEnd => 'Przejdź do końca dokumentu';
+
+  @override
   String get documentParagraphSelectionStartAction =>
       'Rozpocznij zaznaczanie akapitów';
 

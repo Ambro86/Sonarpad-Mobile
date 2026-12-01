@@ -310,6 +310,10 @@ class _OnlineDictionaryResultsScreenState
   }
 
   List<AccessibleListRow> _entryRows(DictionaryEntry entry, String prefix) {
+    final verbIndex = entry.grammarHeadings.entries
+        .where((group) => WiktionaryParser.isVerbHeading(group.value))
+        .firstOrNull
+        ?.key;
     final l10n = AppLocalizations.of(context);
     return [
       AccessibleListRow(
@@ -325,12 +329,26 @@ class _OnlineDictionaryResultsScreenState
         title: l10n.onlineDictionaryDefinitions,
         kind: 'header',
       ),
-      for (var i = 0; i < entry.definitions.length; i++)
+      for (var i = 0; i < entry.definitions.length; i++) ...[
+        if (entry.grammarHeadings[i] case final heading?) ...[
+          AccessibleListRow(
+            id: '$prefix-grammar-$i',
+            title: heading,
+            kind: 'header',
+          ),
+          if (i == verbIndex && entry.verbForms != null)
+            AccessibleListRow(
+              id: '$prefix-forms-$i',
+              title: entry.verbForms!,
+              kind: 'text',
+            ),
+        ],
         AccessibleListRow(
           id: '$prefix-definition-$i',
           title: l10n.onlineDictionaryDefinition(i + 1, entry.definitions[i]),
           kind: 'text',
         ),
+      ],
       if (entry.synonyms.isNotEmpty) ...[
         AccessibleListRow(
           id: '$prefix-synonyms',

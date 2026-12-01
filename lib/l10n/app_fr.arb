@@ -413,6 +413,8 @@
   "readDocument": "Lire le document",
   "documentReaderTitle": "Lecteur de document",
   "documentReaderEditHint": "Touchez un paragraphe pour le modifier. Balayez vers le haut ou vers le bas pour ajouter un signet.",
+  "goToDocumentStart": "Aller au début du document",
+  "goToDocumentEnd": "Aller à la fin du document",
   "documentParagraphSelectionStartAction": "Démarrer la sélection de paragraphes",
   "@documentParagraphSelectionStartAction": {
     "description": "Localized text for documentParagraphSelectionStartAction."

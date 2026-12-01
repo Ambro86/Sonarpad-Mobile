@@ -1145,6 +1145,12 @@ class AppLocalizationsNl extends AppLocalizations {
       'Tik op een alinea om deze te bewerken. Veeg omhoog of omlaag om een bladwijzer toe te voegen.';
 
   @override
+  String get goToDocumentStart => 'Ga naar het begin van het document';
+
+  @override
+  String get goToDocumentEnd => 'Ga naar het einde van het document';
+
+  @override
   String get documentParagraphSelectionStartAction => 'Alineaselectie starten';
 
   @override

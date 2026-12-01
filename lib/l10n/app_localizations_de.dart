@@ -1141,6 +1141,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Tippe auf einen Absatz, um ihn zu bearbeiten. Streiche nach oben oder unten, um ein Lesezeichen hinzuzufügen.';
 
   @override
+  String get goToDocumentStart => 'Zum Dokumentanfang springen';
+
+  @override
+  String get goToDocumentEnd => 'Zum Dokumentende springen';
+
+  @override
   String get documentParagraphSelectionStartAction => 'Absatzauswahl starten';
 
   @override

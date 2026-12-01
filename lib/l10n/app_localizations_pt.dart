@@ -1142,6 +1142,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Toque num parágrafo para editá-lo. Deslize para cima ou para baixo para adicionar um marcador.';
 
   @override
+  String get goToDocumentStart => 'Ir para o início do documento';
+
+  @override
+  String get goToDocumentEnd => 'Ir para o fim do documento';
+
+  @override
   String get documentParagraphSelectionStartAction =>
       'Iniciar seleção de parágrafos';
 
@@ -7369,6 +7375,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get documentReaderEditHint =>
       'Toque num parágrafo para editá-lo. Deslize para cima ou para baixo para adicionar um marcador.';
+
+  @override
+  String get goToDocumentStart => 'Ir para o início do documento';
+
+  @override
+  String get goToDocumentEnd => 'Ir para o fim do documento';
 
   @override
   String get documentParagraphSelectionStartAction =>

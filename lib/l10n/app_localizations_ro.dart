@@ -1142,6 +1142,12 @@ class AppLocalizationsRo extends AppLocalizations {
       'Atinge un paragraf pentru a-l edita. Glisează în sus sau în jos pentru a adăuga un semn de carte.';
 
   @override
+  String get goToDocumentStart => 'Mergi la începutul documentului';
+
+  @override
+  String get goToDocumentEnd => 'Mergi la sfârșitul documentului';
+
+  @override
   String get documentParagraphSelectionStartAction =>
       'Începe selectarea paragrafelor';
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:html/dom.dart' show Element;
 import 'package:html/parser.dart' as html;
 import 'package:http/http.dart' as http;
 
@@ -11,12 +12,16 @@ class DictionaryEntry {
     required this.definitions,
     required this.synonyms,
     this.limited = false,
+    this.grammarHeadings = const {},
+    this.verbForms,
   });
   final String word;
   final String language;
   final List<String> definitions;
   final List<String> synonyms;
   final bool limited;
+  final Map<int, String> grammarHeadings;
+  final String? verbForms;
   Uri get source => Uri.https('$language.wiktionary.org', '/wiki/$word');
 }
 
@@ -84,15 +89,48 @@ class OnlineDictionaryService {
     final page = pages.first as Map;
     final title = page['title'] as String? ?? word;
     final limited = (page['length'] as num? ?? 0) > 30000;
-    final parsed = await _request(language, {
-      'action': 'parse',
-      'page': title,
-      'prop': 'wikitext',
-      'section': '1',
-    });
-    final text = parsed['parse']?['wikitext'] as String?;
-    if (text == null) {
-      throw const DictionaryRequestException('invalid_response');
+    var section = '1';
+    Future<String> readSection(String index) async {
+      final parsed = await _request(language, {
+        'action': 'parse',
+        'page': title,
+        'prop': 'wikitext',
+        'section': index,
+      });
+      final text = parsed['parse']?['wikitext'];
+      if (text is! String) {
+        throw const DictionaryRequestException('invalid_response');
+      }
+      return text;
+    }
+
+    var text = await readSection(section);
+    // In the English edition, codes and symbols may precede the English entry.
+    final firstLanguage = RegExp(
+      r'^==\s*([^=]+?)\s*==\s*$',
+      multiLine: true,
+    ).firstMatch(text)?[1];
+    if (language == 'en' && firstLanguage == 'Translingual') {
+      try {
+        final index = await _request(language, {
+          'action': 'parse',
+          'page': title,
+          'prop': 'sections',
+        });
+        final english = (index['parse']?['sections'] as List? ?? const [])
+            .whereType<Map>()
+            .where(
+              (h) => h['line'] == 'English' && h['level'].toString() == '2',
+            )
+            .firstOrNull;
+        if (english != null) {
+          final englishSection = english['index'].toString();
+          text = await readSection(englishSection);
+          section = englishSection;
+        }
+      } on Exception {
+        // The original section is still available if the index cannot be read.
+      }
     }
     final entry = WiktionaryParser.parse(
       text,
@@ -102,6 +140,36 @@ class OnlineDictionaryService {
     );
     if (entry.definitions.isEmpty) {
       throw const DictionaryRequestException('not_found');
+    }
+    if (entry.grammarHeadings.values.any(WiktionaryParser.isVerbHeading)) {
+      try {
+        final response = await _request(language, {
+          'action': 'parse',
+          'prop': 'text',
+          'disableeditsection': '1',
+          'page': language == 'it'
+              ? 'Appendice:Coniugazioni/Italiano/$title'
+              : title,
+          if (language != 'it') 'section': section,
+        });
+        final rendered = response['parse']?['text'];
+        if (rendered is String) {
+          final forms = WiktionaryParser.verbForms(rendered, language, title);
+          if (forms != null) {
+            return DictionaryEntry(
+              word: title,
+              language: language,
+              definitions: entry.definitions,
+              synonyms: entry.synonyms,
+              limited: limited,
+              grammarHeadings: entry.grammarHeadings,
+              verbForms: forms,
+            );
+          }
+        }
+      } on Exception {
+        // Inflections are supplementary. The definitions are already available.
+      }
     }
     return entry;
   }
@@ -309,18 +377,167 @@ class WiktionaryParser {
     return text;
   }
 
+  static const _italianHeadings = {
+    'sost': 'Sostantivo',
+    'sost form': 'Forma nominale',
+    'agg': 'Aggettivo',
+    'agg form': 'Forma aggettivale',
+    'verb': 'Verbo',
+    'verb form': 'Forma verbale',
+    'avv': 'Avverbio',
+    'pronome': 'Pronome',
+    'art': 'Articolo',
+    'inter': 'Interiezione',
+    'prep': 'Preposizione',
+    'cong': 'Congiunzione',
+    'espr': 'Espressione',
+    'nome proprio': 'Nome proprio',
+  };
+  static const _englishHeadings = {
+    'Noun',
+    'Proper noun',
+    'Verb',
+    'Adjective',
+    'Adverb',
+    'Preposition',
+    'Interjection',
+    'Pronoun',
+    'Conjunction',
+    'Determiner',
+    'Article',
+    'Numeral',
+    'Phrase',
+    'Proverb',
+    'Particle',
+    'Prefix',
+    'Suffix',
+    'Symbol',
+    'Letter',
+    'Participle',
+  };
+  static final _italianSection = RegExp(r'^\{\{-([^|}]+?)-(?:\|[^}]*)?\}\}');
+  static final _italianVerbType = RegExp(
+    r'^\{\{(transitivo|intransitivo|riflessivo|pronominale|impersonale)(?:\|it)?\}\}',
+    caseSensitive: false,
+  );
+  static final _section = RegExp(r'^={2,}\s*(.*?)\s*={2,}\s*$');
+  static final _spanishPos = RegExp(
+    r'^(sustantivo|verbo|adjetivo|adverbio|interjección|preposición|pronombre|conjunción|artículo|locución|numeral|determinante)(?: [a-záéíóúüñ]+)*$',
+  );
+
+  // null means this line is not a heading; an empty heading ends the previous group.
+  static String? _heading(String line, String lang, String current) {
+    if (lang == 'it') {
+      final tag = _italianSection.firstMatch(line);
+      if (tag != null) return _italianHeadings[tag[1]] ?? '';
+      if (isVerbHeading(current)) {
+        final subtype = _italianVerbType.firstMatch(line);
+        if (subtype != null) return 'Verbo ${subtype[1]!.toLowerCase()}';
+      }
+    }
+    if (!line.startsWith('==')) return null;
+    final heading = _section.firstMatch(line)?[1]?.trim();
+    if (heading == null) return null;
+    if (lang == 'en' && _englishHeadings.contains(heading)) return heading;
+    if (lang == 'es') {
+      final name = heading
+          .replaceFirst('{{', '')
+          .split('|')
+          .first
+          .replaceAll('}}', '')
+          .trim()
+          .toLowerCase();
+      if (_spanishPos.hasMatch(name)) {
+        return name[0].toUpperCase() + name.substring(1);
+      }
+    }
+    return '';
+  }
+
+  static bool isVerbHeading(String label) =>
+      label == 'Verb' || label == 'Verbo' || label.startsWith('Verbo ');
+
+  static Element? _tableOf(Element child) {
+    var parent = child.parent;
+    while (parent != null && parent.localName != 'table') {
+      parent = parent.parent;
+    }
+    return parent;
+  }
+
+  static String? verbForms(String rendered, String language, String word) {
+    final doc = html.parseFragment(rendered);
+    final forms = <String>{};
+    if (language == 'en') {
+      for (final head in doc.querySelectorAll('.headword-line')) {
+        if (head.querySelector('.headword[lang="en"]')?.text.trim() != word) {
+          continue;
+        }
+        final inflections = head.querySelectorAll('.form-of[lang="en"]');
+        String? firstForm(String type) => inflections
+            .where((el) => el.classes.contains(type))
+            .firstOrNull
+            ?.text
+            .trim();
+        final past = firstForm('spast-form-of');
+        final participle = firstForm('past|part-form-of');
+        if (past != null && participle != null) {
+          forms.add('Simple past: $past. Past participle: $participle');
+        }
+        final combined = firstForm('ed-form-form-of');
+        if (combined != null) {
+          forms.add('Simple past and past participle: $combined');
+        }
+      }
+    } else if (language == 'es' || language == 'it') {
+      final italian = language == 'it';
+      for (final header in doc.querySelectorAll('th')) {
+        if (header.text.trim().toLowerCase() !=
+            (italian ? 'participio passato' : 'participio')) {
+          continue;
+        }
+        final table = _tableOf(header);
+        final sameLemma =
+            table
+                ?.querySelectorAll('th')
+                .any(
+                  (h) =>
+                      _tableOf(h) == table &&
+                      h.text.trim().toLowerCase() ==
+                          (italian ? 'infinito' : 'infinitivo') &&
+                      h.nextElementSibling?.text.trim() == word,
+                ) ??
+            false;
+        final cell = header.nextElementSibling;
+        if (!sameLemma || cell?.localName != 'td') continue;
+        var form = cell!.text.trim().replaceAll(RegExp(r'\s+'), ' ');
+        if (!italian &&
+            form.contains('†') &&
+            RegExp(r'†\s*arcaico').hasMatch(doc.text ?? '')) {
+          form = form.replaceAll('†', ' (arcaico)');
+        }
+        if (form.isNotEmpty && form.length < 100 && _letters.hasMatch(form)) {
+          forms.add("${italian ? 'Participio passato' : 'Participio'}: $form");
+        }
+      }
+    }
+    return forms.length == 1 ? forms.single : null;
+  }
+
   static DictionaryEntry parse(
     String text, {
     required String word,
     required String language,
     bool limited = false,
   }) {
-    final definitions = <String>[];
+    final senses = <({String definition, String heading})>[];
+    var heading = '';
     final synonyms = <String>[];
     var block = '';
     final singleLemma = RegExp(r'^[\p{Ll}][\p{L}\x27’-]*\.$', unicode: true);
     for (final raw in const LineSplitter().convert(text)) {
       final line = raw.trimLeft();
+      heading = _heading(line, language, heading) ?? heading;
       if (line.startsWith('{{')) {
         block = line.startsWith('{{Bedeutungen}}')
             ? 'definitions'
@@ -339,7 +556,7 @@ class WiktionaryParser {
           if (cleaned.isNotEmpty) synonyms.add(cleaned);
         }
       }
-      if (definitions.length >= (limited ? 5 : 1000)) continue;
+      if (senses.length >= (limited ? 5 : 1000)) continue;
       String? value;
       var subpoint = false;
       if (language == 'de') {
@@ -367,8 +584,7 @@ class WiktionaryParser {
       if (value == null) continue;
       var cleaned = normalize(clean(value));
       if (cleaned.isEmpty || !_alphanumeric.hasMatch(cleaned)) continue;
-      if ((subpoint || definitions.isNotEmpty) &&
-          singleLemma.hasMatch(cleaned)) {
+      if ((subpoint || senses.isNotEmpty) && singleLemma.hasMatch(cleaned)) {
         continue;
       }
       if (subpoint &&
@@ -379,20 +595,41 @@ class WiktionaryParser {
         continue;
       }
       cleaned = String.fromCharCodes(cleaned.runes.take(500));
-      definitions.add(cleaned);
+      senses.add((definition: cleaned, heading: heading));
     }
-    if (language == 'es' && definitions.length > 1) {
-      definitions.removeWhere(
+    if (language == 'es' && senses.length > 1) {
+      senses.removeWhere(
         (s) => RegExp(
           r'^[\p{L}-]+(?:ar|er|ir)[.,;:]?$',
           unicode: true,
-        ).hasMatch(s),
+        ).hasMatch(s.definition),
+      );
+    }
+    // A compact Italian sense marker (#text) is valid too. Only retry it
+    // when the original extraction yielded no definitions.
+    if (language == 'it' &&
+        senses.isEmpty &&
+        RegExp(r'^#(?=\p{L})', multiLine: true, unicode: true).hasMatch(text)) {
+      return parse(
+        text.replaceAll(
+          RegExp(r'^#(?=\p{L})', multiLine: true, unicode: true),
+          '# ',
+        ),
+        word: word,
+        language: language,
+        limited: limited,
       );
     }
     return DictionaryEntry(
       word: word,
       language: language,
-      definitions: definitions,
+      definitions: senses.map((sense) => sense.definition).toList(),
+      grammarHeadings: {
+        for (var i = 0; i < senses.length; i++)
+          if (senses[i].heading.isNotEmpty &&
+              (i == 0 || senses[i - 1].heading != senses[i].heading))
+            i: senses[i].heading,
+      },
       synonyms: synonyms,
       limited: limited,
     );

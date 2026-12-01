@@ -2989,6 +2989,16 @@ class _DocumentReaderScreenState extends State<DocumentReaderScreen> {
             label: _goToBookmarkActionLabel,
           ));
         }
+        if (canInteract) {
+          actions.add(AccessibleCustomAction(
+            id: 'document_start',
+            label: l10n.goToDocumentStart,
+          ));
+          actions.add(AccessibleCustomAction(
+            id: 'document_end',
+            label: l10n.goToDocumentEnd,
+          ));
+        }
       }
       final paragraphId = _chunkAccessibilityIdAt(i);
       rows.add(AccessibleListRow(
@@ -3042,6 +3052,8 @@ class _DocumentReaderScreenState extends State<DocumentReaderScreen> {
             case 'start_selection': _startParagraphSelection(index); break;
             case 'set_bookmark': await _setBookmark(index); break;
             case 'go_bookmark': await _openBookmarkPicker(); break;
+            case 'document_start': _openChunkAt(0); break;
+            case 'document_end': _openChunkAt(_chunks.length - 1); break;
           }
         }
       },
@@ -3117,6 +3129,12 @@ class _DocumentReaderScreenState extends State<DocumentReaderScreen> {
             label: l10n.documentSetBookmarkAction,
           )] = () => _setBookmark(i);
         }
+      }
+      if (canInteract && !_paragraphSelectionMode) {
+        actions[CustomSemanticsAction(label: l10n.goToDocumentStart)] =
+            () => _openChunkAt(0);
+        actions[CustomSemanticsAction(label: l10n.goToDocumentEnd)] =
+            () => _openChunkAt(_chunks.length - 1);
       }
       widgets.add(
         AutoScrollTag(

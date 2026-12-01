@@ -18,6 +18,62 @@ DictionaryEntry parse(
 );
 
 void main() {
+  test('grammar follows each retained sense after Spanish filtering', () {
+    final entry = parse('''=== {{verbo transitivo|es}} ===
+;1: percibir con los ojos.
+;2: mirar.
+=== {{sustantivo masculino|es}} ===
+;3: Capacidad de percibir con la vista.''', 'es');
+    expect(entry.definitions, [
+      'percibir con los ojos.',
+      'Capacidad de percibir con la vista.',
+    ]);
+    expect(entry.grammarHeadings, {
+      0: 'Verbo transitivo',
+      1: 'Sustantivo masculino',
+    });
+  });
+  test(
+    'an unavailable conjugation preserves the definitions and synonyms',
+    () async {
+      final service = OnlineDictionaryService(
+        client: MockClient((req) async {
+          switch (req.url.queryParameters['prop']) {
+            case 'info':
+              return http.Response(
+                '{"query":{"pages":[{"title":"vedere"}]}}',
+                200,
+              );
+            case 'wikitext':
+              return http.Response(
+                jsonEncode({
+                  'parse': {
+                    'wikitext':
+                        '{{-verb-|it}}\n{{Transitivo|it}}\n# percepire con gli occhi\n{{-sin-}}\n* guardare',
+                  },
+                }),
+                200,
+              );
+            default:
+              return http.Response('', 503);
+          }
+        }),
+      );
+      addTearDown(service.close);
+      final entry = await service.lookup('vedere');
+      expect(entry.definitions, ['percepire con gli occhi']);
+      expect(entry.synonyms, ['guardare']);
+      expect(entry.grammarHeadings, {0: 'Verbo transitivo'});
+      expect(entry.verbForms, isNull);
+    },
+  );
+  test('takes participle only from the table for the requested infinitive', () {
+    const table =
+        '<table><tr><th>Infinitivo</th><td>ver</td></tr>'
+        '<tr><th>Participio</th><td>visto</td></tr></table>';
+    expect(WiktionaryParser.verbForms(table, 'es', 'ver'), 'Participio: visto');
+    expect(WiktionaryParser.verbForms(table, 'es', 'volver'), isNull);
+  });
   // Same 60 real entries and coverage as Windows' wiktionary.rs fixture test.
   final root = Directory('test/fixtures/wiktionary');
   final entries = File('${root.path}/index.csv')

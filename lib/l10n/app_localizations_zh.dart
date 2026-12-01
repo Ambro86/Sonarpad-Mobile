@@ -1109,6 +1109,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documentReaderEditHint => '轻点段落可进行编辑。向上或向下轻扫可添加书签。';
 
   @override
+  String get goToDocumentStart => '转到文档开头';
+
+  @override
+  String get goToDocumentEnd => '转到文档末尾';
+
+  @override
   String get documentParagraphSelectionStartAction => '开始选择段落';
 
   @override
@@ -7068,6 +7074,12 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get documentReaderEditHint => '轻点段落可进行编辑。向上或向下轻扫可添加书签。';
+
+  @override
+  String get goToDocumentStart => '转到文档开头';
+
+  @override
+  String get goToDocumentEnd => '转到文档末尾';
 
   @override
   String get documentParagraphSelectionStartAction => '开始选择段落';

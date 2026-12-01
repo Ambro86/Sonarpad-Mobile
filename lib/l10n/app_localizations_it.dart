@@ -1141,6 +1141,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'Tocca un paragrafo per modificarlo. Scorri verso l’alto o verso il basso per aggiungere un segnalibro.';
 
   @override
+  String get goToDocumentStart => 'Vai a inizio documento';
+
+  @override
+  String get goToDocumentEnd => 'Vai a fine documento';
+
+  @override
   String get documentParagraphSelectionStartAction =>
       'Avvia selezione paragrafi';
 

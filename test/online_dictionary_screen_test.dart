@@ -15,6 +15,7 @@ const example = DictionaryEntry(
   language: 'it',
   definitions: ['Edificio usato come abitazione.', 'Dimora di una persona.'],
   synonyms: ['abitazione, dimora'],
+  grammarHeadings: {0: 'Sostantivo'},
 );
 
 class FakeDictionary extends OnlineDictionaryService {
@@ -102,6 +103,8 @@ void main() {
         row(tester, 'entry-definition-1').title,
         '2. Dimora di una persona.',
       );
+      expect(row(tester, 'entry-grammar-0').kind, 'header');
+      expect(row(tester, 'entry-grammar-0').title, 'Sostantivo');
       expect(row(tester, 'entry-synonym-0').title, 'abitazione, dimora');
       expect(list(tester).initialFocusId, 'entry-heading');
     },

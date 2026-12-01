@@ -1347,6 +1347,8 @@
     "description": "Localized text for documentReaderTitle."
   },
   "documentReaderEditHint": "Dotknij akapitu, aby go edytować. Przesuń w górę lub w dół, aby dodać zakładkę.",
+  "goToDocumentStart": "Przejdź do początku dokumentu",
+  "goToDocumentEnd": "Przejdź do końca dokumentu",
   "documentParagraphSelectionStartAction": "Rozpocznij zaznaczanie akapitów",
   "@documentParagraphSelectionStartAction": {
     "description": "Localized text for documentParagraphSelectionStartAction."
