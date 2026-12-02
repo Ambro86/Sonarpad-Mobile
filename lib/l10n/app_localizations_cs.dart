@@ -1498,6 +1498,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get selectFolder => 'Vybrat složku';
 
   @override
+  String get shareOriginalFile => 'Sdílet původní soubor';
+
+  @override
   String get exportDocument => 'Exportovat dokument';
 
   @override

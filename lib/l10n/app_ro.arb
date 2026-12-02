@@ -611,6 +611,7 @@
   "annulla": "Anulează",
   "compilaTuttiICampiPerRichiedereIlCodice": "Completează toate câmpurile pentru a solicita codul.",
   "selectFolder": "Selectează folderul",
+  "shareOriginalFile": "Partajează fișierul original",
   "exportDocument": "Exportă documentul",
   "exportFolderZip": "Exportă folderul ca ZIP",
   "exportFormatPrompt": "În ce format dorești să exporți documentul?",

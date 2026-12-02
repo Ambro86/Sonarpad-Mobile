@@ -608,6 +608,7 @@
   "annulla": "Annuler",
   "compilaTuttiICampiPerRichiedereIlCodice": "Remplissez tous les champs pour demander le code.",
   "selectFolder": "Sélectionner le dossier",
+  "shareOriginalFile": "Partager le fichier original",
   "exportDocument": "Exporter le document",
   "exportFolderZip": "Exporter le dossier au format ZIP",
   "exportFormatPrompt": "Dans quel format souhaitez-vous exporter le document ?",

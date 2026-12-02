@@ -1504,6 +1504,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get selectFolder => 'Selectează folderul';
 
   @override
+  String get shareOriginalFile => 'Partajează fișierul original';
+
+  @override
   String get exportDocument => 'Exportă documentul';
 
   @override

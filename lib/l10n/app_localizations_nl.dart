@@ -1504,6 +1504,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get selectFolder => 'Map selecteren';
 
   @override
+  String get shareOriginalFile => 'Origineel bestand delen';
+
+  @override
   String get exportDocument => 'Document exporteren';
 
   @override

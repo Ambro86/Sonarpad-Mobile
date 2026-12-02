@@ -1512,6 +1512,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get selectFolder => 'Sélectionner le dossier';
 
   @override
+  String get shareOriginalFile => 'Partager le fichier original';
+
+  @override
   String get exportDocument => 'Exporter le document';
 
   @override

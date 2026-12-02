@@ -1497,6 +1497,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get selectFolder => 'Вибрати папку';
 
   @override
+  String get shareOriginalFile => 'Поділитися оригінальним файлом';
+
+  @override
   String get exportDocument => 'Експортувати документ';
 
   @override

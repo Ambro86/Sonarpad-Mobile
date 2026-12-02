@@ -1513,6 +1513,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get selectFolder => 'Seleccionar carpeta';
 
   @override
+  String get shareOriginalFile => 'Compartir archivo original';
+
+  @override
   String get exportDocument => 'Exportar documento';
 
   @override

@@ -12,6 +12,20 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  test('sync retries preserve same-name radio streams by their exact URL', () async {
+    final adapter = CloudSyncCollections();
+    final state = {
+      'radio': [
+        for (final url in ['https://radio.example/live', 'http://radio.example/live', 'https://radio.example:8443/live'])
+          row(url, {'name': 'Radio', 'stream_url': url, 'language_code': 'it'}),
+      ],
+    };
+    for (var attempt = 0; attempt < 2; attempt++) {
+      await adapter.write(state);
+      expect((await adapter.read())['radio'], state['radio']);
+    }
+  });
+
   test('old Windows virtual favorites entry does not block real feeds', () async {
     final adapter=CloudSyncCollections();
     final state=<String,List<Map<String,dynamic>>>{'news_sources':[

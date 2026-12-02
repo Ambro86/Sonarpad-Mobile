@@ -611,6 +611,7 @@
   "annulla": "İptal",
   "compilaTuttiICampiPerRichiedereIlCodice": "Kodu istemek için tüm alanları doldurun.",
   "selectFolder": "Klasör seç",
+  "shareOriginalFile": "Özgün dosyayı paylaş",
   "exportDocument": "Belgeyi dışa aktar",
   "exportFolderZip": "Klasörü ZIP olarak dışa aktar",
   "exportFormatPrompt": "Belgeyi hangi biçimde dışa aktarmak istiyorsunuz?",

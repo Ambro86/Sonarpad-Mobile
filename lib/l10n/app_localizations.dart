@@ -2785,6 +2785,12 @@ abstract class AppLocalizations {
   /// **'Seleziona cartella'**
   String get selectFolder;
 
+  /// No description provided for @shareOriginalFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Condividi file originale'**
+  String get shareOriginalFile;
+
   /// Localized text for exportDocument.
   ///
   /// In it, this message translates to:

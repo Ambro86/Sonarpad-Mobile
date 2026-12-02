@@ -257,7 +257,9 @@ final class SonarpadRaiPlayerPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
       let lastRange = seekableRanges.last?.timeRangeValue
       if self.liveMargin == nil, self.player?.timeControlStatus == .playing,
          let range = lastRange,
-         time.seconds >= range.start.seconds, time.seconds <= range.end.seconds {
+         time.seconds.isFinite, range.start.seconds.isFinite, range.end.seconds.isFinite,
+         range.end.seconds > range.start.seconds, time.seconds >= range.start.seconds {
+        // The playback clock can advance past the last advertised HLS segment.
         self.liveMargin = max(0, range.end.seconds - time.seconds)
       }
       let range = self.liveRange

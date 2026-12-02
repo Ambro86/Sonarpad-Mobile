@@ -1833,6 +1833,7 @@
   "@selectFolder": {
     "description": "Localized text for selectFolder."
   },
+  "shareOriginalFile": "Udostępnij oryginalny plik",
   "exportDocument": "Eksportuj dokument",
   "exportFolderZip": "Eksportuj folder jako ZIP",
   "@exportDocument": {

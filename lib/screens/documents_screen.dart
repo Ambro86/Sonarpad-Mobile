@@ -550,7 +550,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       .where((document) => !document.isFolder)
       .toList(growable: false);
 
-  bool _canShareSelectedDocument(DocumentItem document) =>
+  bool _canShareDocument(DocumentItem document) =>
       !document.isFolder && !_isRemoteAudioDocument(document);
 
   Future<void> _selectDocuments({String? initialDocumentId}) async {
@@ -563,7 +563,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           ? const <String>{}
           : <String>{initialDocumentId},
       shareableDocumentIds: documents
-          .where(_canShareSelectedDocument)
+          .where(_canShareDocument)
           .map((document) => document.id)
           .toSet(),
     );
@@ -583,7 +583,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     final l10n = AppLocalizations.of(context);
     final files = <XFile>[];
     for (final document in documents) {
-      if (!_canShareSelectedDocument(document)) return;
+      if (!_canShareDocument(document)) return;
       if (!await _authorizeDocumentShare(document)) return;
       if (!mounted) return;
       try {
@@ -1019,9 +1019,6 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     );
     return password != null;
   }
-
-  bool _canShareDocument(DocumentItem doc) =>
-      _isLocalMediaDocument(doc) || (!doc.isFolder && doc.extension.toLowerCase() == 'json');
 
   Future<void> _shareDocument(DocumentItem doc) async {
     if (!_canShareDocument(doc)) return;
@@ -1953,7 +1950,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 : l10n.protectDocumentWithPassword,
           ),
         if (_canShareDocument(doc))
-          AccessibleCustomAction(id: 'share', label: l10n.share),
+          AccessibleCustomAction(id: 'share', label: l10n.shareOriginalFile),
         if (!_isRemoteAudioDocument(doc) && !_isLocalMediaDocument(doc))
           AccessibleCustomAction(id: 'export', label: doc.isFolder ? l10n.exportFolderZip : l10n.exportDocument),
         if (folderIndex > 0)
@@ -2341,7 +2338,7 @@ class _DocumentTile extends StatelessWidget {
                   ? l10n.removeDocumentPasswordProtection
                   : l10n.protectDocumentWithPassword,
             ): onPasswordProtection,
-          if (canShare) CustomSemanticsAction(label: l10n.share): onShare,
+          if (canShare) CustomSemanticsAction(label: l10n.shareOriginalFile): onShare,
           if (doc.extension != 'librivox' &&
               doc.extension != 'archiveaudio' &&
               !localMediaDocumentExtensions

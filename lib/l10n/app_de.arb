@@ -1849,6 +1849,7 @@
   "@selectFolder": {
     "description": "Localized text for selectFolder."
   },
+  "shareOriginalFile": "Originaldatei teilen",
   "exportDocument": "Dokument exportieren",
   "exportFolderZip": "Ordner als ZIP exportieren",
   "@exportDocument": {

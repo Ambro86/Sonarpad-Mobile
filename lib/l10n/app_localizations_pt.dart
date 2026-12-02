@@ -1505,6 +1505,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get selectFolder => 'Selecionar pasta';
 
   @override
+  String get shareOriginalFile => 'Partilhar ficheiro original';
+
+  @override
   String get exportDocument => 'Exportar documento';
 
   @override
@@ -7737,6 +7740,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get selectFolder => 'Selecionar pasta';
+
+  @override
+  String get shareOriginalFile => 'Compartilhar arquivo original';
 
   @override
   String get exportDocument => 'Exportar documento';

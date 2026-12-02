@@ -1454,6 +1454,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get selectFolder => '选择文件夹';
 
   @override
+  String get shareOriginalFile => '分享原始文件';
+
+  @override
   String get exportDocument => '导出文档';
 
   @override
@@ -7419,6 +7422,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get selectFolder => '选择文件夹';
+
+  @override
+  String get shareOriginalFile => '分享原始文件';
 
   @override
   String get exportDocument => '导出文档';

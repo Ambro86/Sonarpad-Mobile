@@ -13,14 +13,14 @@ void main() {
     expect(source, contains('files: [XFile(file.path)]'));
     expect(
       source,
-      contains("AccessibleCustomAction(id: 'share', label: l10n.share)"),
+      contains("AccessibleCustomAction(id: 'share', label: l10n.shareOriginalFile)"),
     );
     expect(
       source,
       contains("case 'share': await _shareDocument(doc);"),
     );
     expect(source, contains('canShare: _canShareDocument(doc)'));
-    expect(source, contains('CustomSemanticsAction(label: l10n.share): onShare'));
+    expect(source, contains('CustomSemanticsAction(label: l10n.shareOriginalFile): onShare'));
     expect(source, contains("'mp3'"));
   });
 

@@ -1503,6 +1503,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get selectFolder => 'Klasör seç';
 
   @override
+  String get shareOriginalFile => 'Özgün dosyayı paylaş';
+
+  @override
   String get exportDocument => 'Belgeyi dışa aktar';
 
   @override

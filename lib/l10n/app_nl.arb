@@ -1849,6 +1849,7 @@
   "@selectFolder": {
     "description": "Localized text for selectFolder."
   },
+  "shareOriginalFile": "Origineel bestand delen",
   "exportDocument": "Document exporteren",
   "exportFolderZip": "Map als ZIP exporteren",
   "@exportDocument": {

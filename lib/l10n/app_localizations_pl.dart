@@ -1500,6 +1500,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get selectFolder => 'Wybierz folder';
 
   @override
+  String get shareOriginalFile => 'Udostępnij oryginalny plik';
+
+  @override
   String get exportDocument => 'Eksportuj dokument';
 
   @override

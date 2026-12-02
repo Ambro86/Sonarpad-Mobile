@@ -78,6 +78,7 @@ class ChromecastSession {
   bool _mediaConfirmed = false;
   double _receiverVolume = 1;
   String? _loggedState;
+  String? _loggedIdleReason;
   int? _loggedPosition;
   int _ignoredStatuses = 0;
   ChromecastStatus status = const ChromecastStatus();
@@ -202,12 +203,14 @@ class ChromecastSession {
               sessionId: value['mediaSessionId'] as int?,
             );
             if (_loggedState != status.state ||
+                _loggedIdleReason != status.idleReason ||
                 _loggedPosition == null ||
                 (status.position.inSeconds - _loggedPosition!).abs() >= 10) {
               AppLogger.log(
-                'Cast: status state=${status.state} session=${status.sessionId} positionMs=${status.position.inMilliseconds} durationMs=${status.duration.inMilliseconds} rate=${status.playbackRate} commands=${status.supportedMediaCommands}',
+                'Cast: status state=${status.state} idleReason=${status.idleReason ?? 'none'} session=${status.sessionId} positionMs=${status.position.inMilliseconds} durationMs=${status.duration.inMilliseconds} rate=${status.playbackRate} commands=${status.supportedMediaCommands}',
               );
               _loggedState = status.state;
+              _loggedIdleReason = status.idleReason;
               _loggedPosition = status.position.inSeconds;
             }
             _updates.add(status);

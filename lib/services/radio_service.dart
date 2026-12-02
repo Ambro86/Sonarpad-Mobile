@@ -161,6 +161,7 @@ class RadioService {
     final normalized = _normalizeStations(
       raw.map((item) => RadioStation.fromJson(jsonDecode(item))).toList(),
       sortByName: false,
+      favorites: true,
     );
     final savedOrder = prefs.getStringList(_favoritesOrderPrefsKey) ?? const [];
     return _applyFavoriteOrder(normalized, savedOrder);
@@ -197,7 +198,7 @@ class RadioService {
               )
               .toList();
     }
-    final normalized = _normalizeStations(favorites, sortByName: false);
+    final normalized = _normalizeStations(favorites, sortByName: false, favorites: true);
 
     final currentRaw = prefs.getStringList(_favoritesPrefsKey) ?? const [];
     final currentFavorites = _normalizeStations(
@@ -205,11 +206,11 @@ class RadioService {
           .map((item) => RadioStation.fromJson(jsonDecode(item)))
           .toList(),
       sortByName: false,
+      favorites: true,
     );
     final persistedOrder = prefs.getStringList(_favoritesOrderPrefsKey);
-    final baseOrder = persistedOrder == null || persistedOrder.isEmpty
-        ? currentFavorites.map(_favoriteOrderId).toList()
-        : List<String>.from(persistedOrder);
+    final baseOrder = _applyFavoriteOrder(currentFavorites, persistedOrder ?? [])
+        .map(_favoriteOrderId).toList();
 
     final nextOrder = updateOrder
         ? normalized.map(_favoriteOrderId).toList()
@@ -789,7 +790,9 @@ class RadioService {
     );
   }
 
-  String _favoriteOrderId(RadioStation station) {
+  String _favoriteOrderId(RadioStation station) => station.streamUrl.trim();
+
+  String _legacyFavoriteOrderId(RadioStation station) {
     final uuid = station.stationUuid.trim();
     if (uuid.isNotEmpty) return 'uuid:${uuid.toLowerCase()}';
     return 'url:${_normalizeStreamUrl(station.streamUrl)}';
@@ -818,13 +821,14 @@ class RadioService {
   ) {
     if (favorites.length < 2 || order.isEmpty) return favorites;
     final byId = <String, RadioStation>{
+      for (final station in favorites) _legacyFavoriteOrderId(station): station,
       for (final station in favorites) _favoriteOrderId(station): station,
     };
     final result = <RadioStation>[];
     final used = <String>{};
     for (final id in order) {
       final station = byId[id];
-      if (station != null && used.add(id)) result.add(station);
+      if (station != null && used.add(_favoriteOrderId(station))) result.add(station);
     }
     for (final station in favorites) {
       final id = _favoriteOrderId(station);
@@ -836,6 +840,7 @@ class RadioService {
   List<RadioStation> _normalizeStations(
     List<RadioStation> stations, {
     bool sortByName = true,
+    bool favorites = false,
   }) {
     final seenUrls = <String>{};
     final seenNames = <String>{};
@@ -844,10 +849,9 @@ class RadioService {
       final name = _cleanRadioName(station.name);
       final url = station.streamUrl.trim();
       if (name.isEmpty || url.isEmpty) continue;
-      final nameKey = _canonicalRadioName(name);
-      final urlKey = _normalizeStreamUrl(url);
-      if (seenNames.contains(nameKey) || seenUrls.contains(urlKey)) continue;
-      seenNames.add(nameKey);
+      final urlKey = favorites ? url : _normalizeStreamUrl(url);
+      if (seenUrls.contains(urlKey)) continue;
+      if (!favorites && !seenNames.add(_canonicalRadioName(name))) continue;
       seenUrls.add(urlKey);
       normalized.add(station.copyWith(name: name, streamUrl: url));
     }

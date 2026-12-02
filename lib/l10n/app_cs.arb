@@ -608,6 +608,7 @@
   "annulla": "Zrušit",
   "compilaTuttiICampiPerRichiedereIlCodice": "Vyplňte všechna pole pro vyžádání kódu.",
   "selectFolder": "Vybrat složku",
+  "shareOriginalFile": "Sdílet původní soubor",
   "exportDocument": "Exportovat dokument",
   "exportFolderZip": "Exportovat složku jako ZIP",
   "exportFormatPrompt": "V jakém formátu chcete dokument exportovat?",

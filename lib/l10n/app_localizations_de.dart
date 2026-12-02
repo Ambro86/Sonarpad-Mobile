@@ -1502,6 +1502,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get selectFolder => 'Ordner auswählen';
 
   @override
+  String get shareOriginalFile => 'Originaldatei teilen';
+
+  @override
   String get exportDocument => 'Dokument exportieren';
 
   @override

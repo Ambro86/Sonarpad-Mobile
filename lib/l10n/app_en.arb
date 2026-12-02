@@ -611,6 +611,7 @@
   "annulla": "Cancel",
   "compilaTuttiICampiPerRichiedereIlCodice": "Fill all fields to request the code.",
   "selectFolder": "Select folder",
+  "shareOriginalFile": "Share original file",
   "exportDocument": "Export document",
   "exportFolderZip": "Export folder as ZIP",
   "exportFormatPrompt": "In which format do you want to export the document?",
