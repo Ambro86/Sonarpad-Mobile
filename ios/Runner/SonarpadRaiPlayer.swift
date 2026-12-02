@@ -253,8 +253,10 @@ final class SonarpadRaiPlayerPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
       guard let self = self else { return }
       let positionMs = self.milliseconds(time)
       let durationMs = self.milliseconds(item.duration)
+      let seekableRanges = item.seekableTimeRanges
+      let lastRange = seekableRanges.last?.timeRangeValue
       if self.liveMargin == nil, self.player?.timeControlStatus == .playing,
-         let range = item.seekableTimeRanges.last?.timeRangeValue,
+         let range = lastRange,
          time.seconds >= range.start.seconds, time.seconds <= range.end.seconds {
         self.liveMargin = max(0, range.end.seconds - time.seconds)
       }
@@ -263,6 +265,10 @@ final class SonarpadRaiPlayerPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
         "type": "position",
         "positionMs": positionMs,
         "durationMs": durationMs,
+        "seekableRangeCount": seekableRanges.count,
+        "rangeStartMs": lastRange.map { self.milliseconds($0.start) } ?? 0,
+        "rangeEndMs": lastRange.map { self.milliseconds($0.end) } ?? 0,
+        "liveMarginMs": self.liveMargin.map { Int64($0 * 1000) } ?? -1,
         "liveEdgeMs": range.map { Int64(($0.edge - $0.start) * 1000) } ?? 0,
         "windowPositionMs": range.map { max(0, positionMs - Int64($0.start * 1000)) } ?? 0,
       ])

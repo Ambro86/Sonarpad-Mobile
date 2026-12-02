@@ -165,6 +165,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   int _tvWindow = 0;
   int _tvDelay = 0;
   int _tvSliderStep = 60;
+  String? _lastTvSeekStatus;
   bool _followingLive = true;
   late final bool _supportsTvSeek = widget.tvChannel != null &&
       (widget.tvChannel!.name.toLowerCase().startsWith('rai') ||
@@ -334,6 +335,13 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
             writeLog: (line) => unawaited(AppLogger.log(line)),
           );
     final diagnostics = _streamDiagnostics;
+    _lastTvSeekStatus = null;
+    diagnostics?.record('tv_seek_setup', {
+      'eligible': _supportsTvSeek,
+      'host': Uri.tryParse(widget.station.streamUrl)?.host,
+      'buttonStepSeconds': 15,
+      'sliderStepSeconds': _tvSliderStep,
+    });
     _streamRecovery.begin(reconnecting: reconnecting);
     _streamUserPaused = false;
     _scheduleStreamConnectionNotice(requestId);
@@ -667,6 +675,20 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
         final edge = (event['liveEdgeMs'] as num?)?.toInt() ?? 0;
         final cursor = (event['windowPositionMs'] as num?)?.toInt() ?? positionMs;
         final window = edge ~/ 1000;
+        final status = window > 0 ? 'available'
+            : event['seekableRangeCount'] == 0 ? 'no_seekable_range'
+            : event['liveMarginMs'] == -1 ? 'waiting_for_live_margin'
+            : 'no_usable_window';
+        if (status != _lastTvSeekStatus) {
+          _lastTvSeekStatus = status;
+          _streamDiagnostics?.record('tv_seek_window', {
+            'stage': _mediaKitStage, 'status': status, 'controlsVisible': window > 0,
+            'playing': _raiNativePlaying, 'buffering': _raiNativeBuffering,
+            'positionMs': positionMs, 'liveEdgeMs': edge,
+            for (final key in ['seekableRangeCount', 'rangeStartMs', 'rangeEndMs', 'liveMarginMs'])
+              if (event[key] is num) key: event[key] as num,
+          });
+        }
         if (_streamUserPaused) _followingLive = false;
         final delay = _followingLive ? 0 : ((edge - cursor) / 1000).round().clamp(0, window);
         if (window != _tvWindow || delay != _tvDelay) {
@@ -1071,6 +1093,8 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     var firstProgressLogged = false;
     diagnostics?.record('player_open_start', {
       'stage': stage,
+      'tvSeekControlsVisible': false,
+      'tvSeekReason': 'mediakit_playback',
       'url': StreamDiagnosticsSession.safeUrl(playbackUrl),
       'videoEnabled': _isVideoEnabled,
       'userAgent': mediaKitHeaders['User-Agent'],
