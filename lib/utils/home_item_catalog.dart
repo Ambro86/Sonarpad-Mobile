@@ -16,6 +16,7 @@ Set<String> availableHomeItemIds({
     HomeItemIds.podcasts,
     HomeItemIds.podcastRecorder,
     HomeItemIds.sonarTube,
+    HomeItemIds.dailyEmotion,
     HomeItemIds.sonarMusic,
     HomeItemIds.createAiAudioDescription,
     HomeItemIds.convertMedia,
@@ -75,6 +76,8 @@ String homeItemLabel(AppLocalizations l10n, String id) {
       return l10n.podcasts;
     case HomeItemIds.sonarTube:
       return l10n.sonarTubeTitle;
+    case HomeItemIds.dailyEmotion:
+      return 'DailyEmotion';
     case HomeItemIds.sonarMusic:
       return 'SonarMusic';
     case HomeItemIds.createAiAudioDescription:

@@ -8,7 +8,8 @@
       "In «Crea audiodescrizione», SonarPad ricorda le istruzioni facoltative per Gemini finché non le modifichi o le cancelli.",
       "Nel dizionario online, le definizioni in italiano, spagnolo e inglese sono ora raggruppate per categoria grammaticale, ad esempio sostantivo o verbo. Per i verbi puoi leggere anche il participio passato e, in inglese, il passato semplice, quando disponibili.",
       "Quando leggi un documento, puoi usare le azioni secondarie «Vai a inizio documento» e «Vai a fine documento» su qualsiasi paragrafo per passare direttamente al primo o all’ultimo paragrafo.",
-      "La sincronizzazione dei preferiti radio ora conserva tutte le stazioni, anche quando hanno lo stesso nome ma indirizzi di streaming diversi. Prima, in questi casi, la sincronizzazione poteva bloccarsi."
+      "La sincronizzazione dei preferiti radio ora conserva tutte le stazioni, anche quando hanno lo stesso nome ma indirizzi di streaming diversi. Prima, in questi casi, la sincronizzazione poteva bloccarsi.",
+      "Con DailyEmotion puoi cercare video e canali, riprodurre i video e salvarli nei preferiti, come in SonarTube. Il nome è un gioco di parole voluto dall’autore."
     ],
     "it_extra": [
       "Sui canali Rai e Mediaset puoi tornare indietro di 15 secondi, avanzare di 15 secondi o usare il cursore di posizione per spostarti nell’intervallo disponibile per il canale. I controlli seguono lo stesso ordine di SonarTube anche con VoiceOver. Quando raggiungi la diretta, il pulsante «Avanti» si disattiva."
@@ -19,7 +20,8 @@
       "When you create an audio description, SonarPad remembers your optional instructions for Gemini until you change or clear them.",
       "The online dictionary now groups Italian, Spanish and English definitions by part of speech, such as noun or verb. Verb entries also show the past participle and, in English, the simple past when available.",
       "While reading a document, use the “Go to beginning of document” and “Go to end of document” actions on any paragraph to jump to the first or last paragraph.",
-      "Radio favorites now sync correctly when stations share a name but have different stream addresses. Previously, this could prevent sync from completing."
+      "Radio favorites now sync correctly when stations share a name but have different stream addresses. Previously, this could prevent sync from completing.",
+      "With DailyEmotion you can search for videos and channels, play videos and save them to your favorites, just like in SonarTube. The name is an intentional play on words by the author."
     ],
     "fr": [
       "Le dictionnaire en ligne recherche désormais en minuscules les mots saisis avec une majuscule initiale ou entièrement en majuscules. Par exemple, « Maison » et « MAISON » sont recherchés sous la forme « maison ».",
@@ -27,7 +29,8 @@
       "Lorsque vous créez une audiodescription, SonarPad conserve vos instructions facultatives pour Gemini jusqu’à ce que vous les modifiiez ou les effaciez.",
       "Le dictionnaire en ligne regroupe désormais les définitions en italien, en espagnol et en anglais par catégorie grammaticale, par exemple nom ou verbe. Pour les verbes, il indique aussi le participe passé et, en anglais, le prétérit lorsque ces formes sont disponibles.",
       "Pendant la lecture d’un document, les actions secondaires « Aller au début du document » et « Aller à la fin du document » de chaque paragraphe permettent de passer directement au premier ou au dernier paragraphe.",
-      "Les radios favorites se synchronisent désormais correctement lorsque plusieurs stations portent le même nom mais utilisent des adresses de diffusion différentes. Auparavant, la synchronisation pouvait se bloquer."
+      "Les radios favorites se synchronisent désormais correctement lorsque plusieurs stations portent le même nom mais utilisent des adresses de diffusion différentes. Auparavant, la synchronisation pouvait se bloquer.",
+      "Avec DailyEmotion, vous pouvez rechercher des vidéos et des chaînes, lire les vidéos et les ajouter à vos favoris, comme dans SonarTube. Le nom est un jeu de mots voulu par l’auteur."
     ],
     "es": [
       "El diccionario en línea ahora busca en minúsculas las palabras escritas con mayúscula inicial o enteramente en mayúsculas. Por ejemplo, tanto «Casa» como «CASA» se buscan como «casa».",
@@ -35,7 +38,8 @@
       "Al crear una audiodescripción, SonarPad recuerda tus instrucciones opcionales para Gemini hasta que las cambies o las borres.",
       "El diccionario en línea ahora agrupa las definiciones en italiano, español e inglés por categoría gramatical, como sustantivo o verbo. En los verbos también muestra el participio y, en inglés, el pasado simple cuando estas formas están disponibles.",
       "Al leer un documento, puedes usar las acciones secundarias «Ir al inicio del documento» y «Ir al final del documento» en cualquier párrafo para ir directamente al primero o al último.",
-      "Las emisoras favoritas ahora se sincronizan correctamente aunque tengan el mismo nombre y distintas direcciones de emisión. Antes, esto podía impedir que se completara la sincronización."
+      "Las emisoras favoritas ahora se sincronizan correctamente aunque tengan el mismo nombre y distintas direcciones de emisión. Antes, esto podía impedir que se completara la sincronización.",
+      "Con DailyEmotion puedes buscar vídeos y canales, reproducir los vídeos y guardarlos en tus favoritos, como en SonarTube. El nombre es un juego de palabras elegido por el autor."
     ],
     "pt": [
       "O dicionário online passa a pesquisar em minúsculas as palavras escritas com inicial maiúscula ou só com maiúsculas. Por exemplo, «Casa» e «CASA» são pesquisadas como «casa».",
@@ -43,7 +47,8 @@
       "Ao criar uma audiodescrição, o SonarPad guarda as instruções opcionais para o Gemini até que as altere ou apague.",
       "O dicionário online agrupa agora as definições em italiano, espanhol e inglês por classe de palavras, como nome ou verbo. Para os verbos, apresenta também o particípio passado e, em inglês, o passado simples quando estas formas estão disponíveis.",
       "Ao ler um documento, pode usar as ações secundárias «Ir para o início do documento» e «Ir para o fim do documento» em qualquer parágrafo para ir diretamente para o primeiro ou o último parágrafo.",
-      "As rádios favoritas são agora sincronizadas corretamente mesmo quando têm o mesmo nome e endereços de transmissão diferentes. Antes, a sincronização podia ficar bloqueada."
+      "As rádios favoritas são agora sincronizadas corretamente mesmo quando têm o mesmo nome e endereços de transmissão diferentes. Antes, a sincronização podia ficar bloqueada.",
+      "Com o DailyEmotion, podes procurar vídeos e canais, reproduzir os vídeos e guardá-los nos favoritos, tal como no SonarTube. O nome é um jogo de palavras escolhido pelo autor."
     ],
     "pt_BR": [
       "O dicionário on-line agora busca em minúsculas as palavras digitadas com inicial maiúscula ou inteiramente em maiúsculas. Por exemplo, tanto “Casa” quanto “CASA” são buscadas como “casa”.",
@@ -51,7 +56,8 @@
       "Ao criar uma audiodescrição, o SonarPad guarda suas instruções opcionais para o Gemini até você alterá-las ou apagá-las.",
       "O dicionário on-line agora agrupa as definições em italiano, espanhol e inglês por classe gramatical, como substantivo ou verbo. Para os verbos, também mostra o particípio passado e, em inglês, o passado simples quando essas formas estão disponíveis.",
       "Ao ler um documento, você pode usar as ações secundárias “Ir para o início do documento” e “Ir para o fim do documento” em qualquer parágrafo para ir direto ao primeiro ou ao último parágrafo.",
-      "As rádios favoritas agora são sincronizadas corretamente mesmo quando têm o mesmo nome e endereços de transmissão diferentes. Antes, isso podia impedir a conclusão da sincronização."
+      "As rádios favoritas agora são sincronizadas corretamente mesmo quando têm o mesmo nome e endereços de transmissão diferentes. Antes, isso podia impedir a conclusão da sincronização.",
+      "Com o DailyEmotion, você pode buscar vídeos e canais, reproduzir os vídeos e salvá-los nos favoritos, como no SonarTube. O nome é um jogo de palavras escolhido pelo autor."
     ],
     "pl": [
       "Słownik online wyszukuje teraz małymi literami słowa wpisane wielką literą lub samymi wielkimi literami. Na przykład „Dom” i „DOM” są wyszukiwane jako „dom”.",
@@ -59,7 +65,8 @@
       "Podczas tworzenia audiodeskrypcji SonarPad pamięta opcjonalne instrukcje dla Gemini, dopóki ich nie zmienisz lub nie usuniesz.",
       "Słownik online grupuje teraz definicje w języku włoskim, hiszpańskim i angielskim według części mowy, takich jak rzeczownik czy czasownik. Przy czasownikach podaje również imiesłów czasu przeszłego, a w języku angielskim także formę czasu Past Simple, jeśli są dostępne.",
       "Podczas czytania dokumentu możesz użyć akcji dodatkowych „Przejdź do początku dokumentu” i „Przejdź do końca dokumentu” w dowolnym akapicie, aby przejść bezpośrednio do pierwszego lub ostatniego akapitu.",
-      "Ulubione stacje radiowe synchronizują się teraz poprawnie, nawet gdy mają tę samą nazwę, ale różne adresy strumieni. Wcześniej synchronizacja mogła się w takiej sytuacji zatrzymać."
+      "Ulubione stacje radiowe synchronizują się teraz poprawnie, nawet gdy mają tę samą nazwę, ale różne adresy strumieni. Wcześniej synchronizacja mogła się w takiej sytuacji zatrzymać.",
+      "W DailyEmotion możesz wyszukiwać filmy i kanały, odtwarzać filmy i dodawać je do ulubionych, tak jak w SonarTube. Nazwa to zamierzona przez autora gra słów."
     ],
     "cs": [
       "Online slovník nyní hledá slova zadaná s velkým počátečním písmenem nebo samými velkými písmeny v podobě s malými písmeny. Například „Dům“ i „DŮM“ vyhledá jako „dům“.",
@@ -67,7 +74,8 @@
       "Při vytváření audiopopisu si SonarPad pamatuje volitelné pokyny pro Gemini, dokud je nezměníte nebo nesmažete.",
       "Online slovník nyní seskupuje definice v italštině, španělštině a angličtině podle slovních druhů, například na podstatná jména a slovesa. U sloves uvádí také minulé příčestí a v angličtině i tvar prostého minulého času, pokud jsou tyto tvary k dispozici.",
       "Při čtení dokumentu můžete v libovolném odstavci použít doplňkové akce „Přejít na začátek dokumentu“ a „Přejít na konec dokumentu“ a přejít přímo na první nebo poslední odstavec.",
-      "Oblíbené rozhlasové stanice se nyní správně synchronizují, i když mají stejný název a různé adresy streamů. Dříve se v takovém případě mohla synchronizace zastavit."
+      "Oblíbené rozhlasové stanice se nyní správně synchronizují, i když mají stejný název a různé adresy streamů. Dříve se v takovém případě mohla synchronizace zastavit.",
+      "V DailyEmotion můžete stejně jako v SonarTube vyhledávat videa a kanály, přehrávat videa a přidávat je do oblíbených. Název je záměrná slovní hříčka autora."
     ],
     "de": [
       "Das Online-Wörterbuch sucht Wörter jetzt in Kleinschreibung, wenn sie mit einem Großbuchstaben beginnen oder ganz in Großbuchstaben eingegeben werden. So wird bei „Lesen“ und „LESEN“ nach „lesen“ gesucht.",
@@ -75,7 +83,8 @@
       "Beim Erstellen einer Audiodeskription merkt sich SonarPad die optionalen Anweisungen für Gemini, bis sie geändert oder gelöscht werden.",
       "Das Online-Wörterbuch gruppiert italienische, spanische und englische Definitionen jetzt nach Wortart, etwa Substantiv oder Verb. Bei Verben werden auch das Partizip Perfekt und im Englischen die Form des Simple Past angezeigt, sofern sie verfügbar sind.",
       "Beim Lesen eines Dokuments können Sie in jedem Absatz mit den zusätzlichen Aktionen „Zum Dokumentanfang springen“ und „Zum Dokumentende springen“ direkt zum ersten oder letzten Absatz springen.",
-      "Die Synchronisierung der Radiofavoriten funktioniert jetzt auch dann, wenn Sender denselben Namen, aber unterschiedliche Stream-Adressen haben. Bisher konnte die Synchronisierung in diesem Fall hängen bleiben."
+      "Die Synchronisierung der Radiofavoriten funktioniert jetzt auch dann, wenn Sender denselben Namen, aber unterschiedliche Stream-Adressen haben. Bisher konnte die Synchronisierung in diesem Fall hängen bleiben.",
+      "Mit DailyEmotion kannst du nach Videos und Kanälen suchen, Videos abspielen und sie wie in SonarTube als Favoriten speichern. Der Autor hat den Namen bewusst als Wortspiel gewählt."
     ],
     "zh_CN": [
       "在线词典现在会将首字母大写或全部大写的单词转换为小写后再查询。例如，输入“House”或“HOUSE”都会查询“house”。",
@@ -83,7 +92,8 @@
       "创建音频描述时，SonarPad 会记住你为 Gemini 填写的可选指令，直到你修改或清除它们。",
       "在线词典现在按词性（如名词或动词）对意大利语、西班牙语和英语释义进行分组。如果有相应词形，动词条目还会显示过去分词，英语动词还会显示一般过去式。",
       "阅读文档时，可以在任意段落使用“转到文档开头”和“转到文档末尾”辅助操作，直接跳到第一段或最后一段。",
-      "现在，即使收藏的电台名称相同，只要播放地址不同，也能全部正常同步。此前，这种情况可能导致同步无法完成。"
+      "现在，即使收藏的电台名称相同，只要播放地址不同，也能全部正常同步。此前，这种情况可能导致同步无法完成。",
+      "通过 DailyEmotion，你可以像使用 SonarTube 一样搜索视频和频道、播放视频并将其加入收藏。这个名字是作者有意设计的文字游戏。"
     ],
     "uk": [
       "Онлайн-словник тепер шукає слова з малої літери, якщо їх введено з великої літери або повністю великими літерами. Наприклад, «Дім» і «ДІМ» шукаються як «дім».",
@@ -91,7 +101,8 @@
       "Під час створення аудіоопису SonarPad запам’ятовує ваші необов’язкові вказівки для Gemini, доки ви їх не зміните або не видалите.",
       "Онлайн-словник тепер групує визначення італійською, іспанською та англійською мовами за частинами мови, наприклад іменниками й дієсловами. Для дієслів також подається дієприкметник минулого часу, а для англійських дієслів — ще й форма Past Simple, якщо ці форми доступні.",
       "Під час читання документа в будь-якому абзаці можна скористатися додатковими діями «Перейти на початок документа» і «Перейти в кінець документа», щоб одразу перейти до першого або останнього абзацу.",
-      "Улюблені радіостанції тепер синхронізуються коректно, навіть якщо вони мають однакові назви, але різні адреси потоків. Раніше в такому разі синхронізація могла зупинитися."
+      "Улюблені радіостанції тепер синхронізуються коректно, навіть якщо вони мають однакові назви, але різні адреси потоків. Раніше в такому разі синхронізація могла зупинитися.",
+      "У DailyEmotion можна шукати відео й канали, відтворювати відео та додавати їх до обраного, як і в SonarTube. Назва — свідома гра слів автора."
     ],
     "ro": [
       "Dicționarul online caută acum cu litere mici cuvintele introduse cu inițială majusculă sau scrise integral cu majuscule. De exemplu, „Casă” și „CASĂ” sunt căutate ca „casă”.",
@@ -99,7 +110,8 @@
       "Când creezi o audiodescriere, SonarPad reține instrucțiunile opționale pentru Gemini până când le modifici sau le ștergi.",
       "Dicționarul online grupează acum definițiile în italiană, spaniolă și engleză după partea de vorbire, de exemplu substantiv sau verb. Pentru verbe afișează și participiul trecut, iar în engleză și forma de trecut simplu, dacă aceste forme sunt disponibile.",
       "Când citești un document, poți folosi acțiunile secundare „Mergi la începutul documentului” și „Mergi la sfârșitul documentului” din orice paragraf pentru a trece direct la primul sau la ultimul paragraf.",
-      "Posturile de radio favorite se sincronizează acum corect chiar dacă au același nume, dar adrese de redare diferite. Anterior, sincronizarea se putea bloca în această situație."
+      "Posturile de radio favorite se sincronizează acum corect chiar dacă au același nume, dar adrese de redare diferite. Anterior, sincronizarea se putea bloca în această situație.",
+      "Cu DailyEmotion poți căuta videoclipuri și canale, poți reda videoclipurile și le poți adăuga la favorite, ca în SonarTube. Numele este un joc de cuvinte ales de autor."
     ],
     "tr": [
       "Çevrimiçi sözlük, baş harfi büyük veya tamamı büyük harfle yazılan sözcükleri artık küçük harfe çevirerek arıyor. Örneğin “Işık” ve “IŞIK” yazıldığında “ışık” aranır.",
@@ -107,7 +119,8 @@
       "Sesli betimleme oluştururken SonarPad, Gemini için girdiğiniz isteğe bağlı talimatları siz değiştirene veya silene kadar hatırlar.",
       "Çevrimiçi sözlük artık İtalyanca, İspanyolca ve İngilizce tanımları isim veya fiil gibi sözcük türlerine göre gruplandırıyor. Varsa fiillerin geçmiş zaman ortacı ve İngilizce fiillerin basit geçmiş zaman biçimi de gösteriliyor.",
       "Bir belgeyi okurken herhangi bir paragraftaki “Belgenin başına git” ve “Belgenin sonuna git” ek işlemleriyle doğrudan ilk veya son paragrafa gidebilirsiniz.",
-      "Aynı adı taşıyan ancak yayın adresleri farklı olan favori radyo istasyonları artık doğru şekilde eşitleniyor. Önceden bu durum eşitlemenin tamamlanmasını engelleyebiliyordu."
+      "Aynı adı taşıyan ancak yayın adresleri farklı olan favori radyo istasyonları artık doğru şekilde eşitleniyor. Önceden bu durum eşitlemenin tamamlanmasını engelleyebiliyordu.",
+      "DailyEmotion ile SonarTube’da olduğu gibi video ve kanal arayabilir, videoları oynatabilir ve favorilerinize ekleyebilirsiniz. İsim, geliştiricinin bilinçli olarak seçtiği bir kelime oyunudur."
     ],
     "nl": [
       "Het online woordenboek zoekt woorden nu in kleine letters op als je ze met een beginhoofdletter of helemaal in hoofdletters invoert. Zo worden ‘Huis’ en ‘HUIS’ beide opgezocht als ‘huis’.",
@@ -115,7 +128,8 @@
       "Bij het maken van een audiodescriptie onthoudt SonarPad je optionele instructies voor Gemini totdat je ze wijzigt of wist.",
       "Het online woordenboek groepeert Italiaanse, Spaanse en Engelse definities nu per woordsoort, zoals zelfstandig naamwoord of werkwoord. Bij werkwoorden zie je ook het voltooid deelwoord en bij Engelse werkwoorden de simple past, als deze vormen beschikbaar zijn.",
       "Tijdens het lezen kun je in elke alinea met de extra acties ‘Ga naar het begin van het document’ en ‘Ga naar het einde van het document’ direct naar de eerste of laatste alinea van het document gaan.",
-      "Favoriete radiozenders worden nu ook goed gesynchroniseerd als ze dezelfde naam maar verschillende streamadressen hebben. Voorheen kon de synchronisatie hierdoor vastlopen."
+      "Favoriete radiozenders worden nu ook goed gesynchroniseerd als ze dezelfde naam maar verschillende streamadressen hebben. Voorheen kon de synchronisatie hierdoor vastlopen.",
+      "Met DailyEmotion kun je zoeken naar video’s en kanalen, video’s afspelen en ze aan je favorieten toevoegen, net als in SonarTube. De maker heeft de naam bewust als woordspeling gekozen."
     ]
   },
   {

@@ -149,6 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
       HomeItemIds.podcasts => '/podcasts',
       HomeItemIds.podcastRecorder => '/podcast-recorder',
       HomeItemIds.sonarTube => '/sonartube',
+      HomeItemIds.dailyEmotion => '/dailyemotion',
       HomeItemIds.sonarMusic => '/sonarmusic',
       HomeItemIds.createAiAudioDescription => '/create_ai_audiodescription',
       HomeItemIds.convertMedia => '/convert_media',

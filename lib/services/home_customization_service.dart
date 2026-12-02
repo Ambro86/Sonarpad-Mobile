@@ -8,6 +8,7 @@ class HomeItemIds {
   static const podcasts = 'podcasts';
   static const podcastRecorder = 'podcast_recorder';
   static const sonarTube = 'sonartube';
+  static const dailyEmotion = 'dailyemotion';
   static const sonarMusic = 'sonarmusic';
   static const createAiAudioDescription = 'create_ai_audiodescription';
   static const convertMedia = 'convert_media';
@@ -45,6 +46,7 @@ class HomeItemIds {
     podcastRecorder,
     sonarTube,
     sonarMusic,
+    dailyEmotion,
     createAiAudioDescription,
     convertMedia,
     mediaCutter,
@@ -91,6 +93,7 @@ class HomeItemIds {
     podcastRecorder,
     sonarTube,
     sonarMusic,
+    dailyEmotion,
     createAiAudioDescription,
     convertMedia,
     mediaCutter,
