@@ -118,12 +118,13 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
     final l = AppLocalizations.of(context);
     var value = '';
     final input = await showDialog<String>(
+      barrierDismissible: false,
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l.sonarTubeOpenUrl),
         content: TextField(
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'URL Dailymotion'),
+          decoration: InputDecoration(labelText: l.sonarTubeOpenUrl),
           onChanged: (v) => value = v,
           onSubmitted: (v) => Navigator.pop(ctx, v),
         ),
@@ -350,7 +351,7 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
         button('url', l.sonarTubeOpenUrl, openUrl, icon: Icons.link),
         AccessibleListRow(
           id: 'query',
-          title: '${l.search} · DailyEmotion',
+          title: l.radioScheduleLabeledValue(l.search, 'DailyEmotion'),
           kind: 'textField',
           value: query,
           textInputAction: 'search',
@@ -475,7 +476,7 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
       }
     }
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: SonarpadAppBar(title: Text(title)),
       body: SafeArea(
         child: UniversalAccessibleList(
           sections: [AccessibleListSection(rows: rows)],

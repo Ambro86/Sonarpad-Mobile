@@ -24,7 +24,10 @@ Future<(Uri, String)> readText(HttpClient client, Uri url, String stage) async {
   final request = await client.getUrl(url).timeout(const Duration(seconds: 15));
   final response = await request.close().timeout(const Duration(seconds: 15));
   if (response.statusCode != 200) {
-    throw FormatException('$stage: HTTP ${response.statusCode} da ${url.host}');
+    throw HttpException(
+      response.statusCode.toString(),
+      uri: Uri(scheme: url.scheme, host: url.host),
+    );
   }
   var base = url;
   for (final redirect in response.redirects) {
@@ -33,7 +36,7 @@ Future<(Uri, String)> readText(HttpClient client, Uri url, String stage) async {
   final bytes = <int>[];
   await for (final chunk in response.timeout(const Duration(seconds: 15))) {
     if (bytes.length + chunk.length > 4 * 1024 * 1024) {
-      throw FormatException('$stage: risposta troppo grande');
+      throw FormatException(stage);
     }
     bytes.addAll(chunk);
   }

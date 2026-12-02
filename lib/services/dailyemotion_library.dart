@@ -28,7 +28,7 @@ class DailyEmotionLibrary {
     if (!await prefs.setStringList(_key(list), [
       for (final video in videos) jsonEncode(video.toJson()),
     ])) {
-      throw StateError('DailyEmotion storage');
+      throw StateError(_key(list));
     }
   });
 
