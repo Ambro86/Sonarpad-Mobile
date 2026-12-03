@@ -32,6 +32,10 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
   final library = DailyEmotionLibrary();
   List<DailyVideo> videos = [];
   Set<String> favorites = {};
+  Set<String> favoriteChannels = {};
+  bool get channelFavoritesPage =>
+      widget.collection == DailyCollection.favoriteChannels;
+  bool channelFavoritesLoaded = false;
   String query = '';
   bool channelsOnly = false;
   List<DailyChannel> channels = [];
@@ -57,6 +61,12 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
     });
     try {
       final saved = await library.load(DailyCollection.favorites);
+      final savedChannels = await library.loadChannels();
+      if (!mounted) return;
+      setState(() {
+        favoriteChannels = savedChannels.map((c) => c.id).toSet();
+        channelFavoritesLoaded = true;
+      });
       final collection = widget.collection;
       final items = collection == DailyCollection.favorites
           ? saved
@@ -66,7 +76,8 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
       final channelResults = widget.channelsOnly
           ? await searchChannels(widget.query!, page + 1)
           : null;
-      final result = items == null && channelResults == null
+      final result =
+          !channelFavoritesPage && items == null && channelResults == null
           ? await searchVideos(
               widget.query ?? '',
               page + 1,
@@ -76,7 +87,9 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
       if (!mounted) return;
       setState(() {
         favorites = saved.map((v) => v.id).toSet();
-        if (items != null) {
+        if (channelFavoritesPage) {
+          channels = savedChannels;
+        } else if (items != null) {
           videos = items;
         } else if (channelResults != null) {
           final seen = channels.map((c) => c.id).toSet();
@@ -154,6 +167,7 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
     if (opening != null) return;
     final l = AppLocalizations.of(context);
     setState(() => opening = first.id);
+    final language = Localizations.localeOf(context).toLanguageTag();
     var index = queue.indexWhere((v) => v.id == first.id);
     Future<PodcastEpisode> resolve(
       DailyVideo v, {
@@ -162,6 +176,7 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
       final streams = await resolveStreams(
         v.url,
         separateTracks: separateTracks,
+        language: language,
       );
       return PodcastEpisode(
         id: 'dailyemotion:${v.id}',
@@ -228,7 +243,18 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
             navigateEpisode: (direction) async {
               final next = index + direction;
               if (next < 0 || next >= queue.length) return null;
-              final episode = await resolve(queue[next]);
+              late final PodcastEpisode episode;
+              try {
+                episode = await resolve(queue[next]);
+              } on DailyVideoUnavailable catch (e) {
+                if (mounted) {
+                  showStatusMessage(
+                    context,
+                    e.message.isEmpty ? l.contentUnavailable : e.message,
+                  );
+                }
+                return null;
+              }
               await library.remember(queue[next]);
               index = next;
               return episode;
@@ -237,6 +263,16 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
         ),
       );
       if (mounted && widget.collection == DailyCollection.recent) await load();
+    } on DailyVideoUnavailable catch (e) {
+      await AppLogger.log(
+        '[DailyEmotion] play id=${first.id} unavailable=${e.code}',
+      );
+      if (mounted) {
+        showStatusMessage(
+          context,
+          e.message.isEmpty ? l.contentUnavailable : e.message,
+        );
+      }
     } catch (e) {
       await AppLogger.log(
         '[DailyEmotion] play id=${first.id} error=${e.runtimeType}',
@@ -254,6 +290,39 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
       favorites = saved.map((v) => v.id).toSet();
       if (widget.collection == DailyCollection.favorites) videos = saved;
     });
+  }
+
+  Future<void> refreshChannels() async {
+    final saved = await library.loadChannels();
+    if (!mounted) return;
+    setState(() {
+      favoriteChannels = saved.map((c) => c.id).toSet();
+      if (channelFavoritesPage) channels = saved;
+    });
+  }
+
+  Future<void> channelAction(String action, DailyChannel channel) async {
+    final l = AppLocalizations.of(context);
+    try {
+      if (action == 'up' || action == 'down') {
+        await library.moveChannel(channel.id, action == 'up' ? -1 : 1);
+        await refreshChannels();
+        return;
+      }
+      final add = !favoriteChannels.contains(channel.id);
+      await library.favoriteChannel(channel, add);
+      await refreshChannels();
+      if (mounted) {
+        showStatusMessage(
+          context,
+          add
+              ? l.sonarTubeFavoriteAdded(channel.title)
+              : l.sonarTubeFavoriteRemoved(channel.title),
+        );
+      }
+    } catch (_) {
+      if (mounted) showStatusMessage(context, l.technicalErrorGeneric);
+    }
   }
 
   Future<void> act(String action, DailyVideo video) async {
@@ -310,6 +379,8 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
         ? l.sonarTubeFavorites
         : widget.collection == DailyCollection.recent
         ? l.sonarTubeRecentVideos
+        : channelFavoritesPage
+        ? l.sonarTubeChannelFavorites
         : widget.channel?.title ?? l.searchResults;
     AccessibleListRow button(
       String id,
@@ -337,6 +408,16 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
           l.sonarTubeFavorites,
           () => push(
             const DailyEmotionScreen(collection: DailyCollection.favorites),
+          ),
+          icon: Icons.favorite,
+        ),
+        button(
+          'favorite_channels',
+          l.sonarTubeChannelFavorites,
+          () => push(
+            const DailyEmotionScreen(
+              collection: DailyCollection.favoriteChannels,
+            ),
           ),
           icon: Icons.favorite,
         ),
@@ -383,13 +464,52 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
         button('search', l.search, () => search(query)),
       ]);
     } else {
-      for (final c in channels) {
+      String favoriteLabel(DailyChannel c) => favoriteChannels.contains(c.id)
+          ? l.sonarTubeRemoveChannelFavorite
+          : l.sonarTubeAddChannelFavorite;
+      final current = widget.channel;
+      if (current != null && channelFavoritesLoaded) {
+        rows.add(
+          button(
+            'channel_favorite',
+            favoriteLabel(current),
+            () => channelAction('favorite', current),
+          ),
+        );
+      }
+      for (final (index, c) in channels.indexed) {
+        final actions = [
+          AccessibleVisualAction(
+            id: 'favorite',
+            label: favoriteLabel(c),
+            icon: favoriteChannels.contains(c.id)
+                ? 'favorite_filled'
+                : 'favorite',
+          ),
+          if (channelFavoritesPage && index > 0)
+            AccessibleVisualAction(id: 'up', label: l.moveUp, icon: 'move_up'),
+          if (channelFavoritesPage && index + 1 < channels.length)
+            AccessibleVisualAction(
+              id: 'down',
+              label: l.moveDown,
+              icon: 'move_down',
+            ),
+        ];
         rows.add(
           AccessibleListRow(
             id: 'channel_${c.id}',
             title: c.title,
             subtitle: l.sonarTubeChannel,
-            onActivate: () => push(DailyEmotionScreen(channel: c)),
+            onActivate: () async {
+              await push(DailyEmotionScreen(channel: c));
+              if (mounted) await refreshChannels();
+            },
+            visualActions: actions,
+            actions: [
+              for (final a in actions)
+                AccessibleCustomAction(id: a.id, label: a.label),
+            ],
+            onCustomAction: (action) => channelAction(action, c),
           ),
         );
       }
@@ -464,7 +584,9 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
           AccessibleListRow(
             id: 'empty',
             kind: 'text',
-            title: widget.collection == DailyCollection.favorites
+            title: channelFavoritesPage
+                ? l.sonarTubeNoChannelFavorites
+                : widget.collection == DailyCollection.favorites
                 ? l.sonarTubeNoFavorites
                 : widget.collection == DailyCollection.recent
                 ? l.sonarTubeNoRecentVideos

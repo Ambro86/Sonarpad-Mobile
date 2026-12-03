@@ -106,12 +106,19 @@ DailyStreams selectStreams(
   );
 }
 
+class DailyVideoUnavailable implements Exception {
+  const DailyVideoUnavailable(this.code, this.message);
+  final String code;
+  final String message;
+}
+
 Future<Uri> resolveVideo(Uri video) async =>
     (await resolveStreams(video)).video;
 
 Future<DailyStreams> resolveStreams(
   Uri video, {
   bool separateTracks = false,
+  String? language,
 }) async {
   final client = HttpClient();
   try {
@@ -119,10 +126,18 @@ Future<DailyStreams> resolveStreams(
     final endpoint = Uri.https(
       'www.dailymotion.com',
       '/player/metadata/video/$id',
-      {'app': 'com.dailymotion.neon'},
+      {'app': 'com.dailymotion.neon', 'locale': ?language},
     );
     final (_, json) = await readText(client, endpoint, 'Metadati');
     final data = jsonDecode(json);
+    if (data case {'error': final Map error}) {
+      if (error['code'] == 'DM002' || error['status_code'] == 410) {
+        throw DailyVideoUnavailable(
+          error['code']?.toString() ?? '410',
+          error['message'] as String? ?? '',
+        );
+      }
+    }
     if (data is! Map || data['qualities'] is! Map) {
       throw const FormatException('Metadati privi di formati riproducibili');
     }

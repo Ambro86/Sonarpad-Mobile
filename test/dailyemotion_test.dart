@@ -1,9 +1,66 @@
+import 'package:flutter/material.dart';
+import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
+import 'package:sonarpad_mobile_starter/screens/dailyemotion_screen.dart';
+import 'package:sonarpad_mobile_starter/widgets/universal_accessible_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/services/dailyemotion.dart';
 import 'package:sonarpad_mobile_starter/services/dailyemotion_library.dart';
 
 void main() {
+  testWidgets(
+    'channel favorite actions persist and refresh after leaving the channel',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final store = DailyEmotionLibrary();
+      const a = (id: 'xa', title: 'Channel A'),
+          b = (id: 'xb', title: 'Channel B');
+      await store.favoriteChannel(a, true);
+      await store.favoriteChannel(b, true);
+      await store.favoriteChannel(a, true);
+      await store.moveChannel(b.id, -1);
+      expect(await store.loadChannels(), [b, a]);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('it'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const DailyEmotionScreen(
+            collection: DailyCollection.favoriteChannels,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      AccessibleListRow row(String key) => tester
+          .widget<UniversalAccessibleList>(
+            find.byType(UniversalAccessibleList).last,
+          )
+          .sections
+          .expand((s) => s.rows)
+          .firstWhere((r) => r.id == key);
+      final labels = row('channel_xa').actions.map((a) => a.label);
+      expect(labels, contains('Rimuovi canale dai preferiti'));
+      expect(
+        row('channel_xa').visualActions.map((a) => a.label),
+        contains('Rimuovi canale dai preferiti'),
+      );
+      row('channel_xa').onActivate!();
+      await tester.pumpAndSettle();
+      expect(row('channel_favorite').title, 'Rimuovi canale dai preferiti');
+      row('channel_favorite').onActivate!();
+      await tester.pumpAndSettle();
+      expect(row('channel_favorite').title, 'Aggiungi canale ai preferiti');
+      row('channel_favorite').onActivate!();
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await row('channel_xa').onCustomAction!('favorite');
+      await tester.pumpAndSettle();
+      expect(await DailyEmotionLibrary().loadChannels(), [b]);
+      await tester.pump(const Duration(seconds: 3));
+    },
+  );
+
   test(
     'favorites survive reopening, reorder and remain distinct from recent videos',
     () async {
