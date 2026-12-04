@@ -1,4 +1,5 @@
 import '../services/accessible_reading_tts.dart';
+import '../tts/libra_text.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -2266,6 +2267,11 @@ class _NewsWebViewScreenState extends State<NewsWebViewScreen> {
     required String textForChunks,
     required List<String> chunks,
   }) async {
+    if (engine == 'libra') {
+      await AppLogger.log('[Libra] news reading voice=$voice chars=${textForChunks.length} '
+          'utterances=${chunks.length}');
+      return;
+    }
     await AppLogger.log(
       'News Edge TTS debug [$readingToken]: piano lettura veloce '
       'engine=$engine voice=$voice title="${widget.article.title}" '
@@ -2301,10 +2307,9 @@ class _NewsWebViewScreenState extends State<NewsWebViewScreen> {
       final engine = await _settings.loadTtsEngine();
       final dictionaryEntries = await _voiceDictionary.loadEntries();
       final textForChunks = _sanitizeNewsTextForEdge(text);
-      final chunks = _tts.splitTextForStreaming(
-        textForChunks,
-        maxChunkChars: 650,
-      );
+      final chunks = engine == 'libra'
+          ? libraUtterances(textForChunks, 14).toList()
+          : _tts.splitTextForStreaming(textForChunks, maxChunkChars: 650);
       await _logNewsTtsChunkPlan(
         readingToken: readingToken,
         engine: engine,
@@ -2405,11 +2410,13 @@ class _NewsWebViewScreenState extends State<NewsWebViewScreen> {
                   );
                   continue;
                 }
-                await AppLogger.log(
-                  'News Edge TTS debug [$readingToken]: sintesi chunk ${i + 1}/${chunks.length} '
-                  'len=${textToSpeak.length} hash=${textToSpeak.hashCode} '
-                  'tail="${_newsTtsDebugSnippet(textToSpeak, maxChars: 140)}"',
-                );
+                if (engine != 'libra') {
+                  await AppLogger.log(
+                    'News Edge TTS debug [$readingToken]: sintesi chunk ${i + 1}/${chunks.length} '
+                    'len=${textToSpeak.length} hash=${textToSpeak.hashCode} '
+                    'tail="${_newsTtsDebugSnippet(textToSpeak, maxChars: 140)}"',
+                  );
+                }
                 final file = await EdgeTtsRetry.run(
                   retryUntilCancelled: true,
                   generate: () =>

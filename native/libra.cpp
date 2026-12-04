@@ -109,13 +109,18 @@ int sample(const Ort::Value &logits, uint32_t seed, int frame, int group,
 
 struct Model {
   Ort::Env env{ORT_LOGGING_LEVEL_WARNING, "Libra"};
-  static Ort::SessionOptions options(int threads) {
+  static Ort::SessionOptions options(int threads, bool reuseBuffers = false) {
     Ort::SessionOptions o;
     o.SetIntraOpNumThreads(threads);
     o.SetInterOpNumThreads(1);
-    o.DisableCpuMemArena();
+    // The predictor runs 16 times per frame with a bounded cache of 16 steps.
+    // Reuse its small working buffers. Keep the larger graphs memory-mapped
+    // without retaining their peak temporary allocations.
+    if (!reuseBuffers)
+      o.DisableCpuMemArena();
     o.DisableMemPattern();
-    o.AddConfigEntry("session.intra_op.allow_spinning", "0");
+    // Let workers poll briefly between successive matrix operations.
+    o.AddConfigEntry("session.intra_op.allow_spinning", "1");
     o.AddConfigEntry("session.disable_prepacking", "1");
     o.SetGraphOptimizationLevel(ORT_ENABLE_BASIC);
     return o;
@@ -124,7 +129,7 @@ struct Model {
   std::vector<int16_t> pcm;
   Model(const std::string &dir, int threads)
       : talker(env, dir + "/talker.onnx", options(threads)),
-        predictor(env, dir + "/predictor.onnx", options(threads)),
+        predictor(env, dir + "/predictor.onnx", options(threads, true)),
         decoder(env, dir + "/decoder.onnx", options(threads)) {}
 
   void render(const int64_t *text, int length, int voice, int language,
