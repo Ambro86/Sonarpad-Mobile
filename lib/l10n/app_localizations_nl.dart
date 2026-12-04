@@ -9,6 +9,25 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get cinemaTrailerRegion =>
+      'Deze trailer is niet beschikbaar in je land.';
+
+  @override
+  String get cinemaNoPlayableFormat =>
+      'YouTube biedt geen afspeelbaar formaat voor deze video.';
+
+  @override
+  String get convertMediaVideoQuality => 'Videokwaliteit';
+
+  @override
+  String get convertMediaOriginalQuality => 'Oorspronkelijke kwaliteit';
+
+  @override
+  String sonarTubeScheduledVideoUnavailable(String schedule) {
+    return '$schedule. Deze video is momenteel niet beschikbaar.';
+  }
+
+  @override
   String get filterByLetter => 'Filteren op beginletter';
 
   @override
@@ -5685,7 +5704,26 @@ class AppLocalizationsNl extends AppLocalizations {
   String get selectAudioTrack => 'Audiotrack selecteren';
 
   @override
-  String get castToDevice => 'Casten via Chromecast';
+  String get radioRecognizeSong => 'Nummer herkennen';
+
+  @override
+  String get radioSongListening => 'Nummer wordt herkend…';
+
+  @override
+  String get radioSongNoMatch => 'Nummer niet herkend.';
+
+  @override
+  String get radioSongFailed =>
+      'Kan het nummer niet herkennen. Probeer het opnieuw.';
+
+  @override
+  String get castToDevice => 'Casten naar een apparaat';
+
+  @override
+  String get castAirPlay => 'Kies een AirPlay-apparaat';
+
+  @override
+  String get castFormatRejected => 'Dit apparaat ondersteunt dit formaat niet.';
 
   @override
   String get castNoDevices =>
@@ -5699,7 +5737,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get castResumeHere => 'Op dit apparaat hervatten';
 
   @override
-  String get settingsShowCast => 'Chromecast tonen in compatibele spelers';
+  String get settingsShowCast =>
+      '«Casten naar een apparaat» tonen in compatibele spelers';
 
   @override
   String get castStop => 'Casten stoppen';

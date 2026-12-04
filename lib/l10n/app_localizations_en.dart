@@ -9,6 +9,25 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get cinemaTrailerRegion =>
+      'This trailer is unavailable in your country.';
+
+  @override
+  String get cinemaNoPlayableFormat =>
+      'YouTube does not offer a playable format for this trailer.';
+
+  @override
+  String get convertMediaVideoQuality => 'Video quality';
+
+  @override
+  String get convertMediaOriginalQuality => 'Original quality';
+
+  @override
+  String sonarTubeScheduledVideoUnavailable(String schedule) {
+    return '$schedule. This video is currently unavailable.';
+  }
+
+  @override
   String get filterByLetter => 'Filter by letter';
 
   @override
@@ -5653,7 +5672,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectAudioTrack => 'Select audio track';
 
   @override
-  String get castToDevice => 'Cast with Chromecast';
+  String get radioRecognizeSong => 'Recognize song';
+
+  @override
+  String get radioSongListening => 'Recognizing song…';
+
+  @override
+  String get radioSongNoMatch => 'Song not recognized.';
+
+  @override
+  String get radioSongFailed => 'Couldn’t recognize the song. Try again.';
+
+  @override
+  String get castToDevice => 'Cast to a device';
+
+  @override
+  String get castAirPlay => 'Choose an AirPlay device';
+
+  @override
+  String get castFormatRejected => 'This device does not support this format.';
 
   @override
   String get castNoDevices =>
@@ -5667,7 +5704,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get castResumeHere => 'Resume on this device';
 
   @override
-  String get settingsShowCast => 'Show Chromecast in compatible players';
+  String get settingsShowCast =>
+      'Show «Cast to a device» in compatible players';
 
   @override
   String get castStop => 'Stop casting';

@@ -12,6 +12,7 @@ import java.io.File
 import java.util.UUID
 
 class MainActivity : AudioServiceActivity() {
+    private val radioSongMatcher = RadioSongMatcher()
     private val cloudPicker = SonarpadCloudFilePicker(this)
     private val photoPicker = SonarpadPhotoLibraryPicker(this)
     private val dropboxAuth = SonarpadDropboxAuth(this)
@@ -22,6 +23,7 @@ class MainActivity : AudioServiceActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        radioSongMatcher.register(flutterEngine.dartExecutor.binaryMessenger)
         if (!flutterEngine.plugins.has(RaiAndroidPlayerPlugin::class.java)) {
             flutterEngine.plugins.add(RaiAndroidPlayerPlugin())
         }
@@ -80,6 +82,7 @@ class MainActivity : AudioServiceActivity() {
     }
 
     override fun onDestroy() {
+        radioSongMatcher.dispose()
         dropboxAuth.dispose()
         super.onDestroy()
     }

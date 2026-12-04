@@ -122,6 +122,36 @@ abstract class AppLocalizations {
     Locale('zh', 'CN'),
   ];
 
+  /// No description provided for @cinemaTrailerRegion.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo trailer non è disponibile nel tuo Paese.'**
+  String get cinemaTrailerRegion;
+
+  /// No description provided for @cinemaNoPlayableFormat.
+  ///
+  /// In it, this message translates to:
+  /// **'YouTube non offre un formato riproducibile per questo trailer.'**
+  String get cinemaNoPlayableFormat;
+
+  /// No description provided for @convertMediaVideoQuality.
+  ///
+  /// In it, this message translates to:
+  /// **'Qualità video'**
+  String get convertMediaVideoQuality;
+
+  /// No description provided for @convertMediaOriginalQuality.
+  ///
+  /// In it, this message translates to:
+  /// **'Qualità originale'**
+  String get convertMediaOriginalQuality;
+
+  /// Availability notice after the localized premiere schedule supplied by YouTube.
+  ///
+  /// In it, this message translates to:
+  /// **'{schedule}. Il video attualmente non è disponibile.'**
+  String sonarTubeScheduledVideoUnavailable(String schedule);
+
   /// No description provided for @filterByLetter.
   ///
   /// In it, this message translates to:
@@ -10234,11 +10264,47 @@ abstract class AppLocalizations {
   /// **'Seleziona traccia audio'**
   String get selectAudioTrack;
 
+  /// No description provided for @radioRecognizeSong.
+  ///
+  /// In it, this message translates to:
+  /// **'Riconosci brano'**
+  String get radioRecognizeSong;
+
+  /// No description provided for @radioSongListening.
+  ///
+  /// In it, this message translates to:
+  /// **'Riconoscimento in corso…'**
+  String get radioSongListening;
+
+  /// No description provided for @radioSongNoMatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Brano non riconosciuto.'**
+  String get radioSongNoMatch;
+
+  /// No description provided for @radioSongFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile riconoscere il brano. Riprova.'**
+  String get radioSongFailed;
+
   /// No description provided for @castToDevice.
   ///
   /// In it, this message translates to:
-  /// **'Trasmetti con Chromecast'**
+  /// **'Trasmetti a un dispositivo'**
   String get castToDevice;
+
+  /// No description provided for @castAirPlay.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli un dispositivo AirPlay'**
+  String get castAirPlay;
+
+  /// No description provided for @castFormatRejected.
+  ///
+  /// In it, this message translates to:
+  /// **'Il dispositivo non supporta questo formato.'**
+  String get castFormatRejected;
 
   /// No description provided for @castNoDevices.
   ///
@@ -10261,7 +10327,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsShowCast.
   ///
   /// In it, this message translates to:
-  /// **'Mostra Chromecast nei player compatibili'**
+  /// **'Mostra «Trasmetti a un dispositivo» nei player compatibili'**
   String get settingsShowCast;
 
   /// No description provided for @castStop.

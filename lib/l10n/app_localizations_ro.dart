@@ -9,6 +9,25 @@ class AppLocalizationsRo extends AppLocalizations {
   AppLocalizationsRo([String locale = 'ro']) : super(locale);
 
   @override
+  String get cinemaTrailerRegion =>
+      'Acest trailer nu este disponibil în țara ta.';
+
+  @override
+  String get cinemaNoPlayableFormat =>
+      'YouTube nu oferă un format redabil pentru acest videoclip.';
+
+  @override
+  String get convertMediaVideoQuality => 'Calitate video';
+
+  @override
+  String get convertMediaOriginalQuality => 'Calitate originală';
+
+  @override
+  String sonarTubeScheduledVideoUnavailable(String schedule) {
+    return '$schedule. Videoclipul nu este disponibil momentan.';
+  }
+
+  @override
   String get filterByLetter => 'Filtrează după inițială';
 
   @override
@@ -5696,7 +5715,26 @@ class AppLocalizationsRo extends AppLocalizations {
   String get selectAudioTrack => 'Selectează pista audio';
 
   @override
-  String get castToDevice => 'Transmite cu Chromecast';
+  String get radioRecognizeSong => 'Recunoaște melodia';
+
+  @override
+  String get radioSongListening => 'Se identifică melodia…';
+
+  @override
+  String get radioSongNoMatch => 'Melodie nerecunoscută.';
+
+  @override
+  String get radioSongFailed =>
+      'Melodia nu a putut fi identificată. Încearcă din nou.';
+
+  @override
+  String get castToDevice => 'Transmite pe un dispozitiv';
+
+  @override
+  String get castAirPlay => 'Alege un dispozitiv AirPlay';
+
+  @override
+  String get castFormatRejected => 'Dispozitivul nu acceptă acest format.';
 
   @override
   String get castNoDevices =>
@@ -5710,7 +5748,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get castResumeHere => 'Continuă pe acest dispozitiv';
 
   @override
-  String get settingsShowCast => 'Afișează Chromecast în playerele compatibile';
+  String get settingsShowCast =>
+      'Afișează «Transmite pe un dispozitiv» în playerele compatibile';
 
   @override
   String get castStop => 'Oprește transmiterea';

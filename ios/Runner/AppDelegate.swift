@@ -1,9 +1,91 @@
 import Flutter
 import UIKit
 import MediaPlayer
+import ShazamKit
+import AVKit
 import AVFoundation
 import PhotosUI
 import MobileCoreServices
+
+@available(iOS 15.0, *)
+private final class RadioSongMatcher: NSObject, FlutterPlugin, SHSessionDelegate {
+  private var session: SHSession?
+  private var reply: FlutterResult?
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(name: "sonarpad/radio_song", binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(RadioSongMatcher(), channel: channel)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "match", let path = call.arguments as? String else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    guard session == nil else {
+      result(FlutterError(code: "busy", message: nil, details: nil))
+      return
+    }
+    do {
+      let audio = try AVAudioFile(forReading: URL(fileURLWithPath: path))
+      guard audio.length > 0, audio.length <= 16000 * 12,
+            let buffer = AVAudioPCMBuffer(pcmFormat: audio.processingFormat, frameCapacity: AVAudioFrameCount(audio.length)) else {
+        result(FlutterError(code: "invalid_sample", message: nil, details: nil))
+        return
+      }
+      try audio.read(into: buffer)
+      let generator = SHSignatureGenerator()
+      try generator.append(buffer, at: nil)
+      let current = SHSession()
+      session = current
+      reply = result
+      current.delegate = self
+      current.match(generator.signature())
+      DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self, weak current] in
+        if let current = current {
+          self?.finish(current, FlutterError(code: "match_timeout", message: nil, details: nil))
+        }
+      }
+    } catch {
+      result(FlutterError(code: "invalid_sample", message: error.localizedDescription, details: nil))
+    }
+  }
+
+  private func finish(_ current: SHSession, _ value: Any?) {
+    guard session === current else { return }
+    let callback = reply
+    reply = nil
+    session = nil
+    callback?(value)
+  }
+
+  func session(_ session: SHSession, didFind match: SHMatch) {
+    let item = match.mediaItems.first
+    let label = [item?.title, item?.artist].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " — ")
+    DispatchQueue.main.async { self.finish(session, label.isEmpty ? nil : label) }
+  }
+
+  func session(_ session: SHSession, didNotFindMatchFor signature: SHSignature, error: Error?) {
+    DispatchQueue.main.async {
+      self.finish(session, error.map { FlutterError(code: "catalog_error", message: $0.localizedDescription, details: nil) })
+    }
+  }
+}
+
+private class AirPlayPicker: NSObject, FlutterPlatformView {
+  private let picker: AVRoutePickerView
+  init(frame: CGRect) {
+    picker = AVRoutePickerView(frame: frame)
+    super.init()
+  }
+  func view() -> UIView { picker }
+}
+
+private class AirPlayPickerFactory: NSObject, FlutterPlatformViewFactory {
+  func create(withFrame frame: CGRect, viewIdentifier viewId: Int64, arguments args: Any?) -> FlutterPlatformView {
+    AirPlayPicker(frame: frame)
+  }
+}
 
 // Read-only, short-lived focus trace. Never exports labels, values or identifiers.
 class SonarpadTravelFocusPlugin: NSObject, FlutterPlugin {
@@ -444,6 +526,10 @@ class SonarpadPhotoLibraryImportPlugin: NSObject, FlutterPlugin, PHPickerViewCon
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadAirPlay")?.register(AirPlayPickerFactory(), withId: "sonarpad/airplay")
+    if #available(iOS 15.0, *), let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RadioSongMatcher") {
+      RadioSongMatcher.register(with: registrar)
+    }
     SonarpadDropboxAuth.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadDropboxAuth")!)
     SonarpadTravelFocusPlugin.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadTravelFocusPlugin")!)
     SonarpadTTSPlugin.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadTTSPlugin")!)

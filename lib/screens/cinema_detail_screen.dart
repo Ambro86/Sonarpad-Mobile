@@ -64,15 +64,19 @@ class _CinemaDetailScreenState extends State<CinemaDetailScreen> {
     }
   }
 
-  Future<PodcastEpisode> _resolveTrailerEpisode() async {
+  Future<PodcastEpisode> _resolveTrailerEpisode({bool afterPlaybackFailure = false}) async {
     final trailerUrl = _trailerUrl;
     if (trailerUrl == null || trailerUrl.isEmpty) {
       throw StateError(AppLocalizations.of(context).cinemaNoTrailer);
     }
-    final media = await _sonarTubeService.resolveUrl(
-      trailerUrl,
-      fallbackTitle: widget.movie.title,
-    );
+    final media = afterPlaybackFailure
+        ? await _sonarTubeService.recoverTrailerPlayback(SonarTubeItem(
+            kind: SonarTubeItemKind.video,
+            id: Uri.tryParse(trailerUrl)?.queryParameters['v'] ?? 'cinema_trailer:${widget.movie.id}',
+            title: widget.movie.title,
+            url: trailerUrl,
+          ))
+        : await _sonarTubeService.resolveUrl(trailerUrl, fallbackTitle: widget.movie.title);
     return PodcastEpisode(
       id: 'cinema_trailer:${widget.movie.id}',
       title: media.title,
@@ -121,7 +125,7 @@ class _CinemaDetailScreenState extends State<CinemaDetailScreen> {
             episode: episode,
             isVideoSupported: true,
             startWithVideoThenRestorePreference: true,
-            refreshEpisode: _resolveTrailerEpisode,
+            refreshEpisode: () => _resolveTrailerEpisode(afterPlaybackFailure: true),
             extraActions: [
               if (canCreateAiAudiodescription)
                 PodcastPlayerExtraAction(
@@ -139,6 +143,10 @@ class _CinemaDetailScreenState extends State<CinemaDetailScreen> {
           ),
         ),
       );
+    } on SonarTubePlaybackUnavailable catch (error) {
+      if (mounted) showStatusMessage(context, error.message);
+    } on SonarTubeScheduledVideo catch (error) {
+      if (mounted) showStatusMessage(context, AppLocalizations.of(context).sonarTubeScheduledVideoUnavailable(error.schedule));
     } catch (_) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);

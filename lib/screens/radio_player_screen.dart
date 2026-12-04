@@ -3,6 +3,7 @@ import '../models/chromecast_media.dart';
 import '../models/podcast.dart';
 import 'chromecast_screen.dart';
 import '../services/tv_native_stream.dart';
+import '../services/radio_song_recognition.dart';
 import '../services/rai_android_player_service.dart';
 import 'dart:async';
 import 'dart:io';
@@ -84,6 +85,40 @@ class RadioPlayerScreen extends StatefulWidget {
 class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   static const _mediaCommands = MethodChannel('sonarpad/tts_commands');
   static const _mediaEvents = EventChannel('sonarpad/tts_events');
+
+  RadioSongRecognition? _songRequest;
+  String? _songResult;
+  bool get _showSongRecognition => (Platform.isIOS || Platform.isAndroid) && widget.tvChannel == null && !widget.isVideoSupported;
+
+  void _cancelSongRecognition() {
+    final request = _songRequest;
+    _songRequest = null;
+    _songResult = null;
+    if (request != null) unawaited(request.cancel());
+  }
+
+  Future<void> _recognizeSong() async {
+    if (!_showSongRecognition || _songRequest != null || !_audio.isPlaying) return;
+    final request = RadioSongRecognition();
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      _songRequest = request;
+      _songResult = null;
+    });
+    String message;
+    try {
+      message = await request.recognize(widget.station.streamUrl) ?? l10n.radioSongNoMatch;
+    } catch (error) {
+      AppLogger.log('Radio recognition: ${error is PlatformException ? error.code : error.runtimeType}');
+      message = l10n.radioSongFailed;
+    }
+    if (!mounted || !identical(_songRequest, request)) return;
+    setState(() {
+      _songRequest = null;
+      _songResult = message;
+    });
+    showStatusMessage(context, message);
+  }
 
   bool _showCast = true;
   bool _castRouteOpen = false;
@@ -315,6 +350,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   }
 
   Future<void> _play({bool reconnecting = false}) async {
+    _cancelSongRecognition();
     if (!mounted) return;
     _raiNativeStability.reset();
     final requestId = ++_playRequestId;
@@ -1921,6 +1957,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   }
 
   Future<void> _stop() async {
+    _cancelSongRecognition();
     if (Platform.isAndroid) {
       _streamUserPaused = true;
       _streamConnectionTimer?.cancel();
@@ -2834,6 +2871,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
 
   @override
   void dispose() {
+    _cancelSongRecognition();
     ++_playRequestId;
     ++_mediaKitOpenId;
     _streamConnectionTimer?.cancel();
@@ -3258,6 +3296,12 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
           AccessibleListRow(id: 'retry_stream', kind: 'button', title: l10n.retry,
               enabled: !_streamRetryInProgress),
         if (widget.isVideoSupported) AccessibleListRow(id: 'video', title: l10n.enableVideo, kind: 'toggle', toggleValue: _isVideoEnabled),
+        if (_showSongRecognition)
+          AccessibleListRow(id: 'recognize_song', kind: 'button',
+            title: _songRequest == null ? l10n.radioRecognizeSong : l10n.radioSongListening,
+            enabled: audioPlaying && _songRequest == null),
+        if (_showSongRecognition && _songResult != null)
+          AccessibleListRow(id: 'recognized_song', kind: 'text', title: _songResult!),
         if (_showCastButton) AccessibleListRow(id: 'chromecast',
           title: l10n.castToDevice, kind: 'button', enabled: !_loading && !_castRouteOpen),
         if (_hasTvSeek)
@@ -3324,6 +3368,8 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
             final value = event.value as num;
             if (event.id == 'accessible_position') await _seekTv(_tvWindow - value.round());
             if (event.id == 'accessible_volume') _setMediaKitVolume(value.toDouble());
+          } else if (event.id == 'recognize_song' && event.type == 'activate') {
+            await _recognizeSong();
           } else if (event.id == 'chromecast' && event.type == 'activate') {
             await _openChromecast();
           } else if (event.id == 'retry_stream' && event.type == 'activate') {
@@ -3433,6 +3479,17 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
               textAlign: TextAlign.center,
             ),
           ],
+          if (_showSongRecognition)
+            StreamBuilder<bool>(
+              stream: _audio.playingStream,
+              initialData: _audio.isPlaying,
+              builder: (_, state) => OutlinedButton.icon(
+                onPressed: state.data == true && _songRequest == null ? _recognizeSong : null,
+                icon: const Icon(Icons.music_note),
+                label: Text(_songRequest == null ? l10n.radioRecognizeSong : l10n.radioSongListening),
+              ),
+            ),
+          if (_showSongRecognition && _songResult != null) Text(_songResult!),
           if (_showCastButton) OutlinedButton.icon(
             onPressed: _loading || _castRouteOpen ? null : _openChromecast,
             icon: const Icon(Icons.cast), label: Text(l10n.castToDevice)),

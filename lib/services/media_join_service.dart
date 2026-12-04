@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -321,10 +322,7 @@ class MediaJoinService {
       AppCacheService.mediaExportsFolder,
     );
     final operationDir = Directory(
-      p.join(
-        exportsRoot.path,
-        'join_${DateTime.now().microsecondsSinceEpoch}',
-      ),
+      p.join(exportsRoot.path, 'join_${DateTime.now().microsecondsSinceEpoch}'),
     );
     final workDir = Directory(p.join(operationDir.path, 'work'));
     await workDir.create(recursive: true);
@@ -338,7 +336,9 @@ class MediaJoinService {
           wakelockEnabled = true;
           await AppLogger.log('Media join: wakelock enabled');
         } catch (error) {
-          await AppLogger.log('Media join: wakelock enable failed error=$error');
+          await AppLogger.log(
+            'Media join: wakelock enable failed error=$error',
+          );
         }
       }
 
@@ -355,82 +355,103 @@ class MediaJoinService {
         'expectedDurationMs=${expectedDuration.inMilliseconds}',
       );
 
-      final normalized = <String>[];
-      late final int targetWidth;
-      late final int targetHeight;
-      late final double targetFrameRate;
-      if (hasVideo) {
-        final firstVideo = items.firstWhere((item) => item.hasVideo);
-        targetWidth = _evenDimension(firstVideo.displayWidth ?? 1280);
-        targetHeight = _evenDimension(firstVideo.displayHeight ?? 720);
-        targetFrameRate = _targetFrameRate(firstVideo.frameRate);
-        await AppLogger.log(
-          'Media join: video target ${targetWidth}x$targetHeight '
-          'fps=${targetFrameRate.toStringAsFixed(3)}',
-        );
+      final listFile = File(p.join(workDir.path, 'concat.txt'));
+      final outputExtension = '.${outputFormat.extension}';
+      final outputName = p
+          .basenameWithoutExtension(items.first.displayName)
+          .trim();
+      final finalPath = p.join(
+        operationDir.path,
+        '${outputName.isEmpty ? 'Sonarpad_joined' : outputName}$outputExtension',
+      );
+      final pendingPath = p.join(
+        workDir.path,
+        'joined.partial$outputExtension',
+      );
+      cancellationToken.throwIfCancelled();
+      final junctions = <Duration>[];
+      var cursor = Duration.zero;
+      for (var i = 0; i < items.length - 1; i++) {
+        cursor += items[i].duration;
+        junctions.add(cursor);
       }
-
-      for (var i = 0; i < items.length; i++) {
-        cancellationToken.throwIfCancelled();
-        final item = items[i];
-        final extension = hasVideo ? '.mp4' : '.wav';
-        final output = p.join(
-          workDir.path,
-          'segment_${i.toString().padLeft(4, '0')}$extension',
-        );
-        final startFraction = 0.03 + (0.72 * i / items.length);
-        final segmentFraction = 0.72 / items.length;
+      Future<void> validateJoined() async {
         _progress(
           onProgress,
-          startFraction,
-          MediaJoinStage.normalizing,
-          current: i + 1,
+          0.94,
+          MediaJoinStage.verifying,
+          current: items.length,
           total: items.length,
         );
-
-        final args = hasVideo
-            ? _videoNormalizationArguments(
-                item: item,
-                output: output,
-                targetWidth: targetWidth,
-                targetHeight: targetHeight,
-                targetFrameRate: targetFrameRate,
-              )
-            : _audioNormalizationArguments(item: item, output: output);
-
-        await _runFfmpeg(
-          args,
-          'normalize ${i + 1}/${items.length}',
-          cancellationToken,
-          onStatistics: (statistics) {
-            final elapsed = statistics.getTime().clamp(
-                  0,
-                  item.duration.inMilliseconds,
-                );
-            final local = item.duration.inMilliseconds <= 0
-                ? 0.0
-                : elapsed / item.duration.inMilliseconds;
-            _progress(
-              onProgress,
-              startFraction + segmentFraction * local.clamp(0.0, 1.0),
-              MediaJoinStage.normalizing,
-              current: i + 1,
-              total: items.length,
-            );
-          },
-        );
         await _validate(
-          path: output,
+          path: pendingPath,
           expectedVideo: hasVideo,
           expectedAudio: true,
-          expectedDuration: item.duration,
-          label: 'normalized segment ${i + 1}',
+          expectedDuration: expectedDuration,
+          label: 'final joined file',
           cancellationToken: cancellationToken,
-          deepDecode: false,
+          deepDecode: true,
+          validationPoints: junctions,
         );
-        normalized.add(output);
       }
 
+      var copied = false;
+      if (outputFormat == MediaJoinOutputFormat.mp4 &&
+          items.every(
+            (i) =>
+                i.hasAudio &&
+                i.hasVideo &&
+                p.extension(i.path).toLowerCase() == '.mp4' &&
+                !i.path.contains(RegExp(r'[\r\n]')),
+          )) {
+        try {
+          String? first;
+          var compatible = true;
+          for (final item in items) {
+            cancellationToken.throwIfCancelled();
+            final signature = await _mp4Signature(item.path);
+            if (signature == null || (first != null && first != signature)) {
+              compatible = false;
+              break;
+            }
+            first = signature;
+          }
+          if (compatible) {
+            await _writeConcatList(listFile, items.map((i) => i.path));
+            _progress(
+              onProgress,
+              0.03,
+              MediaJoinStage.merging,
+              current: 0,
+              total: items.length,
+            );
+            await _copyVideoSegments(listFile, pendingPath, cancellationToken);
+            await validateJoined();
+            copied = true;
+          }
+        } on MediaJoinCancelled {
+          rethrow;
+        } catch (error) {
+          cancellationToken.throwIfCancelled();
+          await AppLogger.log(
+            'Media join: original MP4 copy failed, normalizing: $error',
+          );
+        }
+      }
+      if (!copied) {
+        await _joinNormalized(
+          items,
+          hasVideo: hasVideo,
+          outputFormat: outputFormat,
+          listFile: listFile,
+          pendingPath: pendingPath,
+          workDir: workDir,
+          expectedDuration: expectedDuration,
+          cancellationToken: cancellationToken,
+          onProgress: onProgress,
+        );
+        await validateJoined();
+      }
       for (final item in items) {
         cancellationToken.throwIfCancelled();
         final before = snapshots[item.path]!;
@@ -441,92 +462,6 @@ class MediaJoinService {
           throw StateError('media_join_source_changed');
         }
       }
-
-      final listFile = File(p.join(workDir.path, 'concat.txt'));
-      await listFile.writeAsString(
-        normalized
-            .map((path) => "file '${path.replaceAll("'", r"'\\''")}'")
-            .join('\n'),
-        flush: true,
-      );
-
-      final outputExtension = '.${outputFormat.extension}';
-      final outputName =
-          p.basenameWithoutExtension(items.first.displayName).trim();
-      final finalPath = p.join(
-        operationDir.path,
-        '${outputName.isEmpty ? 'Sonarpad_joined' : outputName}$outputExtension',
-      );
-      final pendingPath = p.join(workDir.path, 'joined.partial$outputExtension');
-      _progress(
-        onProgress,
-        0.78,
-        MediaJoinStage.merging,
-        current: items.length,
-        total: items.length,
-      );
-
-      if (hasVideo) {
-        final baseVideoPath = outputFormat == MediaJoinOutputFormat.mp4
-            ? pendingPath
-            : p.join(workDir.path, 'joined_base.mp4');
-        await _mergeVideoSegments(
-          normalized: normalized,
-          listFile: listFile,
-          pendingPath: baseVideoPath,
-          expectedDuration: expectedDuration,
-          cancellationToken: cancellationToken,
-          onProgress: onProgress,
-          progressStart: 0.78,
-          progressSpan: outputFormat == MediaJoinOutputFormat.mp4 ? 0.12 : 0.07,
-        );
-        if (outputFormat != MediaJoinOutputFormat.mp4) {
-          cancellationToken.throwIfCancelled();
-          await _transcodeVideoOutput(
-            inputPath: baseVideoPath,
-            outputPath: pendingPath,
-            format: outputFormat,
-            expectedDuration: expectedDuration,
-            cancellationToken: cancellationToken,
-            onProgress: onProgress,
-          );
-        }
-      } else {
-        await _mergeAudioSegments(
-          listFile: listFile,
-          pendingPath: pendingPath,
-          format: outputFormat,
-          expectedDuration: expectedDuration,
-          cancellationToken: cancellationToken,
-          onProgress: onProgress,
-          itemCount: items.length,
-        );
-      }
-
-      cancellationToken.throwIfCancelled();
-      final junctions = <Duration>[];
-      var cursor = Duration.zero;
-      for (var i = 0; i < items.length - 1; i++) {
-        cursor += items[i].duration;
-        junctions.add(cursor);
-      }
-      _progress(
-        onProgress,
-        0.94,
-        MediaJoinStage.verifying,
-        current: items.length,
-        total: items.length,
-      );
-      await _validate(
-        path: pendingPath,
-        expectedVideo: hasVideo,
-        expectedAudio: true,
-        expectedDuration: expectedDuration,
-        label: 'final joined file',
-        cancellationToken: cancellationToken,
-        deepDecode: true,
-        validationPoints: junctions,
-      );
 
       cancellationToken.throwIfCancelled();
       _progress(
@@ -562,7 +497,9 @@ class MediaJoinService {
           await WakelockPlus.disable();
           await AppLogger.log('Media join: wakelock disabled');
         } catch (error) {
-          await AppLogger.log('Media join: wakelock disable failed error=$error');
+          await AppLogger.log(
+            'Media join: wakelock disable failed error=$error',
+          );
         }
       }
       try {
@@ -583,6 +520,257 @@ class MediaJoinService {
           );
         }
       }
+    }
+  }
+
+  Future<void> _writeConcatList(File listFile, Iterable<String> paths) async {
+    await listFile.writeAsString(
+      paths
+          .map((path) => "file '${path.replaceAll("'", r"'\''")}'")
+          .join('\n'),
+      flush: true,
+    );
+  }
+
+  Future<void> _copyVideoSegments(
+    File listFile,
+    String pendingPath,
+    MediaJoinCancellationToken cancellationToken,
+  ) async {
+    await _runFfmpeg(
+      [
+        '-y',
+        '-fflags',
+        '+genpts',
+        '-f',
+        'concat',
+        '-safe',
+        '0',
+        '-i',
+        listFile.path,
+        '-c',
+        'copy',
+        '-avoid_negative_ts',
+        'make_zero',
+        '-movflags',
+        '+faststart',
+        pendingPath,
+      ],
+      'video concat stream copy',
+      cancellationToken,
+    );
+  }
+
+  // The concat demuxer uses the first file's stream descriptions for all
+  // segments. Only copy ordinary MP4 video + audio with identical decoder setup.
+  Future<String?> _mp4Signature(String path) async {
+    final session = await FFprobeKit.getMediaInformationFromCommandArguments([
+      '-v',
+      'error',
+      '-of',
+      'json',
+      '-show_format',
+      '-show_streams',
+      '-show_data_hash',
+      'sha256',
+      '-i',
+      path,
+    ]);
+    final info = session.getMediaInformation();
+    if (info == null || info.getFormat()?.split(',').contains('mp4') != true) {
+      return null;
+    }
+    final streams = info.getStreams();
+    if (streams.length != 2) return null;
+    final signature = <Object?>[];
+    final types = <String>{};
+    for (final stream in streams) {
+      final props = stream.getAllProperties();
+      if (props == null ||
+          props['extradata_hash'] == null ||
+          props['time_base'] == null) {
+        return null;
+      }
+      final type = stream.getType();
+      if (type == 'video' &&
+          !_isAttachedPictureStream(stream) &&
+          const {'h264', 'hevc', 'mpeg4'}.contains(props['codec_name'])) {
+        types.add('video');
+      } else if (type == 'audio' && props['codec_name'] == 'aac') {
+        types.add('audio');
+      } else {
+        return null;
+      }
+      final start = double.tryParse('${props['start_time']}');
+      final duration = double.tryParse('${props['duration']}');
+      final total = double.tryParse(info.getDuration() ?? '');
+      if (start == null ||
+          duration == null ||
+          total == null ||
+          start.abs() > 0.1 ||
+          (total - duration).abs() > 0.1) {
+        return null;
+      }
+      for (final key in const [
+        'codec_type',
+        'codec_name',
+        'codec_tag_string',
+        'extradata_hash',
+        'time_base',
+        'width',
+        'height',
+        'pix_fmt',
+        'sample_aspect_ratio',
+        'field_order',
+        'r_frame_rate',
+        'color_range',
+        'color_space',
+        'color_transfer',
+        'color_primaries',
+        'side_data_list',
+        'sample_rate',
+        'channels',
+        'channel_layout',
+        'sample_fmt',
+      ]) {
+        signature.add(props[key]);
+      }
+      signature.add(_rotationDegrees(stream));
+    }
+    return types.length == 2 ? jsonEncode(signature) : null;
+  }
+
+  Future<void> _joinNormalized(
+    List<MediaJoinItemInfo> items, {
+    required bool hasVideo,
+    required MediaJoinOutputFormat outputFormat,
+    required File listFile,
+    required String pendingPath,
+    required Directory workDir,
+    required Duration expectedDuration,
+    required MediaJoinCancellationToken cancellationToken,
+    required void Function(MediaJoinProgress)? onProgress,
+  }) async {
+    final normalized = <String>[];
+    late final int targetWidth;
+    late final int targetHeight;
+    late final double targetFrameRate;
+    if (hasVideo) {
+      final firstVideo = items.firstWhere((item) => item.hasVideo);
+      targetWidth = _evenDimension(firstVideo.displayWidth ?? 1280);
+      targetHeight = _evenDimension(firstVideo.displayHeight ?? 720);
+      targetFrameRate = _targetFrameRate(firstVideo.frameRate);
+      await AppLogger.log(
+        'Media join: video target ${targetWidth}x$targetHeight '
+        'fps=${targetFrameRate.toStringAsFixed(3)}',
+      );
+    }
+
+    for (var i = 0; i < items.length; i++) {
+      cancellationToken.throwIfCancelled();
+      final item = items[i];
+      final extension = hasVideo ? '.mp4' : '.wav';
+      final output = p.join(
+        workDir.path,
+        'segment_${i.toString().padLeft(4, '0')}$extension',
+      );
+      final startFraction = 0.03 + (0.72 * i / items.length);
+      final segmentFraction = 0.72 / items.length;
+      _progress(
+        onProgress,
+        startFraction,
+        MediaJoinStage.normalizing,
+        current: i + 1,
+        total: items.length,
+      );
+
+      final args = hasVideo
+          ? _videoNormalizationArguments(
+              item: item,
+              output: output,
+              targetWidth: targetWidth,
+              targetHeight: targetHeight,
+              targetFrameRate: targetFrameRate,
+            )
+          : _audioNormalizationArguments(item: item, output: output);
+
+      await _runFfmpeg(
+        args,
+        'normalize ${i + 1}/${items.length}',
+        cancellationToken,
+        onStatistics: (statistics) {
+          final elapsed = statistics.getTime().clamp(
+            0,
+            item.duration.inMilliseconds,
+          );
+          final local = item.duration.inMilliseconds <= 0
+              ? 0.0
+              : elapsed / item.duration.inMilliseconds;
+          _progress(
+            onProgress,
+            startFraction + segmentFraction * local.clamp(0.0, 1.0),
+            MediaJoinStage.normalizing,
+            current: i + 1,
+            total: items.length,
+          );
+        },
+      );
+      await _validate(
+        path: output,
+        expectedVideo: hasVideo,
+        expectedAudio: true,
+        expectedDuration: item.duration,
+        label: 'normalized segment ${i + 1}',
+        cancellationToken: cancellationToken,
+        deepDecode: false,
+      );
+      normalized.add(output);
+    }
+
+    await _writeConcatList(listFile, normalized);
+    _progress(
+      onProgress,
+      0.78,
+      MediaJoinStage.merging,
+      current: items.length,
+      total: items.length,
+    );
+
+    if (hasVideo) {
+      final baseVideoPath = outputFormat == MediaJoinOutputFormat.mp4
+          ? pendingPath
+          : p.join(workDir.path, 'joined_base.mp4');
+      await _mergeVideoSegments(
+        normalized: normalized,
+        listFile: listFile,
+        pendingPath: baseVideoPath,
+        expectedDuration: expectedDuration,
+        cancellationToken: cancellationToken,
+        onProgress: onProgress,
+        progressStart: 0.78,
+        progressSpan: outputFormat == MediaJoinOutputFormat.mp4 ? 0.12 : 0.07,
+      );
+      if (outputFormat != MediaJoinOutputFormat.mp4) {
+        cancellationToken.throwIfCancelled();
+        await _transcodeVideoOutput(
+          inputPath: baseVideoPath,
+          outputPath: pendingPath,
+          format: outputFormat,
+          expectedDuration: expectedDuration,
+          cancellationToken: cancellationToken,
+          onProgress: onProgress,
+        );
+      }
+    } else {
+      await _mergeAudioSegments(
+        listFile: listFile,
+        pendingPath: pendingPath,
+        format: outputFormat,
+        expectedDuration: expectedDuration,
+        cancellationToken: cancellationToken,
+        onProgress: onProgress,
+        itemCount: items.length,
+      );
     }
   }
 
@@ -901,28 +1089,7 @@ class MediaJoinService {
     final pending = File(pendingPath);
     var needsReencode = false;
     try {
-      await _runFfmpeg(
-        [
-          '-y',
-          '-fflags',
-          '+genpts',
-          '-f',
-          'concat',
-          '-safe',
-          '0',
-          '-i',
-          listFile.path,
-          '-c',
-          'copy',
-          '-avoid_negative_ts',
-          'make_zero',
-          '-movflags',
-          '+faststart',
-          pendingPath,
-        ],
-        'video concat stream copy',
-        cancellationToken,
-      );
+      await _copyVideoSegments(listFile, pendingPath, cancellationToken);
       await _validate(
         path: pendingPath,
         expectedVideo: true,
@@ -997,9 +1164,9 @@ class MediaJoinService {
       cancellationToken,
       onStatistics: (statistics) {
         final elapsed = statistics.getTime().clamp(
-              0,
-              expectedDuration.inMilliseconds,
-            );
+          0,
+          expectedDuration.inMilliseconds,
+        );
         final local = expectedDuration.inMilliseconds <= 0
             ? 0.0
             : elapsed / expectedDuration.inMilliseconds;

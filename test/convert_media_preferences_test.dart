@@ -29,6 +29,14 @@ void main() {
 
     await open();
     await change('bitrate', '256', type: 'textChanged');
+    Iterable<AccessibleListRow> qualityRows() =>
+        form().sections.expand((s) => s.rows).where((r) => r.id == 'videoQuality');
+    expect(qualityRows(), isEmpty);
+    await change('format', 'mp4');
+    expect(qualityRows().single.title, 'Video quality');
+    expect(qualityRows().single.value, 'original');
+    await change('videoQuality', 'hd');
+    expect(qualityRows().single.value, 'hd');
     await change('format', 'ogg');
     await change('ogg', '8');
     await change('format', 'flac');

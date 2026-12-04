@@ -9,6 +9,24 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
+  String get cinemaTrailerRegion => 'Цей трейлер недоступний у вашій країні.';
+
+  @override
+  String get cinemaNoPlayableFormat =>
+      'На YouTube немає формату, у якому можна відтворити цей трейлер.';
+
+  @override
+  String get convertMediaVideoQuality => 'Якість відео';
+
+  @override
+  String get convertMediaOriginalQuality => 'Початкова якість';
+
+  @override
+  String sonarTubeScheduledVideoUnavailable(String schedule) {
+    return '$schedule. Наразі це відео недоступне.';
+  }
+
+  @override
   String get filterByLetter => 'Фільтрувати за першою літерою';
 
   @override
@@ -5663,7 +5681,26 @@ class AppLocalizationsUk extends AppLocalizations {
   String get selectAudioTrack => 'Вибрати звукову доріжку';
 
   @override
-  String get castToDevice => 'Транслювати через Chromecast';
+  String get radioRecognizeSong => 'Розпізнати пісню';
+
+  @override
+  String get radioSongListening => 'Розпізнавання пісні…';
+
+  @override
+  String get radioSongNoMatch => 'Пісню не розпізнано.';
+
+  @override
+  String get radioSongFailed =>
+      'Не вдалося розпізнати пісню. Спробуйте ще раз.';
+
+  @override
+  String get castToDevice => 'Транслювати на пристрій';
+
+  @override
+  String get castAirPlay => 'Вибрати пристрій AirPlay';
+
+  @override
+  String get castFormatRejected => 'Пристрій не підтримує цей формат.';
 
   @override
   String get castNoDevices =>
@@ -5677,7 +5714,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get castResumeHere => 'Продовжити на цьому пристрої';
 
   @override
-  String get settingsShowCast => 'Показувати Chromecast у сумісних програвачах';
+  String get settingsShowCast =>
+      'Показувати «Транслювати на пристрій» у сумісних програвачах';
 
   @override
   String get castStop => 'Зупинити трансляцію';

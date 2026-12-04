@@ -9,6 +9,24 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get cinemaTrailerRegion => 'Bu fragman ülkenizde kullanılamıyor.';
+
+  @override
+  String get cinemaNoPlayableFormat =>
+      'YouTube bu fragman için oynatılabilir bir biçim sunmuyor.';
+
+  @override
+  String get convertMediaVideoQuality => 'Video kalitesi';
+
+  @override
+  String get convertMediaOriginalQuality => 'Özgün kalite';
+
+  @override
+  String sonarTubeScheduledVideoUnavailable(String schedule) {
+    return '$schedule. Video şu anda kullanılamıyor.';
+  }
+
+  @override
   String get filterByLetter => 'Baş harfe göre filtrele';
 
   @override
@@ -5681,7 +5699,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get selectAudioTrack => 'Ses parçası seç';
 
   @override
-  String get castToDevice => 'Chromecast ile yayınla';
+  String get radioRecognizeSong => 'Şarkıyı tanı';
+
+  @override
+  String get radioSongListening => 'Şarkı tanınıyor…';
+
+  @override
+  String get radioSongNoMatch => 'Şarkı tanınmadı.';
+
+  @override
+  String get radioSongFailed => 'Şarkı tanınamadı. Tekrar deneyin.';
+
+  @override
+  String get castToDevice => 'Bir cihaza yayınla';
+
+  @override
+  String get castAirPlay => 'AirPlay cihazı seç';
+
+  @override
+  String get castFormatRejected => 'Bu cihaz bu biçimi desteklemiyor.';
 
   @override
   String get castNoDevices =>
@@ -5695,7 +5731,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get castResumeHere => 'Bu cihazda devam et';
 
   @override
-  String get settingsShowCast => 'Uyumlu oynatıcılarda Chromecast göster';
+  String get settingsShowCast =>
+      'Uyumlu oynatıcılarda «Bir cihaza yayınla» göster';
 
   @override
   String get castStop => 'Yayını durdur';

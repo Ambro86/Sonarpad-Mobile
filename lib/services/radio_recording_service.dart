@@ -12,7 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import '../utils/app_logger.dart';
 
 class RadioRecordingService extends ChangeNotifier with WidgetsBindingObserver {
-  static const _ffmpegUserAgent =
+  static const defaultStreamUserAgent =
       'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) '
       'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
@@ -593,7 +593,7 @@ class RadioRecordingService extends ChangeNotifier with WidgetsBindingObserver {
 
   String _effectiveUserAgent(String? httpUserAgent) {
     final value = httpUserAgent?.trim() ?? '';
-    return value.isEmpty ? _ffmpegUserAgent : value;
+    return value.isEmpty ? defaultStreamUserAgent : value;
   }
 
   bool _shouldLogFfmpegLine(String message) {

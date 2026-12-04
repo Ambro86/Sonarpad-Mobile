@@ -1072,9 +1072,15 @@ class _SonarTubeScreenState extends State<SonarTubeScreen> {
           return null;
         }
         final targetItem = navigationItems[targetIndex];
-        final resolved = direction == 1 && prefetchedIndex == targetIndex && prefetchedEpisode != null
-            ? await prefetchedEpisode!
-            : await _resolveEpisode(targetItem);
+        final PodcastEpisode? resolved;
+        try {
+          resolved = direction == 1 && prefetchedIndex == targetIndex && prefetchedEpisode != null
+              ? await prefetchedEpisode!
+              : await _resolveEpisode(targetItem);
+        } on SonarTubeScheduledVideo catch (video) {
+          if (mounted) showStatusMessage(context, l10n.sonarTubeScheduledVideoUnavailable(video.schedule));
+          return null;
+        }
         if (resolved == null) return null;
         await _historyService.addRecentVideo(targetItem.withResolvedTitle(resolved.title));
         navigationIndex = targetIndex;
@@ -1123,6 +1129,23 @@ class _SonarTubeScreenState extends State<SonarTubeScreen> {
           ),
         ),
       );
+    } on SonarTubeScheduledVideo catch (video) {
+      if (mounted) {
+        setState(() => _resolvingId = null);
+        final message = AppLocalizations.of(context).sonarTubeScheduledVideoUnavailable(video.schedule);
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(message),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(AppLocalizations.of(dialogContext).ok),
+              ),
+            ],
+          ),
+        );
+      }
     } catch (error) {
       if (mounted) setState(() => _error = error);
     } finally {

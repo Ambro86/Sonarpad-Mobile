@@ -175,6 +175,23 @@ class SonarTubeCommentsPage {
 }
 
 
+class SonarTubePlaybackUnavailable implements Exception {
+  const SonarTubePlaybackUnavailable(this.message, {this.regionBlocked = false});
+  final String message;
+  final bool regionBlocked;
+  @override
+  String toString() => message;
+}
+
+class _NoPlayableFormat extends SonarTubePlaybackUnavailable {
+  const _NoPlayableFormat(super.message);
+}
+
+class SonarTubeScheduledVideo implements Exception {
+  const SonarTubeScheduledVideo(this.schedule);
+  final String schedule;
+}
+
 class SonarTubeTranscriptUnavailableException implements Exception {
   const SonarTubeTranscriptUnavailableException();
 }
@@ -598,6 +615,15 @@ class SonarTubeService {
     return media;
   }
 
+  Future<SonarTubeResolvedMedia> recoverTrailerPlayback(SonarTubeItem item) async {
+    try {
+      return await recoverPlayback(item);
+    } on _NoPlayableFormat {
+      // Some trailers have a playable MP4 but no HLS rendition.
+      return resolve(item);
+    }
+  }
+
   Future<SonarTubeResolvedMedia> resolveUrl(
     String url, {
     required String fallbackTitle,
@@ -609,6 +635,7 @@ class SonarTubeService {
       throw ArgumentError.value(url, 'url');
     }
 
+    SonarTubePlaybackUnavailable? directReason;
     if (_directNavigationEnabled) {
       final videoId = _youtubeVideoIdFromInput(trimmedUrl);
       if (videoId != null) {
@@ -623,7 +650,13 @@ class SonarTubeService {
             'separate=${media.videoUrl != null}',
           );
           return media;
+        } on SonarTubeScheduledVideo {
+          rethrow;
         } catch (error) {
+          if (error is SonarTubePlaybackUnavailable) {
+            if (error.regionBlocked) rethrow;
+            directReason = error;
+          }
           await AppLogger.log(
             'SonarTube resolve direct InnerTube failed id=$videoId '
             'error=$error; fallback=server',
@@ -632,11 +665,27 @@ class SonarTubeService {
       }
     }
 
-    return _resolveUrlServer(
-      trimmedUrl,
-      fallbackTitle: fallbackTitle,
-      fallbackChannel: fallbackChannel,
-      fallbackLive: fallbackLive,
+    try {
+      return await _resolveUrlServer(trimmedUrl, fallbackTitle: fallbackTitle,
+          fallbackChannel: fallbackChannel, fallbackLive: fallbackLive);
+    } catch (error) {
+      if (error is SonarTubePlaybackUnavailable && error.regionBlocked) rethrow;
+      if (directReason != null) throw directReason;
+      rethrow;
+    }
+  }
+
+  SonarTubePlaybackUnavailable _playbackUnavailable(String reason) {
+    final text = reason.toLowerCase();
+    final regionBlocked = const [
+      'in your country', 'in deinem land', 'in ihrem land', 'nel tuo paese',
+      'dans votre pays', 'en tu país', 'en tu pais', 'no seu país',
+      'w twoim kraju', 'w twojej lokalizacji', 've vaší zemi', 'у вашій країні',
+      'în țara ta', 'in jouw land', 'in je land', 'ülkenizde', '所在的国家', '所在国家',
+    ].any(text.contains);
+    return SonarTubePlaybackUnavailable(
+      regionBlocked ? _strings.cinemaTrailerRegion : reason,
+      regionBlocked: regionBlocked,
     );
   }
 
@@ -658,7 +707,7 @@ class SonarTubeService {
     final streamVideo = _string(data['stream_video']);
     final streamAudio = _string(data['stream_audio']);
     if (stream == null) {
-      throw FormatException(_strings.sonarTubeServiceNoStream);
+      throw _NoPlayableFormat(_strings.cinemaNoPlayableFormat);
     }
 
     final hasSeparateStreams =
@@ -706,6 +755,19 @@ class SonarTubeService {
     if (status != 'OK') {
       final reason = _string(playability?['reason']) ??
           _youtubeText(playability?['messages']);
+      // YouTube already localizes the countdown using the player request's hl.
+      if (reason.isNotEmpty &&
+          (status == 'LIVE_STREAM_OFFLINE' ||
+              RegExp(r'^premi[èe]res?\s', caseSensitive: false).hasMatch(reason))) {
+        throw SonarTubeScheduledVideo(reason.trim().replaceFirst(RegExp(r'[.。]+$'), ''));
+      }
+      if (status == 'UNPLAYABLE') {
+        final renderer = _asMap(_asMap(playability?['errorScreen'])?['playerErrorMessageRenderer']);
+        final subreason = _youtubeText(renderer?['subreason']).trim();
+        if (subreason.isNotEmpty || reason.isNotEmpty) {
+          throw _playbackUnavailable(subreason.isEmpty ? reason : subreason);
+        }
+      }
       throw FormatException(
         reason.isEmpty ? 'youtube_not_playable' : reason,
       );
@@ -2696,10 +2758,27 @@ class SonarTubeService {
         if (_clientToken.isNotEmpty) 'X-Sonarpad-Route-Token': _clientToken,
       },
     );
-    if (response.statusCode < 200 || response.statusCode >= 300) {
+    final httpError = response.statusCode < 200 || response.statusCode >= 300;
+    final resolving = query.containsKey('url') && query['format'] == 'json';
+    if (httpError && !(resolving && const {404, 502}.contains(response.statusCode))) {
       throw Exception('HTTP ${response.statusCode}');
     }
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    Object? decoded;
+    try {
+      decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    } on FormatException {
+      if (!httpError) rethrow;
+    }
+    if (resolving && decoded is Map && decoded['ok'] == false) {
+      final detail = _string(decoded['detail']) ?? '';
+      if (decoded['error'] == 'not_playable' && decoded['playability'] == 'UNPLAYABLE' && detail.isNotEmpty) {
+        throw _playbackUnavailable(detail);
+      }
+      if (const {'no_streaming_data', 'no_playable_stream', 'no_stream'}.contains(decoded['error'])) {
+        throw _NoPlayableFormat(_strings.cinemaNoPlayableFormat);
+      }
+    }
+    if (httpError) throw Exception('HTTP ${response.statusCode}');
     if (decoded is! Map) {
       throw FormatException(_strings.sonarTubeServiceInvalidResponse);
     }

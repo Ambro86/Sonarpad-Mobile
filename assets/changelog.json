@@ -9,7 +9,11 @@
       "Nel dizionario online, le definizioni in italiano, spagnolo e inglese sono ora raggruppate per categoria grammaticale, ad esempio sostantivo o verbo. Per i verbi puoi leggere anche il participio passato e, in inglese, il passato semplice, quando disponibili.",
       "Quando leggi un documento, puoi usare le azioni secondarie «Vai a inizio documento» e «Vai a fine documento» su qualsiasi paragrafo per passare direttamente al primo o all’ultimo paragrafo.",
       "La sincronizzazione dei preferiti radio ora conserva tutte le stazioni, anche quando hanno lo stesso nome ma indirizzi di streaming diversi. Prima, in questi casi, la sincronizzazione poteva bloccarsi.",
-      "Con DailyEmotion puoi cercare video e canali, riprodurre i video e salvarli nei preferiti, come in SonarTube. Il nome è un gioco di parole voluto dall’autore."
+      "Con DailyEmotion puoi cercare video e canali, riprodurre i video e salvarli nei preferiti, come in SonarTube. Il nome è un gioco di parole voluto dall’autore.",
+      "Con «Unisci file», gli MP4 compatibili vengono uniti senza ricodifica, mantenendo la qualità originale e una dimensione vicina alla somma dei file di partenza. Se i file sono incompatibili o la copia non supera i controlli, SonarPad li ricodifica automaticamente.",
+      "In «Converti file» puoi mantenere la qualità video originale oppure scegliere 1080p, 720p, 480p o 360p per ottenere un video più leggero, anche mantenendo il formato MP4.",
+      "Nel player, «Trasmetti a un dispositivo» cerca i Chromecast sulla stessa rete Wi-Fi. Su Android trovi nello stesso elenco anche le casse Wi-Fi compatibili con DLNA. Su iPhone puoi scegliere una cassa AirPlay.",
+      "Mentre ascolti la radio, premi «Riconosci brano» per scoprire con Shazam il titolo e l’artista della canzone in onda. La radio continua a suonare e la funzione è disponibile anche in cuffia."
     ],
     "it_extra": [
       "Sui canali Rai e Mediaset puoi tornare indietro di 15 secondi, avanzare di 15 secondi o usare il cursore di posizione per spostarti nell’intervallo disponibile per il canale. I controlli seguono lo stesso ordine di SonarTube anche con VoiceOver. Quando raggiungi la diretta, il pulsante «Avanti» si disattiva."
@@ -21,7 +25,11 @@
       "The online dictionary now groups Italian, Spanish and English definitions by part of speech, such as noun or verb. Verb entries also show the past participle and, in English, the simple past when available.",
       "While reading a document, use the “Go to beginning of document” and “Go to end of document” actions on any paragraph to jump to the first or last paragraph.",
       "Radio favorites now sync correctly when stations share a name but have different stream addresses. Previously, this could prevent sync from completing.",
-      "With DailyEmotion you can search for videos and channels, play videos and save them to your favorites, just like in SonarTube. The name is an intentional play on words by the author."
+      "With DailyEmotion you can search for videos and channels, play videos and save them to your favorites, just like in SonarTube. The name is an intentional play on words by the author.",
+      "Joining compatible MP4 files now preserves their original quality and keeps the output close to the combined size of the source files. SonarPad re-encodes them automatically if they are incompatible or the copy fails validation.",
+      "When converting files, you can keep the original video quality or choose 1080p, 720p, 480p or 360p for a smaller video, even when keeping the MP4 format.",
+      "In the player, “Cast to a device” finds Chromecast devices on the same Wi-Fi network. On Android, the list also includes DLNA-compatible Wi-Fi speakers. On iPhone, you can choose an AirPlay speaker.",
+      "While listening to the radio, tap “Recognize song” to use Shazam to find the title and artist of the song on air. The radio keeps playing, and recognition also works with headphones."
     ],
     "fr": [
       "Le dictionnaire en ligne recherche désormais en minuscules les mots saisis avec une majuscule initiale ou entièrement en majuscules. Par exemple, « Maison » et « MAISON » sont recherchés sous la forme « maison ».",
@@ -30,7 +38,11 @@
       "Le dictionnaire en ligne regroupe désormais les définitions en italien, en espagnol et en anglais par catégorie grammaticale, par exemple nom ou verbe. Pour les verbes, il indique aussi le participe passé et, en anglais, le prétérit lorsque ces formes sont disponibles.",
       "Pendant la lecture d’un document, les actions secondaires « Aller au début du document » et « Aller à la fin du document » de chaque paragraphe permettent de passer directement au premier ou au dernier paragraphe.",
       "Les radios favorites se synchronisent désormais correctement lorsque plusieurs stations portent le même nom mais utilisent des adresses de diffusion différentes. Auparavant, la synchronisation pouvait se bloquer.",
-      "Avec DailyEmotion, vous pouvez rechercher des vidéos et des chaînes, lire les vidéos et les ajouter à vos favoris, comme dans SonarTube. Le nom est un jeu de mots voulu par l’auteur."
+      "Avec DailyEmotion, vous pouvez rechercher des vidéos et des chaînes, lire les vidéos et les ajouter à vos favoris, comme dans SonarTube. Le nom est un jeu de mots voulu par l’auteur.",
+      "La fusion de fichiers MP4 compatibles conserve désormais leur qualité d’origine et produit un fichier dont la taille est proche de la somme des fichiers sources. SonarPad les réencode automatiquement s’ils sont incompatibles ou si la vérification de la copie échoue.",
+      "Lors de la conversion, vous pouvez conserver la qualité vidéo originale ou choisir 1080p, 720p, 480p ou 360p pour réduire la taille du fichier, même en gardant le format MP4.",
+      "Dans le lecteur, « Diffuser sur un appareil » recherche les Chromecast sur le même réseau Wi-Fi. Sur Android, la liste comprend aussi les enceintes Wi-Fi compatibles DLNA. Sur iPhone, vous pouvez choisir une enceinte AirPlay.",
+      "Pendant que vous écoutez la radio, touchez « Reconnaître le morceau » pour connaître le titre et l’artiste grâce à Shazam. La radio continue de jouer et la reconnaissance fonctionne aussi au casque."
     ],
     "es": [
       "El diccionario en línea ahora busca en minúsculas las palabras escritas con mayúscula inicial o enteramente en mayúsculas. Por ejemplo, tanto «Casa» como «CASA» se buscan como «casa».",
@@ -39,7 +51,11 @@
       "El diccionario en línea ahora agrupa las definiciones en italiano, español e inglés por categoría gramatical, como sustantivo o verbo. En los verbos también muestra el participio y, en inglés, el pasado simple cuando estas formas están disponibles.",
       "Al leer un documento, puedes usar las acciones secundarias «Ir al inicio del documento» y «Ir al final del documento» en cualquier párrafo para ir directamente al primero o al último.",
       "Las emisoras favoritas ahora se sincronizan correctamente aunque tengan el mismo nombre y distintas direcciones de emisión. Antes, esto podía impedir que se completara la sincronización.",
-      "Con DailyEmotion puedes buscar vídeos y canales, reproducir los vídeos y guardarlos en tus favoritos, como en SonarTube. El nombre es un juego de palabras elegido por el autor."
+      "Con DailyEmotion puedes buscar vídeos y canales, reproducir los vídeos y guardarlos en tus favoritos, como en SonarTube. El nombre es un juego de palabras elegido por el autor.",
+      "Al unir archivos MP4 compatibles, se conserva la calidad original y el tamaño final se aproxima a la suma de los archivos de origen. SonarPad los vuelve a codificar automáticamente si son incompatibles o si la copia no supera las comprobaciones.",
+      "Al convertir archivos puedes mantener la calidad de vídeo original o elegir 1080p, 720p, 480p o 360p para reducir el tamaño, incluso si mantienes el formato MP4.",
+      "En el reproductor, «Transmitir a un dispositivo» busca dispositivos Chromecast en la misma red Wi-Fi. En Android, la lista también incluye altavoces Wi-Fi compatibles con DLNA. En iPhone, puedes elegir un altavoz AirPlay.",
+      "Mientras escuchas la radio, pulsa «Reconocer canción» para descubrir con Shazam el título y el artista de la canción que está sonando. La radio sigue sonando y la función también funciona con auriculares."
     ],
     "pt": [
       "O dicionário online passa a pesquisar em minúsculas as palavras escritas com inicial maiúscula ou só com maiúsculas. Por exemplo, «Casa» e «CASA» são pesquisadas como «casa».",
@@ -48,7 +64,11 @@
       "O dicionário online agrupa agora as definições em italiano, espanhol e inglês por classe de palavras, como nome ou verbo. Para os verbos, apresenta também o particípio passado e, em inglês, o passado simples quando estas formas estão disponíveis.",
       "Ao ler um documento, pode usar as ações secundárias «Ir para o início do documento» e «Ir para o fim do documento» em qualquer parágrafo para ir diretamente para o primeiro ou o último parágrafo.",
       "As rádios favoritas são agora sincronizadas corretamente mesmo quando têm o mesmo nome e endereços de transmissão diferentes. Antes, a sincronização podia ficar bloqueada.",
-      "Com o DailyEmotion, podes procurar vídeos e canais, reproduzir os vídeos e guardá-los nos favoritos, tal como no SonarTube. O nome é um jogo de palavras escolhido pelo autor."
+      "Com o DailyEmotion, podes procurar vídeos e canais, reproduzir os vídeos e guardá-los nos favoritos, tal como no SonarTube. O nome é um jogo de palavras escolhido pelo autor.",
+      "Ao unir ficheiros MP4 compatíveis, a qualidade original é preservada e o tamanho final fica próximo da soma dos tamanhos dos ficheiros de origem. O SonarPad volta a codificá-los automaticamente se forem incompatíveis ou se a cópia falhar na verificação.",
+      "Ao converter ficheiros, pode manter a qualidade original do vídeo ou escolher 1080p, 720p, 480p ou 360p para reduzir o tamanho, mesmo mantendo o formato MP4.",
+      "No leitor, «Transmitir para um dispositivo» procura dispositivos Chromecast na mesma rede Wi-Fi. No Android, a lista também inclui colunas Wi-Fi compatíveis com DLNA. No iPhone, pode escolher uma coluna AirPlay.",
+      "Enquanto ouve rádio, toque em «Reconhecer música» para descobrir com o Shazam o título e o artista da música que está a tocar. A emissão continua e a função também está disponível com auscultadores."
     ],
     "pt_BR": [
       "O dicionário on-line agora busca em minúsculas as palavras digitadas com inicial maiúscula ou inteiramente em maiúsculas. Por exemplo, tanto “Casa” quanto “CASA” são buscadas como “casa”.",
@@ -57,7 +77,11 @@
       "O dicionário on-line agora agrupa as definições em italiano, espanhol e inglês por classe gramatical, como substantivo ou verbo. Para os verbos, também mostra o particípio passado e, em inglês, o passado simples quando essas formas estão disponíveis.",
       "Ao ler um documento, você pode usar as ações secundárias “Ir para o início do documento” e “Ir para o fim do documento” em qualquer parágrafo para ir direto ao primeiro ou ao último parágrafo.",
       "As rádios favoritas agora são sincronizadas corretamente mesmo quando têm o mesmo nome e endereços de transmissão diferentes. Antes, isso podia impedir a conclusão da sincronização.",
-      "Com o DailyEmotion, você pode buscar vídeos e canais, reproduzir os vídeos e salvá-los nos favoritos, como no SonarTube. O nome é um jogo de palavras escolhido pelo autor."
+      "Com o DailyEmotion, você pode buscar vídeos e canais, reproduzir os vídeos e salvá-los nos favoritos, como no SonarTube. O nome é um jogo de palavras escolhido pelo autor.",
+      "Ao unir arquivos MP4 compatíveis, a qualidade original é preservada e o tamanho final fica próximo da soma dos tamanhos dos arquivos de origem. O SonarPad os recodifica automaticamente se forem incompatíveis ou se a cópia não passar na verificação.",
+      "Ao converter arquivos, você pode manter a qualidade original do vídeo ou escolher 1080p, 720p, 480p ou 360p para reduzir o tamanho, mesmo mantendo o formato MP4.",
+      "No player, “Transmitir para um dispositivo” busca dispositivos Chromecast na mesma rede Wi-Fi. No Android, a lista também inclui caixas de som Wi-Fi compatíveis com DLNA. No iPhone, você pode escolher uma caixa de som AirPlay.",
+      "Enquanto ouve rádio, toque em “Reconhecer música” para descobrir com o Shazam o título e o artista da música que está tocando. A rádio continua tocando, e você também pode usar o recurso com fones de ouvido."
     ],
     "pl": [
       "Słownik online wyszukuje teraz małymi literami słowa wpisane wielką literą lub samymi wielkimi literami. Na przykład „Dom” i „DOM” są wyszukiwane jako „dom”.",
@@ -66,7 +90,11 @@
       "Słownik online grupuje teraz definicje w języku włoskim, hiszpańskim i angielskim według części mowy, takich jak rzeczownik czy czasownik. Przy czasownikach podaje również imiesłów czasu przeszłego, a w języku angielskim także formę czasu Past Simple, jeśli są dostępne.",
       "Podczas czytania dokumentu możesz użyć akcji dodatkowych „Przejdź do początku dokumentu” i „Przejdź do końca dokumentu” w dowolnym akapicie, aby przejść bezpośrednio do pierwszego lub ostatniego akapitu.",
       "Ulubione stacje radiowe synchronizują się teraz poprawnie, nawet gdy mają tę samą nazwę, ale różne adresy strumieni. Wcześniej synchronizacja mogła się w takiej sytuacji zatrzymać.",
-      "W DailyEmotion możesz wyszukiwać filmy i kanały, odtwarzać filmy i dodawać je do ulubionych, tak jak w SonarTube. Nazwa to zamierzona przez autora gra słów."
+      "W DailyEmotion możesz wyszukiwać filmy i kanały, odtwarzać filmy i dodawać je do ulubionych, tak jak w SonarTube. Nazwa to zamierzona przez autora gra słów.",
+      "Zgodne pliki MP4 są teraz łączone bez ponownego kodowania. Zachowują oryginalną jakość, a rozmiar wyniku jest zbliżony do sumy rozmiarów plików źródłowych. Jeśli pliki są niezgodne lub kopia nie przejdzie weryfikacji, SonarPad automatycznie zakoduje je ponownie.",
+      "Podczas konwersji plików możesz zachować oryginalną jakość wideo lub wybrać 1080p, 720p, 480p albo 360p, aby zmniejszyć rozmiar pliku, również przy zachowaniu formatu MP4.",
+      "W odtwarzaczu przycisk „Przesyłaj na urządzenie” wyszukuje urządzenia Chromecast w tej samej sieci Wi-Fi. Na Androidzie lista obejmuje również głośniki Wi-Fi zgodne z DLNA. Na iPhonie możesz wybrać głośnik AirPlay.",
+      "Podczas słuchania radia wybierz „Rozpoznaj utwór”, aby za pomocą Shazam poznać tytuł i wykonawcę nadawanej piosenki. Radio gra dalej, a rozpoznawanie działa także w słuchawkach."
     ],
     "cs": [
       "Online slovník nyní hledá slova zadaná s velkým počátečním písmenem nebo samými velkými písmeny v podobě s malými písmeny. Například „Dům“ i „DŮM“ vyhledá jako „dům“.",
@@ -75,7 +103,11 @@
       "Online slovník nyní seskupuje definice v italštině, španělštině a angličtině podle slovních druhů, například na podstatná jména a slovesa. U sloves uvádí také minulé příčestí a v angličtině i tvar prostého minulého času, pokud jsou tyto tvary k dispozici.",
       "Při čtení dokumentu můžete v libovolném odstavci použít doplňkové akce „Přejít na začátek dokumentu“ a „Přejít na konec dokumentu“ a přejít přímo na první nebo poslední odstavec.",
       "Oblíbené rozhlasové stanice se nyní správně synchronizují, i když mají stejný název a různé adresy streamů. Dříve se v takovém případě mohla synchronizace zastavit.",
-      "V DailyEmotion můžete stejně jako v SonarTube vyhledávat videa a kanály, přehrávat videa a přidávat je do oblíbených. Název je záměrná slovní hříčka autora."
+      "V DailyEmotion můžete stejně jako v SonarTube vyhledávat videa a kanály, přehrávat videa a přidávat je do oblíbených. Název je záměrná slovní hříčka autora.",
+      "Kompatibilní soubory MP4 se nyní spojují bez překódování. Výsledek si zachová původní kvalitu a jeho velikost se blíží součtu velikostí zdrojových souborů. Pokud soubory nejsou kompatibilní nebo kopie neprojde kontrolou, SonarPad je automaticky překóduje.",
+      "Při převodu souborů můžete zachovat původní kvalitu videa nebo zvolit 1080p, 720p, 480p či 360p a zmenšit soubor i při zachování formátu MP4.",
+      "V přehrávači najdeš pomocí tlačítka „Odeslat do zařízení“ zařízení Chromecast ve stejné síti Wi-Fi. Na Androidu seznam obsahuje také Wi-Fi reproduktory s podporou DLNA. Na iPhonu si můžeš vybrat reproduktor AirPlay.",
+      "Při poslechu rádia zvolte „Rozpoznat skladbu“ a Shazam zjistí název právě hrané skladby a jejího interpreta. Rádio hraje dál a rozpoznávání funguje i se sluchátky."
     ],
     "de": [
       "Das Online-Wörterbuch sucht Wörter jetzt in Kleinschreibung, wenn sie mit einem Großbuchstaben beginnen oder ganz in Großbuchstaben eingegeben werden. So wird bei „Lesen“ und „LESEN“ nach „lesen“ gesucht.",
@@ -84,7 +116,11 @@
       "Das Online-Wörterbuch gruppiert italienische, spanische und englische Definitionen jetzt nach Wortart, etwa Substantiv oder Verb. Bei Verben werden auch das Partizip Perfekt und im Englischen die Form des Simple Past angezeigt, sofern sie verfügbar sind.",
       "Beim Lesen eines Dokuments können Sie in jedem Absatz mit den zusätzlichen Aktionen „Zum Dokumentanfang springen“ und „Zum Dokumentende springen“ direkt zum ersten oder letzten Absatz springen.",
       "Die Synchronisierung der Radiofavoriten funktioniert jetzt auch dann, wenn Sender denselben Namen, aber unterschiedliche Stream-Adressen haben. Bisher konnte die Synchronisierung in diesem Fall hängen bleiben.",
-      "Mit DailyEmotion kannst du nach Videos und Kanälen suchen, Videos abspielen und sie wie in SonarTube als Favoriten speichern. Der Autor hat den Namen bewusst als Wortspiel gewählt."
+      "Mit DailyEmotion kannst du nach Videos und Kanälen suchen, Videos abspielen und sie wie in SonarTube als Favoriten speichern. Der Autor hat den Namen bewusst als Wortspiel gewählt.",
+      "Kompatible MP4-Dateien lassen sich jetzt ohne Neukodierung zusammenfügen. Die ursprüngliche Qualität bleibt erhalten und die Dateigröße entspricht ungefähr der Gesamtgröße der Quelldateien. Sind die Dateien inkompatibel oder schlägt die Prüfung der Kopie fehl, kodiert SonarPad sie automatisch neu.",
+      "Beim Konvertieren kannst du die ursprüngliche Videoqualität beibehalten oder 1080p, 720p, 480p oder 360p wählen, um die Dateigröße zu verringern. Das ist auch möglich, wenn das Format MP4 bleibt.",
+      "Im Player findet „Auf ein Gerät übertragen“ Chromecast-Geräte im selben WLAN. Unter Android erscheinen in der Liste auch WLAN-Lautsprecher mit DLNA-Unterstützung. Auf dem iPhone kannst du einen AirPlay-Lautsprecher auswählen.",
+      "Tippe beim Radiohören auf „Titel erkennen“, um mit Shazam herauszufinden, wie das Lied heißt und wer es singt oder spielt. Das Radio läuft weiter und die Erkennung funktioniert auch mit Kopfhörern."
     ],
     "zh_CN": [
       "在线词典现在会将首字母大写或全部大写的单词转换为小写后再查询。例如，输入“House”或“HOUSE”都会查询“house”。",
@@ -93,7 +129,11 @@
       "在线词典现在按词性（如名词或动词）对意大利语、西班牙语和英语释义进行分组。如果有相应词形，动词条目还会显示过去分词，英语动词还会显示一般过去式。",
       "阅读文档时，可以在任意段落使用“转到文档开头”和“转到文档末尾”辅助操作，直接跳到第一段或最后一段。",
       "现在，即使收藏的电台名称相同，只要播放地址不同，也能全部正常同步。此前，这种情况可能导致同步无法完成。",
-      "通过 DailyEmotion，你可以像使用 SonarTube 一样搜索视频和频道、播放视频并将其加入收藏。这个名字是作者有意设计的文字游戏。"
+      "通过 DailyEmotion，你可以像使用 SonarTube 一样搜索视频和频道、播放视频并将其加入收藏。这个名字是作者有意设计的文字游戏。",
+      "现在合并兼容的 MP4 文件时无需重新编码，可保留原始画质和音质，输出文件的大小接近源文件大小之和。如果文件不兼容或复制结果未通过校验，SonarPad 会自动重新编码。",
+      "转换文件时，可以保留原始视频质量，也可以选择 1080p、720p、480p 或 360p 来减小文件，即使仍使用 MP4 格式。",
+      "在播放器中点按“投放到设备”，即可查找同一 Wi-Fi 网络上的 Chromecast 设备。在 Android 上，列表还会显示支持 DLNA 的 Wi-Fi 音箱。在 iPhone 上，你可以选择隔空播放音箱。",
+      "收听电台时，轻点“识别歌曲”即可通过 Shazam 查询正在播放的歌曲名称和艺人。识别时电台会继续播放，戴着耳机也能使用。"
     ],
     "uk": [
       "Онлайн-словник тепер шукає слова з малої літери, якщо їх введено з великої літери або повністю великими літерами. Наприклад, «Дім» і «ДІМ» шукаються як «дім».",
@@ -102,7 +142,11 @@
       "Онлайн-словник тепер групує визначення італійською, іспанською та англійською мовами за частинами мови, наприклад іменниками й дієсловами. Для дієслів також подається дієприкметник минулого часу, а для англійських дієслів — ще й форма Past Simple, якщо ці форми доступні.",
       "Під час читання документа в будь-якому абзаці можна скористатися додатковими діями «Перейти на початок документа» і «Перейти в кінець документа», щоб одразу перейти до першого або останнього абзацу.",
       "Улюблені радіостанції тепер синхронізуються коректно, навіть якщо вони мають однакові назви, але різні адреси потоків. Раніше в такому разі синхронізація могла зупинитися.",
-      "У DailyEmotion можна шукати відео й канали, відтворювати відео та додавати їх до обраного, як і в SonarTube. Назва — свідома гра слів автора."
+      "У DailyEmotion можна шукати відео й канали, відтворювати відео та додавати їх до обраного, як і в SonarTube. Назва — свідома гра слів автора.",
+      "Сумісні файли MP4 тепер об’єднуються без перекодування. Зберігається початкова якість, а розмір результату близький до сумарного розміру вихідних файлів. Якщо файли несумісні або копія не пройшла перевірку, SonarPad автоматично їх перекодує.",
+      "Під час перетворення файлів можна зберегти початкову якість відео або вибрати 1080p, 720p, 480p чи 360p, щоб зменшити розмір файлу, навіть якщо формат залишається MP4.",
+      "У програвачі кнопка «Транслювати на пристрій» знаходить пристрої Chromecast у тій самій мережі Wi-Fi. На Android у списку також з’являються Wi-Fi-колонки з підтримкою DLNA. На iPhone можна вибрати колонку AirPlay.",
+      "Під час прослуховування радіо натисніть «Розпізнати пісню», щоб за допомогою Shazam дізнатися назву пісні та ім’я виконавця. Радіо продовжує грати, а розпізнавання працює й у навушниках."
     ],
     "ro": [
       "Dicționarul online caută acum cu litere mici cuvintele introduse cu inițială majusculă sau scrise integral cu majuscule. De exemplu, „Casă” și „CASĂ” sunt căutate ca „casă”.",
@@ -111,7 +155,11 @@
       "Dicționarul online grupează acum definițiile în italiană, spaniolă și engleză după partea de vorbire, de exemplu substantiv sau verb. Pentru verbe afișează și participiul trecut, iar în engleză și forma de trecut simplu, dacă aceste forme sunt disponibile.",
       "Când citești un document, poți folosi acțiunile secundare „Mergi la începutul documentului” și „Mergi la sfârșitul documentului” din orice paragraf pentru a trece direct la primul sau la ultimul paragraf.",
       "Posturile de radio favorite se sincronizează acum corect chiar dacă au același nume, dar adrese de redare diferite. Anterior, sincronizarea se putea bloca în această situație.",
-      "Cu DailyEmotion poți căuta videoclipuri și canale, poți reda videoclipurile și le poți adăuga la favorite, ca în SonarTube. Numele este un joc de cuvinte ales de autor."
+      "Cu DailyEmotion poți căuta videoclipuri și canale, poți reda videoclipurile și le poți adăuga la favorite, ca în SonarTube. Numele este un joc de cuvinte ales de autor.",
+      "Fișierele MP4 compatibile sunt acum îmbinate fără recodare. Calitatea originală se păstrează, iar dimensiunea rezultatului este apropiată de suma dimensiunilor fișierelor sursă. SonarPad le recodifică automat dacă sunt incompatibile sau dacă verificarea copiei eșuează.",
+      "La conversia fișierelor poți păstra calitatea video originală sau poți alege 1080p, 720p, 480p ori 360p pentru a reduce dimensiunea fișierului, inclusiv atunci când păstrezi formatul MP4.",
+      "În player, „Transmite pe un dispozitiv” caută dispozitive Chromecast în aceeași rețea Wi-Fi. Pe Android, lista include și boxele Wi-Fi compatibile cu DLNA. Pe iPhone poți alege o boxă AirPlay.",
+      "În timp ce asculți radioul, apasă „Recunoaște melodia” pentru a afla cu Shazam titlul și interpretul piesei difuzate. Radioul continuă să cânte, iar recunoașterea funcționează și cu căști."
     ],
     "tr": [
       "Çevrimiçi sözlük, baş harfi büyük veya tamamı büyük harfle yazılan sözcükleri artık küçük harfe çevirerek arıyor. Örneğin “Işık” ve “IŞIK” yazıldığında “ışık” aranır.",
@@ -120,7 +168,11 @@
       "Çevrimiçi sözlük artık İtalyanca, İspanyolca ve İngilizce tanımları isim veya fiil gibi sözcük türlerine göre gruplandırıyor. Varsa fiillerin geçmiş zaman ortacı ve İngilizce fiillerin basit geçmiş zaman biçimi de gösteriliyor.",
       "Bir belgeyi okurken herhangi bir paragraftaki “Belgenin başına git” ve “Belgenin sonuna git” ek işlemleriyle doğrudan ilk veya son paragrafa gidebilirsiniz.",
       "Aynı adı taşıyan ancak yayın adresleri farklı olan favori radyo istasyonları artık doğru şekilde eşitleniyor. Önceden bu durum eşitlemenin tamamlanmasını engelleyebiliyordu.",
-      "DailyEmotion ile SonarTube’da olduğu gibi video ve kanal arayabilir, videoları oynatabilir ve favorilerinize ekleyebilirsiniz. İsim, geliştiricinin bilinçli olarak seçtiği bir kelime oyunudur."
+      "DailyEmotion ile SonarTube’da olduğu gibi video ve kanal arayabilir, videoları oynatabilir ve favorilerinize ekleyebilirsiniz. İsim, geliştiricinin bilinçli olarak seçtiği bir kelime oyunudur.",
+      "Uyumlu MP4 dosyaları artık yeniden kodlanmadan birleştiriliyor. Özgün kalite korunuyor ve sonuç dosyasının boyutu kaynak dosyaların toplam boyutuna yakın oluyor. Dosyalar uyumsuzsa veya kopya doğrulamadan geçemezse SonarPad dosyaları otomatik olarak yeniden kodluyor.",
+      "Dosya dönüştürürken özgün video kalitesini koruyabilir veya MP4 biçimini korurken bile dosya boyutunu küçültmek için 1080p, 720p, 480p ya da 360p seçebilirsiniz.",
+      "Oynatıcıdaki “Bir cihaza yayınla” düğmesi aynı Wi-Fi ağındaki Chromecast cihazlarını bulur. Android’de DLNA uyumlu Wi-Fi hoparlörler de listelenir. iPhone’da bir AirPlay hoparlörü seçebilirsiniz.",
+      "Radyo dinlerken çalan şarkının adını ve sanatçısını Shazam ile öğrenmek için “Şarkıyı tanı” düğmesine dokunun. Radyo çalmaya devam eder ve bu özellik kulaklıkla da çalışır."
     ],
     "nl": [
       "Het online woordenboek zoekt woorden nu in kleine letters op als je ze met een beginhoofdletter of helemaal in hoofdletters invoert. Zo worden ‘Huis’ en ‘HUIS’ beide opgezocht als ‘huis’.",
@@ -129,7 +181,11 @@
       "Het online woordenboek groepeert Italiaanse, Spaanse en Engelse definities nu per woordsoort, zoals zelfstandig naamwoord of werkwoord. Bij werkwoorden zie je ook het voltooid deelwoord en bij Engelse werkwoorden de simple past, als deze vormen beschikbaar zijn.",
       "Tijdens het lezen kun je in elke alinea met de extra acties ‘Ga naar het begin van het document’ en ‘Ga naar het einde van het document’ direct naar de eerste of laatste alinea van het document gaan.",
       "Favoriete radiozenders worden nu ook goed gesynchroniseerd als ze dezelfde naam maar verschillende streamadressen hebben. Voorheen kon de synchronisatie hierdoor vastlopen.",
-      "Met DailyEmotion kun je zoeken naar video’s en kanalen, video’s afspelen en ze aan je favorieten toevoegen, net als in SonarTube. De maker heeft de naam bewust als woordspeling gekozen."
+      "Met DailyEmotion kun je zoeken naar video’s en kanalen, video’s afspelen en ze aan je favorieten toevoegen, net als in SonarTube. De maker heeft de naam bewust als woordspeling gekozen.",
+      "Bij het samenvoegen van compatibele MP4-bestanden blijft de oorspronkelijke kwaliteit behouden en is het resultaat ongeveer even groot als de bronbestanden samen. SonarPad codeert de bestanden automatisch opnieuw als ze niet compatibel zijn of als de kopie niet door de controle komt.",
+      "Bij het converteren kun je de oorspronkelijke videokwaliteit behouden of 1080p, 720p, 480p of 360p kiezen om het bestand kleiner te maken, ook als je het MP4-formaat behoudt.",
+      "Met ‘Casten naar een apparaat’ vind je in de speler Chromecast-apparaten op hetzelfde wifinetwerk. Op Android staan ook wifi-speakers met DLNA in de lijst. Op de iPhone kun je een AirPlay-speaker kiezen.",
+      "Tik tijdens het luisteren naar de radio op ‘Nummer herkennen’ om met Shazam de titel en artiest van het nummer te achterhalen. De radio blijft spelen en de herkenning werkt ook met een koptelefoon."
     ]
   },
   {

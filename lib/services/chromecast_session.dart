@@ -52,10 +52,23 @@ class ChromecastStatus {
   bool get playing => state == 'PLAYING';
 }
 
+abstract interface class RemoteMediaSession {
+  ChromecastStatus get status;
+  Stream<ChromecastStatus> get updates;
+  Future<void> connect(ChromecastDevice target);
+  Future<void> load({required String url, required String mime, required String title, required Duration position, bool live = false, bool autoplay = true});
+  Future<void> refresh();
+  Future<void> command(String type, [Map<String,dynamic> extra = const {}]);
+  Future<void> seek(Duration target);
+  Future<void> setVolume(double volume);
+  Future<void> setPlaybackRate(double rate);
+  Future<void> close({bool stop = true});
+}
+
 /// Cast V2 media sender. Discovery is supplied by native Bonjour/Android NSD.
 /// TLS Cast receivers use local certificates, not public web PKI certificates.
 /// This transport does not attest Google device credentials.
-class ChromecastSession {
+class ChromecastSession implements RemoteMediaSession {
   ChromecastSession({Future<Socket> Function(ChromecastDevice)? socketFactory})
     : _socketFactory = socketFactory;
   final Future<Socket> Function(ChromecastDevice)? _socketFactory;
@@ -81,7 +94,9 @@ class ChromecastSession {
   String? _loggedIdleReason;
   int? _loggedPosition;
   int _ignoredStatuses = 0;
+  @override
   ChromecastStatus status = const ChromecastStatus();
+  @override
   Stream<ChromecastStatus> get updates => _updates.stream;
 
   void _send(String namespace, String destination, Map<String, dynamic> data) {
@@ -255,6 +270,7 @@ class ChromecastSession {
     }
   }
 
+  @override
   Future<void> connect(ChromecastDevice device) async {
     AppLogger.log('Cast: connecting');
     _socket =
@@ -297,10 +313,12 @@ class ChromecastSession {
     });
   }
 
+  @override
   Future<void> refresh() async {
     await _request(_media, _transport!, {'type': 'GET_STATUS'});
   }
 
+  @override
   Future<void> load({
     required String url,
     required String mime,
@@ -390,6 +408,7 @@ class ChromecastSession {
     throw TimeoutException('cast_load_timeout');
   }
 
+  @override
   Future<void> command(
     String type, [
     Map<String, dynamic> extra = const {},
@@ -404,6 +423,7 @@ class ChromecastSession {
     });
   }
 
+  @override
   Future<void> seek(Duration target) async {
     final paused = !status.playing;
     final seconds =
@@ -421,6 +441,7 @@ class ChromecastSession {
     if (paused) await command('PAUSE');
   }
 
+  @override
   Future<void> setPlaybackRate(double rate) async {
     if (!status.supportsPlaybackRate ||
         !rate.isFinite ||
@@ -447,6 +468,7 @@ class ChromecastSession {
     }
   }
 
+  @override
   Future<void> setVolume(double volume) async {
     await _request(_receiver, 'receiver-0', {
       'type': 'SET_VOLUME',
@@ -455,6 +477,7 @@ class ChromecastSession {
     await refresh();
   }
 
+  @override
   Future<void> close({bool stop = true}) => _closing ??= _close(stop);
 
   Future<void> _closeLocalFile() async {

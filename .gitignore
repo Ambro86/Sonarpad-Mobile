@@ -161,6 +161,7 @@ tinyfish_response.json
 tinyfish_response.md
 tinyfish_fetch_corriere.bat
 /server/*
+!/server/shazam-token.php
 !/server/sonarpad_sync/
 
 # Local/generated development files

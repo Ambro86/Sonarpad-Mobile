@@ -9,6 +9,25 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get cinemaTrailerRegion =>
+      'Tato upoutávka není ve vaší zemi dostupná.';
+
+  @override
+  String get cinemaNoPlayableFormat =>
+      'YouTube tuto upoutávku nenabízí v přehratelném formátu.';
+
+  @override
+  String get convertMediaVideoQuality => 'Kvalita videa';
+
+  @override
+  String get convertMediaOriginalQuality => 'Původní kvalita';
+
+  @override
+  String sonarTubeScheduledVideoUnavailable(String schedule) {
+    return '$schedule. Video zatím není k dispozici.';
+  }
+
+  @override
   String get filterByLetter => 'Filtrovat podle písmene';
 
   @override
@@ -5670,7 +5689,26 @@ class AppLocalizationsCs extends AppLocalizations {
   String get selectAudioTrack => 'Vybrat zvukovou stopu';
 
   @override
-  String get castToDevice => 'Odesílat přes Chromecast';
+  String get radioRecognizeSong => 'Rozpoznat skladbu';
+
+  @override
+  String get radioSongListening => 'Rozpoznávání skladby…';
+
+  @override
+  String get radioSongNoMatch => 'Skladba nebyla rozpoznána.';
+
+  @override
+  String get radioSongFailed =>
+      'Skladbu se nepodařilo rozpoznat. Zkuste to znovu.';
+
+  @override
+  String get castToDevice => 'Odeslat do zařízení';
+
+  @override
+  String get castAirPlay => 'Vybrat zařízení AirPlay';
+
+  @override
+  String get castFormatRejected => 'Zařízení tento formát nepodporuje.';
 
   @override
   String get castNoDevices =>
@@ -5685,7 +5723,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get settingsShowCast =>
-      'Zobrazit Chromecast v podporovaných přehrávačích';
+      'Zobrazit «Odeslat do zařízení» v podporovaných přehrávačích';
 
   @override
   String get castStop => 'Zastavit odesílání';

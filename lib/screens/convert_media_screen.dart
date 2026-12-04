@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import '../utils/imported_file_display_name.dart';
 import '../l10n/app_localizations.dart';
 import '../services/media_file_picker_service.dart';
+import '../services/convert_video_quality.dart';
 import '../services/app_cache_service.dart';
 import '../services/media_export_destination_service.dart';
 import '../services/persistent_form_preferences.dart';
@@ -69,6 +69,7 @@ class _ConvertMediaScreenState extends State<ConvertMediaScreen> {
   String _imagePath = '';
 
   _MediaFormat _format = _MediaFormat.mp3;
+  ConvertVideoQuality _videoQuality = ConvertVideoQuality.original;
   _WavBitDepth _wavBitDepth = _WavBitDepth.pcm16;
   int _oggQuality = 5;
   int _flacCompression = 5;
@@ -260,19 +261,20 @@ class _ConvertMediaScreenState extends State<ConvertMediaScreen> {
       final outputPath = await _createStagedOutputPath(input);
       stagedOutput = outputPath;
       await _runWithProgressDialog(l10n, () async {
-        final arguments = await _buildArguments(
-          input,
-          outputPath,
-          bitrate ?? 192,
-        );
+        final copyVideo = _isVideoFormat(_format) && _isVideoInput(input) &&
+            _videoQuality == ConvertVideoQuality.original;
+        List<String> arguments(bool copy) =>
+            _buildArguments(input, outputPath, bitrate ?? 192, copyVideo: copy);
         await AppLogger.log(
           'Convert media: start input="$input" output="$outputPath" '
           'format=${_format.label} bitrate=${bitrate ?? 192} '
           'wavBitDepth=${_format == _MediaFormat.wav ? _wavBitDepth.label : ''} '
           'image="${_requiresImage(input) ? _imagePath : ''}" '
-          'args=${arguments.map(_quoteLogArg).join(' ')}',
+          'args=${arguments(copyVideo).map(_quoteLogArg).join(' ')}',
         );
-        final session = await FFmpegKit.executeWithArguments(arguments);
+        final session = await convertMediaWithVideoQuality(
+          input: input, output: outputPath, copyVideo: copyVideo, arguments: arguments,
+        );
         final returnCode = await session.getReturnCode();
         final logs = await session.getAllLogsAsString() ?? '';
         if (!ReturnCode.isSuccess(returnCode)) {
@@ -475,11 +477,12 @@ class _ConvertMediaScreenState extends State<ConvertMediaScreen> {
     }
   }
 
-  Future<List<String>> _buildArguments(
+  List<String> _buildArguments(
     String input,
     String output,
-    int bitrate,
-  ) async {
+    int bitrate, {
+    required bool copyVideo,
+  }) {
     final audioInputToVideo = _isVideoFormat(_format) && !_isVideoInput(input);
     final coverPath = audioInputToVideo ? _imagePath : null;
 
@@ -500,7 +503,7 @@ class _ConvertMediaScreenState extends State<ConvertMediaScreen> {
         '1:a:0',
       ],
       if (_audioOnly(_format)) '-vn',
-      ..._codecArguments(bitrate, input),
+      ..._codecArguments(bitrate, input, copyVideo),
       if (coverPath != null) ...[
         '-shortest',
         '-pix_fmt',
@@ -510,7 +513,7 @@ class _ConvertMediaScreenState extends State<ConvertMediaScreen> {
     ];
   }
 
-  List<String> _codecArguments(int bitrate, String input) {
+  List<String> _codecArguments(int bitrate, String input, bool copyVideo) {
     return switch (_format) {
       _MediaFormat.mp3 => ['-c:a', 'libmp3lame', '-b:a', '${bitrate}k'],
       _MediaFormat.aac || _MediaFormat.m4b => [
@@ -519,30 +522,13 @@ class _ConvertMediaScreenState extends State<ConvertMediaScreen> {
           '-b:a',
           '${bitrate}k',
         ],
-      _MediaFormat.mp4 || _MediaFormat.mov => [
-          '-c:v',
-          _isVideoInput(input) ? 'mpeg4' : 'libx264',
-          if (_isVideoInput(input)) ...[
-            '-q:v',
-            '4',
-          ] else ...[
-            '-tune',
-            'stillimage',
-          ],
-          '-c:a',
-          'aac',
-          '-b:a',
-          '${bitrate}k',
-        ],
-      _MediaFormat.avi => [
-          '-c:v',
-          'mpeg4',
-          '-q:v',
-          '4',
-          '-c:a',
-          'libmp3lame',
-          '-b:a',
-          '${bitrate}k',
+      _MediaFormat.mp4 || _MediaFormat.mov || _MediaFormat.avi => [
+          ..._videoQuality.videoArguments(
+            copy: copyVideo,
+            stillImage: _format != _MediaFormat.avi && !_isVideoInput(input),
+          ),
+          '-c:a', _format == _MediaFormat.avi ? 'libmp3lame' : 'aac',
+          '-b:a', '${bitrate}k',
         ],
       _MediaFormat.opus => ['-c:a', 'libopus', '-b:a', '${bitrate}k'],
       _MediaFormat.ogg => ['-c:a', 'libvorbis', '-q:a', '$_oggQuality'],
@@ -671,6 +657,13 @@ class _ConvertMediaScreenState extends State<ConvertMediaScreen> {
             AccessibleOption(value: format.name, label: format.label),
         ],
       ),
+      if (_isVideoFormat(_format))
+        AccessibleListRow(
+          id: 'videoQuality', title: l10n.convertMediaVideoQuality, kind: 'picker',
+          enabled: !_running, value: _videoQuality.name,
+          options: [for (final q in ConvertVideoQuality.values)
+            AccessibleOption(value: q.name, label: q.label(l10n.convertMediaOriginalQuality))],
+        ),
       if (_usesBitrate(_format))
         AccessibleListRow(
           id: 'bitrate',
@@ -735,6 +728,9 @@ class _ConvertMediaScreenState extends State<ConvertMediaScreen> {
           final name = event.value?.toString();
           final found = _MediaFormat.values.where((value) => value.name == name);
           if (found.isNotEmpty) await _onFormatChanged(found.first);
+        } else if (event.id == 'videoQuality' && event.type == 'picker') {
+          final quality = ConvertVideoQuality.values.where((q) => q.name == event.value).firstOrNull;
+          if (quality != null) setState(() => _videoQuality = quality);
         } else if (event.id == 'bitrate' && event.type == 'textChanged') {
           _bitrateController.text = event.value?.toString() ?? '';
         } else if (event.id == 'ogg' && event.type == 'picker') {
@@ -814,6 +810,18 @@ class _ConvertMediaScreenState extends State<ConvertMediaScreen> {
               onChanged: _running ? null : _onFormatChanged,
             ),
             const SizedBox(height: 12),
+            if (_isVideoFormat(_format)) ...[
+              DropdownButtonFormField<ConvertVideoQuality>(
+                initialValue: _videoQuality,
+                decoration: InputDecoration(labelText: l10n.convertMediaVideoQuality),
+                items: [for (final q in ConvertVideoQuality.values)
+                  DropdownMenuItem(value: q, child: Text(q.label(l10n.convertMediaOriginalQuality)))],
+                onChanged: _running ? null : (value) {
+                  if (value != null) setState(() => _videoQuality = value);
+                },
+              ),
+              const SizedBox(height: 12),
+            ],
             if (_usesBitrate(_format))
               TextFormField(
                 controller: _bitrateController,

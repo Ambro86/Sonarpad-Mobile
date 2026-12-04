@@ -1,11 +1,79 @@
 import 'dart:convert';
 
+import 'package:sonarpad_mobile_starter/l10n/app_localizations_lookup.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sonarpad_mobile_starter/services/sonartube_service.dart';
 
 void main() {
+  test('Cinema reports a Polish country restriction without retrying the backend', () async {
+    final service = SonarTubeService(client: MockClient((req) async {
+      expect(req.url.host,'www.youtube.com');
+      return http.Response(jsonEncode({'playabilityStatus': {
+        'status': 'UNPLAYABLE', 'reason': 'Film niedostępny',
+        'errorScreen': {'playerErrorMessageRenderer': {'subreason': {'runs': [
+          {'text': 'Ten zwiastun nie jest dostępny w Twoim kraju.'}
+        ]}}}
+      }}),200,headers:{'content-type':'application/json; charset=utf-8'});
+    }))..setLocaleName('pl');
+    await expectLater(service.resolveUrl('https://youtu.be/IEx8D1Wb__U',fallbackTitle:'Film'),
+      throwsA(isA<SonarTubePlaybackUnavailable>().having((e)=>e.message,'reason','Ten zwiastun nie jest dostępny w Twoim kraju.')));
+  });
+
+  test('Cinema retries ordinary separate streams if the trailer has no HLS version', () async {
+    final attempts = <String?>[];
+    final service = SonarTubeService(enableDirectNavigation:false,client:MockClient((request) async {
+      final prefer = request.url.queryParameters['prefer'];
+      attempts.add(prefer);
+      return http.Response(jsonEncode(prefer == 'hls' ? {'ok':false,'error':'no_streaming_data'} :
+        {'ok':true,'stream':'https://example.test/video','stream_video':'https://example.test/video',
+          'stream_audio':'https://example.test/audio'}),prefer == 'hls' ? 502 : 200);
+    }));
+    final media = await service.recoverTrailerPlayback(const SonarTubeItem(kind:SonarTubeItemKind.video,
+        id:'kR2r-A9H3Kg',title:'Trailer',url:'https://youtu.be/kR2r-A9H3Kg'));
+    expect(attempts,['hls','auto']);
+    expect(media.videoUrl,'https://example.test/video');
+    expect(media.audioUrl,'https://example.test/audio');
+  });
+
+  test('Cinema distinguishes no formats from an explicit country block on the server', () async {
+    for (final region in [true,false]) {
+      final service = SonarTubeService(enableDirectNavigation:false,client:MockClient((_) async => http.Response(jsonEncode(
+        region ? {'ok':false,'error':'not_playable','playability':'UNPLAYABLE','detail':'The uploader has not made this video available in your country'} :
+        {'ok':false,'error':'no_streaming_data'}),502)))..setLocaleName('pl');
+      final l10n = lookupSupportedAppLocalizations('pl');
+      await expectLater(service.resolveUrl('https://youtu.be/IEx8D1Wb__U',fallbackTitle:'Film'),
+        throwsA(isA<SonarTubePlaybackUnavailable>().having((e)=>e.message,'reason',region?l10n.cinemaTrailerRegion:l10n.cinemaNoPlayableFormat)));
+    }
+  });
+
+  for (final (locale, schedule, expected) in [
+    ('it', 'Première tra 13 ore', 'Première tra 13 ore. Il video attualmente non è disponibile.'),
+    ('it', 'Première tra 1 ora', 'Première tra 1 ora. Il video attualmente non è disponibile.'),
+    ('en', 'Premieres in 2 minutes', 'Premieres in 2 minutes. This video is currently unavailable.'),
+  ]) {
+    test('scheduled video: $schedule', () async {
+      final requests = <Uri>[];
+      final service = SonarTubeService(client: MockClient((req) async {
+        requests.add(req.url);
+        expect(jsonDecode(req.body)['context']['client']['hl'], locale);
+        return http.Response(jsonEncode({
+          'playabilityStatus': {'status': 'LIVE_STREAM_OFFLINE', 'reason': schedule},
+        }), 200, headers: {'content-type': 'application/json; charset=utf-8'});
+      }))..setLocaleName(locale);
+      final strings = lookupSupportedAppLocalizations(locale);
+      await expectLater(
+        service.resolveUrl('https://youtu.be/kSfWXac1DdU', fallbackTitle: 'Video'),
+        throwsA(isA<SonarTubeScheduledVideo>().having(
+          (e) => strings.sonarTubeScheduledVideoUnavailable(e.schedule),
+          'localized message', expected,
+        )),
+      );
+      expect(requests.map((u) => u.host), ['www.youtube.com']);
+    });
+  }
+
   test('transcript languages prioritize interface variants without fetching text', () async {
     var calls = 0;
     final service = SonarTubeService(client: MockClient((request) async {

@@ -15,6 +15,7 @@ import '../models/podcast.dart';
 import '../models/media_playback_speed.dart';
 import '../services/media_playback_rate_transaction.dart';
 import '../services/temporary_stream_recovery.dart';
+import '../services/sonartube_service.dart' show SonarTubePlaybackUnavailable;
 import '../utils/status_message.dart';
 import 'package:intl/intl.dart';
 import '../services/app_settings_service.dart';
@@ -191,7 +192,8 @@ class _PodcastEpisodePlayerScreenState
   int _temporaryPauseGeneration = 0;
   bool get _isTemporaryYoutubeStream => widget.refreshEpisode != null &&
       ((_episode.id ?? '').startsWith('sonartube:') ||
-       (_episode.id ?? '').startsWith('sonarmusic:'));
+       (_episode.id ?? '').startsWith('sonarmusic:') ||
+       (_episode.id ?? '').startsWith('cinema_trailer:'));
 
   Future<void> _checkTemporaryStream({bool failed = false}) async {
     if (!mounted || !_isTemporaryYoutubeStream || !_loaded || _loading ||
@@ -573,7 +575,7 @@ class _PodcastEpisodePlayerScreenState
       AppLogger.log('PodcastPlayer: Error during _play: $e, $_logSubject');
       await _androidVideoBackground.pause();
       if (!mounted) return;
-      setState(() => _error = l10n.episodeError(l10n.technicalErrorGeneric));
+      setState(() => _error ??= l10n.episodeError(l10n.technicalErrorGeneric));
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -848,6 +850,10 @@ class _PodcastEpisodePlayerScreenState
       AppLogger.log('PodcastPlayer: temporary media refreshed, $_logSubject');
       return true;
     } catch (refreshError) {
+      if (mounted && refreshError is SonarTubePlaybackUnavailable &&
+          (_episode.id ?? '').startsWith('cinema_trailer:')) {
+        setState(() => _error = refreshError.message);
+      }
       AppLogger.log(
         'PodcastPlayer: temporary media refresh failed: $refreshError, $_logSubject',
       );

@@ -9,6 +9,23 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get cinemaTrailerRegion => '此预告片在你所在的国家或地区不可用。';
+
+  @override
+  String get cinemaNoPlayableFormat => 'YouTube 没有为此预告片提供可播放的格式。';
+
+  @override
+  String get convertMediaVideoQuality => '视频质量';
+
+  @override
+  String get convertMediaOriginalQuality => '原始质量';
+
+  @override
+  String sonarTubeScheduledVideoUnavailable(String schedule) {
+    return '$schedule。此视频暂时无法播放。';
+  }
+
+  @override
   String get filterByLetter => '按首字母筛选';
 
   @override
@@ -5454,7 +5471,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get selectAudioTrack => '选择音轨';
 
   @override
-  String get castToDevice => '通过 Chromecast 投放';
+  String get radioRecognizeSong => '识别歌曲';
+
+  @override
+  String get radioSongListening => '正在识别歌曲…';
+
+  @override
+  String get radioSongNoMatch => '未识别出歌曲。';
+
+  @override
+  String get radioSongFailed => '无法识别歌曲，请重试。';
+
+  @override
+  String get castToDevice => '投放到设备';
+
+  @override
+  String get castAirPlay => '选择隔空播放设备';
+
+  @override
+  String get castFormatRejected => '此设备不支持该格式。';
 
   @override
   String get castNoDevices => '未找到设备。请确认设备连接到同一 Wi-Fi 网络，然后重试。';
@@ -5466,7 +5501,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get castResumeHere => '在此设备上继续播放';
 
   @override
-  String get settingsShowCast => '在兼容的播放器中显示 Chromecast';
+  String get settingsShowCast => '在兼容的播放器中显示 «投放到设备»';
 
   @override
   String get castStop => '停止投放';
@@ -5979,6 +6014,23 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   AppLocalizationsZhCn() : super('zh_CN');
 
   @override
+  String get cinemaTrailerRegion => '此预告片在你所在的国家或地区不可用。';
+
+  @override
+  String get cinemaNoPlayableFormat => 'YouTube 没有为此预告片提供可播放的格式。';
+
+  @override
+  String get convertMediaVideoQuality => '视频质量';
+
+  @override
+  String get convertMediaOriginalQuality => '原始质量';
+
+  @override
+  String sonarTubeScheduledVideoUnavailable(String schedule) {
+    return '$schedule。此视频暂时无法播放。';
+  }
+
+  @override
   String get filterByLetter => '按首字母筛选';
 
   @override
@@ -11424,7 +11476,25 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get selectAudioTrack => '选择音轨';
 
   @override
-  String get castToDevice => '通过 Chromecast 投放';
+  String get radioRecognizeSong => '识别歌曲';
+
+  @override
+  String get radioSongListening => '正在识别歌曲…';
+
+  @override
+  String get radioSongNoMatch => '未识别出歌曲。';
+
+  @override
+  String get radioSongFailed => '无法识别歌曲，请重试。';
+
+  @override
+  String get castToDevice => '投放到设备';
+
+  @override
+  String get castAirPlay => '选择隔空播放设备';
+
+  @override
+  String get castFormatRejected => '此设备不支持该格式。';
 
   @override
   String get castNoDevices => '未找到设备。请确认设备连接到同一 Wi-Fi 网络，然后重试。';
@@ -11436,7 +11506,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get castResumeHere => '在此设备上继续播放';
 
   @override
-  String get settingsShowCast => '在兼容的播放器中显示 Chromecast';
+  String get settingsShowCast => '在兼容的播放器中显示 «投放到设备»';
 
   @override
   String get castStop => '停止投放';

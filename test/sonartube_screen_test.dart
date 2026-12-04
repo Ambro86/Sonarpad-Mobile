@@ -14,7 +14,38 @@ import 'package:sonarpad_mobile_starter/services/sonartube_favorites_service.dar
 import 'package:sonarpad_mobile_starter/services/sonartube_history_service.dart';
 import 'package:sonarpad_mobile_starter/services/sonartube_service.dart';
 
+class _PremiereResults extends SonarTubeService {
+  @override
+  Future<SonarTubePage> search(String query, {SonarTubeSearchType type = SonarTubeSearchType.all, String? token, int page = 1}) async =>
+      const SonarTubePage(page: 1, items: [
+        SonarTubeItem(kind: SonarTubeItemKind.video, id: 'kSfWXac1DdU', title: 'Video programmato', url: ''),
+      ]);
+
+  @override
+  Future<SonarTubeResolvedMedia> resolve(SonarTubeItem item) async =>
+      throw const SonarTubeScheduledVideo('Première tra 13 ore');
+}
+
 void main() {
+  testWidgets('a scheduled premiere shows its message and returns to the results', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('it'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: SonarTubeScreen(searchQuery: 'video', service: _PremiereResults()),
+    ));
+    await tester.pumpAndSettle();
+    final video = find.textContaining('Video programmato');
+    await tester.tap(video.first);
+    await tester.pumpAndSettle();
+    expect(find.text('Première tra 13 ore. Il video attualmente non è disponibile.'), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextButton)));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(video, findsWidgets);
+  });
+
   testWidgets('transcript shows only available languages with interface language first', (tester) async {
     SharedPreferences.setMockInitialValues({});
     debugDefaultTargetPlatformOverride = TargetPlatform.android;

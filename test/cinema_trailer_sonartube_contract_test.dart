@@ -11,7 +11,7 @@ void main() {
     expect(cinema, contains('_sonarTubeService.resolveUrl('));
     expect(cinema, contains('PodcastEpisodePlayerScreen('));
     expect(cinema, contains('startWithVideoThenRestorePreference: true'));
-    expect(cinema, contains('refreshEpisode: _resolveTrailerEpisode'));
+    expect(cinema, contains('refreshEpisode: () => _resolveTrailerEpisode(afterPlaybackFailure: true)'));
     expect(cinema, isNot(contains("import 'trailer_screen.dart';")));
     expect(cinema, isNot(contains('TrailerScreen(')));
   });

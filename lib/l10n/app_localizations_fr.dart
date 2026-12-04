@@ -9,6 +9,25 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get cinemaTrailerRegion =>
+      'Cette bande-annonce est indisponible dans votre pays.';
+
+  @override
+  String get cinemaNoPlayableFormat =>
+      'YouTube ne propose aucun format lisible pour cette bande-annonce.';
+
+  @override
+  String get convertMediaVideoQuality => 'Qualité vidéo';
+
+  @override
+  String get convertMediaOriginalQuality => 'Qualité originale';
+
+  @override
+  String sonarTubeScheduledVideoUnavailable(String schedule) {
+    return '$schedule. Cette vidéo est indisponible pour le moment.';
+  }
+
+  @override
   String get filterByLetter => 'Filtrer par lettre';
 
   @override
@@ -5723,7 +5742,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get selectAudioTrack => 'Choisir la piste audio';
 
   @override
-  String get castToDevice => 'Diffuser avec Chromecast';
+  String get radioRecognizeSong => 'Reconnaître le morceau';
+
+  @override
+  String get radioSongListening => 'Reconnaissance en cours…';
+
+  @override
+  String get radioSongNoMatch => 'Morceau non reconnu.';
+
+  @override
+  String get radioSongFailed =>
+      'Impossible de reconnaître le morceau. Réessayez.';
+
+  @override
+  String get castToDevice => 'Diffuser sur un appareil';
+
+  @override
+  String get castAirPlay => 'Choisir un appareil AirPlay';
+
+  @override
+  String get castFormatRejected =>
+      'Cet appareil ne prend pas en charge ce format.';
 
   @override
   String get castNoDevices =>
@@ -5738,7 +5777,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsShowCast =>
-      'Afficher Chromecast dans les lecteurs compatibles';
+      'Afficher «Diffuser sur un appareil» dans les lecteurs compatibles';
 
   @override
   String get castStop => 'Arrêter la diffusion';

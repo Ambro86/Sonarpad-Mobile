@@ -69,6 +69,10 @@ flutter {
 }
 
 dependencies {
+    // Official ShazamKit SDK, using the C++ runtime already bundled by Flutter.
+    implementation(files("libs/shazamkit-android-2.1.1.aar"))
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+
     implementation("com.dropbox.core:dropbox-android-sdk:7.0.0")
     implementation("androidx.media3:media3-exoplayer:1.9.2")
     implementation("androidx.media3:media3-exoplayer-hls:1.9.2")
