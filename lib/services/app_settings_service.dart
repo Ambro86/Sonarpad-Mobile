@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../tts/gemini_tts_bridge.dart';
+import '../tts/libra_model.dart';
 import 'podcast_bookmarks_service.dart';
 import 'collection_storage.dart';
 import 'dart:convert';
@@ -463,8 +464,28 @@ class AppSettingsService {
     await (await SharedPreferences.getInstance()).setString('sonarpad_gemini_tts_voice', voice);
   });
 
+  Future<String> loadLibraVoice() async {
+    final saved = (await SharedPreferences.getInstance()).getString('sonarpad_libra_voice');
+    return LibraModel.voices.contains(saved) ? saved! : 'Nina';
+  }
+
+  Future<String> loadLibraLanguage() async {
+    final saved = (await SharedPreferences.getInstance()).getString('sonarpad_libra_language');
+    if (LibraModel.languages.contains(saved)) return saved!;
+    final appLanguage = (await loadAppLanguage()).split('_').first;
+    return LibraModel.languages.contains(appLanguage) ? appLanguage : 'en';
+  }
+
+  Future<void> saveLibraSettings(String voice, String language) => CollectionStorage.run(() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('sonarpad_libra_voice', voice);
+    await prefs.setString('sonarpad_libra_language', language);
+  });
+
   Future<String> loadTtsVoice({String? fallbackLanguageCode}) async {
-    if (await loadTtsEngine() == 'gemini') return loadGeminiTtsVoice();
+    final engine = await loadTtsEngine();
+    if (engine == 'libra') return 'libra:${await loadLibraVoice()}';
+    if (engine == 'gemini') return loadGeminiTtsVoice();
     return loadEdgeTtsVoice(fallbackLanguageCode: fallbackLanguageCode);
   }
 

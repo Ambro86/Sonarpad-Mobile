@@ -9,6 +9,10 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get libraDownloadPrompt =>
+      'Transferir as vozes Libra TTS para ler sem ligação à Internet? A transferência tem 958 MB. São necessários 3 GB de espaço livre para a instalação.';
+
+  @override
   String get cinemaTrailerRegion =>
       'Este trailer não está disponível no seu país.';
 
@@ -6111,6 +6115,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cloudSyncDone => 'Sync completed';
 
   @override
+  String get cloudSyncLocalSaveFailed =>
+      'O SonarPad não conseguiu terminar de guardar os dados de sincronização neste dispositivo. Tente novamente.';
+
+  @override
   String get cloudSyncFailed =>
       'Sync failed. Local data is preserved. Check your connection and retry. If this device was revoked, disconnect it and connect again.';
 
@@ -6286,6 +6294,10 @@ class AppLocalizationsPt extends AppLocalizations {
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
 class AppLocalizationsPtBr extends AppLocalizationsPt {
   AppLocalizationsPtBr() : super('pt_BR');
+
+  @override
+  String get libraDownloadPrompt =>
+      'Baixar as vozes do Libra TTS para ler sem internet? O download tem 958 MB. Reserve 3 GB de espaço livre para a instalação.';
 
   @override
   String get cinemaTrailerRegion =>
@@ -12380,6 +12392,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get cloudSyncDone => 'Sync completed';
+
+  @override
+  String get cloudSyncLocalSaveFailed =>
+      'O SonarPad não conseguiu terminar de salvar os dados de sincronização neste dispositivo. Tente novamente.';
 
   @override
   String get cloudSyncFailed =>

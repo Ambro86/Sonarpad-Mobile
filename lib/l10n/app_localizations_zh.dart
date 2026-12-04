@@ -9,6 +9,10 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get libraDownloadPrompt =>
+      '要下载 Libra TTS 语音以离线朗读吗？下载大小为 958 MB，安装需要 3 GB 可用空间。';
+
+  @override
   String get cinemaTrailerRegion => '此预告片在你所在的国家或地区不可用。';
 
   @override
@@ -5839,6 +5843,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cloudSyncDone => 'Sync completed';
+
+  @override
+  String get cloudSyncLocalSaveFailed => 'SonarPad 未能在此设备上完成同步数据的保存。请重试。';
 
   @override
   String get cloudSyncFailed =>
@@ -6014,6 +6021,10 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   AppLocalizationsZhCn() : super('zh_CN');
 
   @override
+  String get libraDownloadPrompt =>
+      '要下载 Libra TTS 语音以离线朗读吗？下载大小为 958 MB，安装需要 3 GB 可用空间。';
+
+  @override
   String get cinemaTrailerRegion => '此预告片在你所在的国家或地区不可用。';
 
   @override
@@ -11844,6 +11855,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get cloudSyncDone => 'Sync completed';
+
+  @override
+  String get cloudSyncLocalSaveFailed => 'SonarPad 未能在此设备上完成同步数据的保存。请重试。';
 
   @override
   String get cloudSyncFailed =>

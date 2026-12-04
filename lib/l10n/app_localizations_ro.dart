@@ -9,6 +9,10 @@ class AppLocalizationsRo extends AppLocalizations {
   AppLocalizationsRo([String locale = 'ro']) : super(locale);
 
   @override
+  String get libraDownloadPrompt =>
+      'Descarci vocile Libra TTS pentru lectură offline? Descărcarea are 958 MB. Ai nevoie de 3 GB de spațiu liber pentru instalare.';
+
+  @override
   String get cinemaTrailerRegion =>
       'Acest trailer nu este disponibil în țara ta.';
 
@@ -6105,6 +6109,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get cloudSyncDone => 'Sincronizare finalizată';
+
+  @override
+  String get cloudSyncLocalSaveFailed =>
+      'SonarPad nu a putut finaliza salvarea datelor de sincronizare pe acest dispozitiv. Încearcă din nou.';
 
   @override
   String get cloudSyncFailed =>

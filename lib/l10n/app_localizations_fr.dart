@@ -9,6 +9,10 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get libraDownloadPrompt =>
+      'Télécharger les voix Libra TTS pour la lecture hors connexion ? Le téléchargement fait 958 Mo. Prévoyez 3 Go d’espace libre pour l’installation.';
+
+  @override
   String get cinemaTrailerRegion =>
       'Cette bande-annonce est indisponible dans votre pays.';
 
@@ -6138,6 +6142,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cloudSyncDone => 'Sync completed';
+
+  @override
+  String get cloudSyncLocalSaveFailed =>
+      'SonarPad n’a pas pu terminer l’enregistrement des données de synchronisation sur cet appareil. Réessayez.';
 
   @override
   String get cloudSyncFailed =>

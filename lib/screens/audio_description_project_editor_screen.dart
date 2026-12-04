@@ -1,3 +1,5 @@
+import '../tts/libra_model.dart';
+import 'libra_download_dialog.dart';
 import '../tts/gemini_tts_bridge.dart';
 import 'gemini_tts_key_navigation.dart';
 import 'dart:async';
@@ -71,6 +73,7 @@ class _AudioDescriptionProjectEditorScreenState
   String? _technicalError;
 
   String _geminiVoice = 'Kore';
+  String _libraVoice = 'libra:Nina';
   String _ttsEngine = 'edge';
   List<TtsVoiceOption> _edgeVoices = const [];
   List<TtsVoiceLanguage> _edgeLanguages = const [];
@@ -150,7 +153,7 @@ class _AudioDescriptionProjectEditorScreenState
     if (project == null) return null;
     return project.copyWith(
       ttsEngine: _ttsEngine,
-      ttsVoice: _ttsEngine == 'gemini' ? _geminiVoice : _ttsEngine == 'edge' ? _edgeVoice : (_systemVoice ?? ''),
+      ttsVoice: _ttsEngine == 'libra' ? _libraVoice : _ttsEngine == 'gemini' ? _geminiVoice : _ttsEngine == 'edge' ? _edgeVoice : (_systemVoice ?? ''),
       edgeLanguage: _edgeLanguage,
       systemLanguage: _systemLanguage,
       systemVoice: _systemVoice,
@@ -346,12 +349,13 @@ class _AudioDescriptionProjectEditorScreenState
   }
 
   void _applyProjectVoiceToUi(AudioDescriptionEditableProject project) {
-    _ttsEngine = (['edge', 'system', 'gemini'].contains(project.ttsEngine))
+    _ttsEngine = (['edge', 'system', 'gemini', 'libra'].contains(project.ttsEngine))
         ? project.ttsEngine
         : 'edge';
+    if (project.ttsEngine == 'libra' && LibraModel.isVoice(project.ttsVoice)) _libraVoice = project.ttsVoice;
     if (project.ttsEngine == 'gemini') _geminiVoice = project.ttsVoice;
     _edgeLanguage = project.edgeLanguage;
-    _edgeVoice = project.ttsEngine != 'gemini' && project.ttsVoice.isNotEmpty
+    _edgeVoice = project.ttsEngine != 'gemini' && project.ttsEngine != 'libra' && project.ttsVoice.isNotEmpty
         ? project.ttsVoice
         : AppSettingsService.defaultVoiceForLanguageFrom(
             _edgeVoices,
@@ -686,6 +690,8 @@ class _AudioDescriptionProjectEditorScreenState
   }
 
   Future<void> _changeVoice() async {
+    if (_ttsEngine == 'libra' && !await ensureLibraVoices(context)) return;
+    if (!mounted) return;
     if (_ttsEngine == 'gemini' && !await ensureGeminiTtsKey(context)) return;
     if (!mounted) return;
     final project = _project;
@@ -708,7 +714,7 @@ class _AudioDescriptionProjectEditorScreenState
             project: project,
             ttsEngine: _ttsEngine,
             edgeLanguage: _edgeLanguage,
-            edgeVoice: _ttsEngine == 'gemini' ? _geminiVoice : _edgeVoice,
+            edgeVoice: _ttsEngine == 'libra' ? _libraVoice : _ttsEngine == 'gemini' ? _geminiVoice : _edgeVoice,
             systemLanguage: _systemLanguage,
             systemVoice: _systemVoice,
             speed: speed,
@@ -1113,12 +1119,13 @@ class _AudioDescriptionProjectEditorScreenState
                       title: strings.engine,
                       kind: 'picker',
                       value: _ttsEngine,
-                      valueLabel: _ttsEngine == 'gemini' ? 'Gemini' : _ttsEngine == 'system' ? strings.system : strings.edge,
+                      valueLabel: _ttsEngine == 'libra' ? 'Libra TTS' : _ttsEngine == 'gemini' ? 'Gemini' : _ttsEngine == 'system' ? strings.system : strings.edge,
                       enabled: !_running,
                       options: [
                         AccessibleOption(value: 'edge', label: strings.edge),
                         AccessibleOption(value: 'system', label: strings.system),
                         const AccessibleOption(value: 'gemini', label: 'Gemini'),
+                        const AccessibleOption(value: 'libra', label: 'Libra TTS'),
                       ],
                     ),
                     if (_ttsEngine == 'edge') ...[
@@ -1143,6 +1150,12 @@ class _AudioDescriptionProjectEditorScreenState
                         valueLabel: _edgeVoice,
                         enabled: !_running,
                         options: _edgeVoiceOptions(),
+                      ),
+                    ] else if (_ttsEngine == 'libra') ...[
+                      AccessibleListRow(
+                        id: 'libra_voice', title: strings.voice, kind: 'picker',
+                        value: _libraVoice, valueLabel: _libraVoice.substring(6), enabled: !_running,
+                        options: LibraModel.voices.map((voice) => AccessibleOption(value: 'libra:$voice', label: voice)).toList(),
                       ),
                     ] else if (_ttsEngine == 'gemini') ...[
                       AccessibleListRow(
@@ -1302,6 +1315,8 @@ class _AudioDescriptionProjectEditorScreenState
                   await _setAudioSetting(event);
                 } else if (event.type == 'picker') {
                   final value = event.value?.toString() ?? '';
+                  if (id == 'tts_engine' && value == 'libra' && !await ensureLibraVoices(context)) return;
+                  if (!context.mounted) return;
                   if (id == 'tts_engine' && value == 'gemini' && !await ensureGeminiTtsKey(context)) return;
                   if (!mounted) return;
                   setState(() {
@@ -1313,6 +1328,9 @@ class _AudioDescriptionProjectEditorScreenState
                         break;
                       case 'reanalyze_segment_selection':
                         _segmentIndex = int.tryParse(value) ?? 0;
+                        break;
+                      case 'libra_voice':
+                        _libraVoice = value;
                         break;
                       case 'gemini_voice':
                         _geminiVoice = value;

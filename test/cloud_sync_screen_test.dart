@@ -11,6 +11,7 @@ class FakeSync extends CloudSyncService {
   String? joinedCode;
   int connections = 0;
   bool needsDeletionReview = false;
+  bool localSaveFailed = false;
   int approvals = 0;
   final review = <String, dynamic>{
     'direction': 'outgoing',
@@ -26,6 +27,7 @@ class FakeSync extends CloudSyncService {
   };
   @override
   Future<void> synchronize() async {
+    if (localSaveFailed) throw const CloudSyncApiException('storage_error');
     if (needsDeletionReview) {
       throw const CloudSyncApiException('deletion_confirmation_required');
     }
@@ -115,6 +117,26 @@ void main() {
       expect(find.text('Sincronizza ora'), findsOneWidget);
     },
   );
+
+  testWidgets('local storage failure explains which device could not save', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      FakeSync()
+        ..connected = true
+        ..localSaveFailed = true,
+    );
+    await tester.tap(find.text('Sincronizza ora'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining(
+        'salvataggio dei dati di sincronizzazione su questo dispositivo',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Controlla la connessione'), findsNothing);
+  });
 
   testWidgets(
     'automatic status shows last success and retries without an alert',

@@ -1,3 +1,4 @@
+import '../tts/libra_model.dart';
 import 'anilist_character_service.dart';
 import 'tmdb_character_service.dart';
 import '../tts/gemini_tts_bridge.dart';
@@ -444,7 +445,7 @@ class AudioDescriptionEditableProject {
       'edge' => 'edge',
       _ => ttsEngine,
     };
-    final windowsVoice = ttsEngine == 'system' ? '' : ttsVoice;
+    final windowsVoice = ttsEngine == 'libra' && LibraModel.isVoice(ttsVoice) ? ttsVoice.substring(6) : ttsEngine == 'system' ? '' : ttsVoice;
     return <String, Object?>{
       'format': 'sonarpad-audio-description-project',
       'version': 1,
@@ -609,6 +610,7 @@ class AiAudioDescriptionPreferences {
       'ttsEngine': prefs.getString(_ttsEngineKey),
       'edgeLanguage': prefs.getString(_edgeLanguageKey),
       'edgeVoice': prefs.getString(_edgeVoiceKey),
+      'libraVoice': prefs.getString('ad_mobile_libra_voice'),
       'geminiVoice': prefs.getString('ad_mobile_gemini_voice'),
       'systemLanguage': prefs.getString(_systemLanguageKey),
       'systemVoice': prefs.getString(_systemVoiceKey),
@@ -679,7 +681,7 @@ class AiAudioDescriptionPreferences {
     }
     await prefs.setString(_ttsEngineKey, settings.ttsEngine);
     await prefs.setString(_edgeLanguageKey, settings.edgeLanguage);
-    await prefs.setString(settings.ttsEngine == 'gemini' ? 'ad_mobile_gemini_voice' : _edgeVoiceKey, settings.edgeVoice);
+    await prefs.setString(settings.ttsEngine == 'libra' ? 'ad_mobile_libra_voice' : settings.ttsEngine == 'gemini' ? 'ad_mobile_gemini_voice' : _edgeVoiceKey, settings.edgeVoice);
     await prefs.setString(_systemLanguageKey, settings.systemLanguage);
     if (settings.systemVoice == null || settings.systemVoice!.trim().isEmpty) {
       await prefs.remove(_systemVoiceKey);
@@ -4961,7 +4963,7 @@ $nonverbalInstruction''';
         0.62 + (i / math.max(1, ordered.length)) * 0.22,
         detail: '${i + 1}/${ordered.length}',
       );
-      final ext = settings.ttsEngine == 'gemini' ? 'wav' : settings.ttsEngine == 'system' && Platform.isIOS
+      final ext = (settings.ttsEngine == 'libra' || settings.ttsEngine == 'gemini') ? 'wav' : settings.ttsEngine == 'system' && Platform.isIOS
           ? 'caf'
           : settings.ttsEngine == 'system'
               ? 'wav'
@@ -5080,7 +5082,7 @@ $nonverbalInstruction''';
         }
       } catch (error) {
         _checkCancel();
-        if (error is GeminiTtsException || AudioDescriptionFallbacks.isPermanentTtsError(error.toString())) {
+        if (settings.ttsEngine == 'libra' || error is GeminiTtsException || AudioDescriptionFallbacks.isPermanentTtsError(error.toString())) {
           rethrow;
         }
         await AppLogger.log(
@@ -5101,7 +5103,7 @@ $nonverbalInstruction''';
         if (rejected.reason != 'no_safe_space_after_exact_tts') continue;
         _checkCancel();
         final item = rejected.description;
-        final ext = settings.ttsEngine == 'gemini' ? 'wav' : settings.ttsEngine == 'system'
+        final ext = (settings.ttsEngine == 'libra' || settings.ttsEngine == 'gemini') ? 'wav' : settings.ttsEngine == 'system'
             ? (Platform.isIOS ? 'caf' : 'wav') : 'mp3';
         final target = File(p.join(ttsDir.path, 'retry_$i.$ext'));
         try {
@@ -5227,6 +5229,7 @@ $nonverbalInstruction''';
           edge = await bridge.speakToFile(
             text: text,
             voice: settings.edgeVoice,
+            libraLanguage: settings.languageCode.replaceAll('_','-').split('-').first,
             speed: settings.ttsEngine == 'gemini' ? (baseSpeed ?? speed) : speed,
             pitch: pitch,
           );
@@ -5259,7 +5262,7 @@ $nonverbalInstruction''';
         return;
       } catch (error) {
         _checkCancel();
-        if (error is GeminiTtsException || AudioDescriptionFallbacks.isPermanentTtsError(error.toString())) {
+        if (settings.ttsEngine == 'libra' || error is GeminiTtsException || AudioDescriptionFallbacks.isPermanentTtsError(error.toString())) {
           rethrow;
         }
         await AppLogger.log(
@@ -6029,7 +6032,7 @@ $nonverbalInstruction''';
     final engine = mobileEngine.isNotEmpty ? mobileEngine : windowsEngine;
     final mobileVoice = string(map['mobile_tts_voice']);
     final windowsVoice = string(map['tts_voice']);
-    final ttsVoice = mobileVoice.isNotEmpty ? mobileVoice : windowsVoice;
+    final ttsVoice = mobileVoice.isNotEmpty ? mobileVoice : engine == 'libra' && LibraModel.voices.contains(windowsVoice) ? 'libra:$windowsVoice' : windowsVoice;
     final defaultLocale = _defaultLocaleForProjectLanguage(language);
 
     return AudioDescriptionEditableProject(
@@ -6175,7 +6178,7 @@ $nonverbalInstruction''';
       if (normalized.isEmpty) {
         throw StateError('AUDIO_DESCRIPTION_PROJECT_EMPTY_TEXT');
       }
-      if (settings.ttsEngine != 'edge' && settings.ttsEngine != 'system' && settings.ttsEngine != 'gemini') {
+      if (settings.ttsEngine != 'edge' && settings.ttsEngine != 'system' && settings.ttsEngine != 'gemini' && settings.ttsEngine != 'libra') {
         throw StateError('AUDIO_DESCRIPTION_PROJECT_UNSUPPORTED_TTS_ENGINE');
       }
       final source = File(sourcePath.trim());
@@ -6363,7 +6366,7 @@ $nonverbalInstruction''';
           await flutterTts.setLanguage(settings.systemLanguage);
         }
       }
-      final extension = settings.ttsEngine == 'gemini' ? 'wav' : settings.ttsEngine == 'system' && Platform.isIOS
+      final extension = (settings.ttsEngine == 'libra' || settings.ttsEngine == 'gemini') ? 'wav' : settings.ttsEngine == 'system' && Platform.isIOS
           ? 'caf'
           : settings.ttsEngine == 'system'
           ? 'wav'
@@ -6499,7 +6502,7 @@ $nonverbalInstruction''';
     if (index < 0 || index >= project.descriptions.length) {
       throw RangeError.index(index, project.descriptions);
     }
-    if (project.ttsEngine != 'edge' && project.ttsEngine != 'system' && project.ttsEngine != 'gemini') {
+    if (project.ttsEngine != 'edge' && project.ttsEngine != 'system' && project.ttsEngine != 'gemini' && project.ttsEngine != 'libra') {
       throw StateError('AUDIO_DESCRIPTION_PROJECT_UNSUPPORTED_TTS_ENGINE');
     }
     final dir = Directory(p.join(
@@ -6507,7 +6510,7 @@ $nonverbalInstruction''';
       'sonarpad_ad_project_preview',
     ));
     await dir.create(recursive: true);
-    final extension = project.ttsEngine == 'gemini' ? 'wav' : project.ttsEngine == 'system' && Platform.isIOS
+    final extension = (project.ttsEngine == 'libra' || project.ttsEngine == 'gemini') ? 'wav' : project.ttsEngine == 'system' && Platform.isIOS
         ? 'caf'
         : project.ttsEngine == 'system'
             ? 'wav'
@@ -6692,7 +6695,7 @@ $nonverbalInstruction''';
     required void Function(AiAudioDescriptionProgress) onProgress,
   }) async {
     _resetCancellation();
-    if (project.ttsEngine != 'edge' && project.ttsEngine != 'system' && project.ttsEngine != 'gemini') {
+    if (project.ttsEngine != 'edge' && project.ttsEngine != 'system' && project.ttsEngine != 'gemini' && project.ttsEngine != 'libra') {
       throw StateError('AUDIO_DESCRIPTION_PROJECT_UNSUPPORTED_TTS_ENGINE');
     }
     final (start, end) = projectSegmentRange(project, segmentIndex);
@@ -6884,7 +6887,7 @@ $nonverbalInstruction''';
     if (sourcePath.isEmpty || !await File(sourcePath).exists()) {
       throw StateError('AUDIO_DESCRIPTION_PROJECT_SOURCE_REQUIRED');
     }
-    if (project.ttsEngine != 'edge' && project.ttsEngine != 'system' && project.ttsEngine != 'gemini') {
+    if (project.ttsEngine != 'edge' && project.ttsEngine != 'system' && project.ttsEngine != 'gemini' && project.ttsEngine != 'libra') {
       throw StateError('AUDIO_DESCRIPTION_PROJECT_UNSUPPORTED_TTS_ENGINE');
     }
     final probe = await _probe(sourcePath, audioStreamIndex: project.audioStreamIndex);
@@ -6940,7 +6943,7 @@ $nonverbalInstruction''';
           detail: '${i + 1}/${project.descriptions.length}',
         ));
         final item = project.descriptions[i];
-        final ext = project.ttsEngine == 'gemini' ? 'wav' : project.ttsEngine == 'system' && Platform.isIOS
+        final ext = (project.ttsEngine == 'libra' || project.ttsEngine == 'gemini') ? 'wav' : project.ttsEngine == 'system' && Platform.isIOS
             ? 'caf'
             : project.ttsEngine == 'system'
                 ? 'wav'

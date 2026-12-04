@@ -1,3 +1,5 @@
+import '../tts/libra_text.dart';
+import 'libra_download_dialog.dart';
 import '../services/accessible_reading_tts.dart';
 import 'dart:async';
 import 'dart:io';
@@ -150,7 +152,9 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
       final voice = await _voice();
       final engine = await _settings.loadTtsEngine();
       final dictionaryEntries = await _voiceDictionary.loadEntries();
-      final chunks = _tts.splitTextForStreaming(text, maxChunkChars: 650);
+      if (!mounted) return;
+      if (engine == 'libra' && !await ensureLibraVoices(context)) return;
+      final chunks = engine == 'libra' ? libraUtterances(text, 14).toList() : _tts.splitTextForStreaming(text, maxChunkChars: 650);
       _totalChunks = chunks.length;
       debugPrint(
         'Sonarpad TTS: read requested article="${widget.article.title}" '
@@ -209,7 +213,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
         final controller = StreamController<File>();
         _edgeFileController = controller;
         Object? generationError;
-        const initialBufferChunks = 2;
+        final initialBufferChunks = engine == 'libra' ? 1 : 2;
 
         final generation = Future<void>(() async {
           for (var i = 0; i < chunks.length; i++) {

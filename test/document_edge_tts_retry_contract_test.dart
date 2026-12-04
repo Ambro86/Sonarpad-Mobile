@@ -90,7 +90,7 @@ void main() {
     final source =
         File('lib/screens/document_reader_screen.dart').readAsStringSync();
 
-    expect(source, contains('const initialBufferChunks = 2;'));
+    expect(source, contains("final initialBufferChunks = engine == 'libra' ? 1 : 2;"));
     expect(source, contains('await _audio.playFileStreamSequentially('));
     expect(source, contains('initialBufferCount: initialBufferChunks,'));
     expect(source, contains('isPaused: () => _ttsPaused,'));

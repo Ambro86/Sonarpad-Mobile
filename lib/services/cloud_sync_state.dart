@@ -1,8 +1,23 @@
 import 'dart:convert';
+import 'package:collection/collection.dart';
 import 'package:crypto/crypto.dart';
 import '../utils/app_logger.dart';
 
 typedef CloudState = Map<String, List<Map<String, dynamic>>>;
+
+const _jsonEquality = DeepCollectionEquality();
+
+bool sameCloudState(CloudState a, CloudState b) {
+  // Preference order has no meaning. The order of favorites and other lists does.
+  Map<String, Object> comparable(CloudState state) => {
+    ...state,
+    if (state.containsKey('preferences'))
+      'preferences': {
+        for (final row in state['preferences']!) row['id']: row['data'],
+      },
+  };
+  return _jsonEquality.equals(comparable(a), comparable(b));
+}
 
 CloudState parseCloudState(Object? value) {
   if (value is! Map) throw const FormatException('Invalid cloud state');
@@ -54,12 +69,19 @@ CloudState mergeCloudState(
       if (entry.key == 'podcast_bookmarks') {
         final currentRow = current[id];
         if (currentRow != null) {
-          if (jsonEncode(before[id]?['data']) != jsonEncode(data) &&
-              (data['updated_at'] as int) > (currentRow['data']['updated_at'] as int)) {
-            current[id] = {'id': id, 'data': {...data}};
+          if (!_jsonEquality.equals(before[id]?['data'], data) &&
+              (data['updated_at'] as int) >
+                  (currentRow['data']['updated_at'] as int)) {
+            current[id] = {
+              'id': id,
+              'data': {...data},
+            };
           }
         } else if (!before.containsKey(id)) {
-          current[id] = {'id': id, 'data': {...data}};
+          current[id] = {
+            'id': id,
+            'data': {...data},
+          };
         }
         continue;
       }
@@ -69,7 +91,7 @@ CloudState mergeCloudState(
         final next = current[id]!['data'] as Map<String, dynamic>;
         for (final field in data.entries) {
           if (!old.containsKey(field.key) ||
-              jsonEncode(old[field.key]) != jsonEncode(field.value)) {
+              !_jsonEquality.equals(old[field.key], field.value)) {
             next[field.key] = field.value;
           }
         }
@@ -146,7 +168,7 @@ Future<void> logCloudReductions(
   };
   for (final row in after['preferences'] ?? <Map<String, dynamic>>[]) {
     final old = previous[row['id']];
-    if (old == null || jsonEncode(old['data']) == jsonEncode(row['data'])) {
+    if (old == null || _jsonEquality.equals(old['data'], row['data'])) {
       continue;
     }
     final id = row['id'] as String;

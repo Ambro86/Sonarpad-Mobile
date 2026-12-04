@@ -9,6 +9,10 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get libraDownloadPrompt =>
+      'Çevrimdışı okuma için Libra TTS sesleri indirilsin mi? İndirme boyutu 958 MB. Kurulum için 3 GB boş alan gerekir.';
+
+  @override
   String get cinemaTrailerRegion => 'Bu fragman ülkenizde kullanılamıyor.';
 
   @override
@@ -6085,6 +6089,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get cloudSyncDone => 'Sync completed';
+
+  @override
+  String get cloudSyncLocalSaveFailed =>
+      'SonarPad eşitleme verilerini bu cihaza kaydetmeyi tamamlayamadı. Lütfen tekrar deneyin.';
 
   @override
   String get cloudSyncFailed =>

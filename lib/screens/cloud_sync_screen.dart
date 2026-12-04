@@ -103,11 +103,15 @@ class _CloudSyncScreenState extends State<CloudSyncScreen> {
     } catch (e) {
       if (mounted) {
         setState(
-          () => _status =
-              e is CloudSyncApiException &&
-                  {'invalid_or_expired_code', 'invalid_code'}.contains(e.code)
-              ? l10n.cloudSyncBadCode
-              : l10n.cloudSyncFailed,
+          () => _status = switch (e) {
+            CloudSyncApiException(
+              code: 'invalid_or_expired_code' || 'invalid_code',
+            ) =>
+              l10n.cloudSyncBadCode,
+            CloudSyncApiException(code: 'storage_error') =>
+              l10n.cloudSyncLocalSaveFailed,
+            _ => l10n.cloudSyncFailed,
+          },
         );
       }
     } finally {

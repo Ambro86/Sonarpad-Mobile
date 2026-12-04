@@ -1120,6 +1120,10 @@ class AudioPlayerService {
           'Sonarpad audio: stream playlist ended state=$_playerDebugState',
         );
       }
+    } catch (error) {
+      await AppLogger.log('Sonarpad audio: stream playlist failed '
+          'queued=${queuedFiles.length} state=$_playerDebugState error=$error');
+      rethrow;
     } finally {
       await indexSub?.cancel();
       await _disableWakelock();

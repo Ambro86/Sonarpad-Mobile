@@ -9,6 +9,10 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get libraDownloadPrompt =>
+      'De Libra TTS-stemmen downloaden om offline te lezen? De download is 958 MB. Voor de installatie is 3 GB vrije ruimte nodig.';
+
+  @override
   String get cinemaTrailerRegion =>
       'Deze trailer is niet beschikbaar in je land.';
 
@@ -6094,6 +6098,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get cloudSyncDone => 'Sync completed';
+
+  @override
+  String get cloudSyncLocalSaveFailed =>
+      'SonarPad kon de synchronisatiegegevens niet volledig opslaan op dit apparaat. Probeer het opnieuw.';
 
   @override
   String get cloudSyncFailed =>

@@ -7,11 +7,28 @@ plugins {
 
 // The Play workflow opts in explicitly; direct APK builds keep their existing signing.
 val googlePlayBuild = System.getenv("SONARPAD_GOOGLE_PLAY_BUILD") == "true"
+// onnxruntime_plus bundles the ARM libraries from this same Microsoft release.
+// Include just the missing 64-bit Intel library for Chromebooks and emulators.
+val intelOnnxRuntime by configurations.creating
+dependencies {
+    intelOnnxRuntime("com.microsoft.onnxruntime:onnxruntime-android:1.22.0@aar")
+}
+val intelOnnxDir = layout.buildDirectory.dir("generated/onnxJniLibs")
+val extractIntelOnnx by tasks.registering(Sync::class) {
+    from(provider { zipTree(intelOnnxRuntime.singleFile) }) {
+        include("jni/x86_64/libonnxruntime.so")
+        eachFile { path = path.removePrefix("jni/") }
+        includeEmptyDirs = false
+    }
+    into(intelOnnxDir)
+}
+tasks.named("preBuild") { dependsOn(extractIntelOnnx) }
 fun requiredPlaySigningValue(name: String): String =
     System.getenv(name)?.takeIf { it.isNotBlank() }
         ?: throw GradleException("Missing Google Play signing setting: $name")
 
 android {
+    sourceSets.getByName("main").jniLibs.srcDir(intelOnnxDir)
     namespace = "com.ambro86.sonarpad"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion

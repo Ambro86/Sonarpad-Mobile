@@ -1,3 +1,4 @@
+import '../tts/libra_model.dart';
 import '../tts/gemini_tts_bridge.dart';
 import 'dart:async';
 import 'dart:io';
@@ -230,7 +231,7 @@ class AudiobookExportService {
         ),
       );
       final textToSpeak = _voiceDictionary.applyToText(chunks[i], dictionaryEntries);
-      final target = File(p.join(tempDir.path, 'chunk_${i.toString().padLeft(5, '0')}.${GeminiTtsBridge.voices.contains(voice) ? 'wav' : 'mp3'}'));
+      final target = File(p.join(tempDir.path, 'chunk_${i.toString().padLeft(5, '0')}.${(GeminiTtsBridge.voices.contains(voice) || LibraModel.isVoice(voice)) ? 'wav' : 'mp3'}'));
       final existingSize = await _validAudioSize(target);
       if (existingSize != null) {
         await AppLogger.log(
@@ -254,17 +255,21 @@ class AudiobookExportService {
       );
       await _retryChunk(
         label: 'Edge chunk ${i + 1}/${chunks.length}',
-        maxAttempts: _edgeChunkMaxAttempts,
+        maxAttempts: LibraModel.isVoice(voice) ? 1 : _edgeChunkMaxAttempts,
         retryEmptyMediaForever: GeminiTtsBridge.voices.contains(voice),
         action: () async {
           if (await target.exists()) {
             await target.delete();
           }
           final file = await _edgeTts.speakToFile(
-            text: GeminiTtsBridge.voices.contains(voice) ? textToSpeak : EdgeTtsText.audiobook(textToSpeak),
+            text: (GeminiTtsBridge.voices.contains(voice) || LibraModel.isVoice(voice)) ? textToSpeak : EdgeTtsText.audiobook(textToSpeak),
             voice: voice,
           );
-          await file.copy(target.path);
+          try {
+            await file.copy(target.path);
+          } finally {
+            if (LibraModel.isVoice(voice) && await file.exists()) await file.delete();
+          }
           final size = await target.length();
           if (size < 512) {
             throw Exception('File Edge troppo piccolo: $size byte');
@@ -697,6 +702,7 @@ class AudiobookExportService {
     } else {
       final voice = await _settings.loadTtsVoice();
       voicePart = '$engine|$voice';
+      if (engine == 'libra') voicePart += '|${await _settings.loadLibraLanguage()}';
       if (engine == 'gemini') voicePart += '|${await _settings.loadGeminiTtsLanguage()}';
     }
     final dictionaryPart = dictionaryEntries

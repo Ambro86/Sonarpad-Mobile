@@ -1,4 +1,5 @@
 {
+  "libraDownloadPrompt": "Baixar as vozes do Libra TTS para ler sem internet? O download tem 958 MB. Reserve 3 GB de espaço livre para a instalação.",
   "cinemaTrailerRegion": "Este trailer não está disponível no seu país.",
   "cinemaNoPlayableFormat": "O YouTube não oferece um formato reproduzível para este trailer.",
   "convertMediaVideoQuality": "Qualidade do vídeo",
@@ -5086,6 +5087,7 @@
   "cloudSyncDisconnectConfirm": "Disconnect this device? Favorites remain available here.",
   "cloudSyncReady": "Device connected",
   "cloudSyncDone": "Sync completed",
+  "cloudSyncLocalSaveFailed": "O SonarPad não conseguiu terminar de salvar os dados de sincronização neste dispositivo. Tente novamente.",
   "cloudSyncFailed": "Sync failed. Local data is preserved. Check your connection and retry. If this device was revoked, disconnect it and connect again.",
   "cloudSyncBadCode": "Invalid or expired code. Generate a new code on the other device.",
   "cloudSyncCollections": "Favoritos e coleções",

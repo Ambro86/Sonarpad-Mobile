@@ -7,6 +7,9 @@ environment:
   sdk: '>=3.10.0 <4.0.0'
 
 dependencies:
+  code_assets: ^1.2.1
+  hooks: ^2.0.2
+  native_toolchain_c: ^0.19.2
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -70,6 +73,7 @@ dependencies:
     path: packages/sonarpad_audio_dsp
   record: 7.1.2
   flutter_secure_storage: ^10.3.4
+  unorm_dart: ^0.3.4
 
 dependency_overrides:
   epubx:

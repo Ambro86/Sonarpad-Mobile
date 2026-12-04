@@ -9,6 +9,10 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get libraDownloadPrompt =>
+      'Stáhnout hlasy Libra TTS pro čtení bez připojení? Stahuje se 958 MB. K instalaci potřebujete 3 GB volného místa.';
+
+  @override
   String get cinemaTrailerRegion =>
       'Tato upoutávka není ve vaší zemi dostupná.';
 
@@ -6078,6 +6082,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get cloudSyncDone => 'Sync completed';
+
+  @override
+  String get cloudSyncLocalSaveFailed =>
+      'SonarPad nemohl dokončit ukládání synchronizačních dat do tohoto zařízení. Zkuste to znovu.';
 
   @override
   String get cloudSyncFailed =>

@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:sonarpad_mobile_starter/services/developer_log_service.dart';
+import 'package:sonarpad_mobile_starter/tts/libra_tts_bridge.dart';
 import 'package:sonarpad_mobile_starter/utils/app_logger.dart';
 
 class _LogPaths extends PathProviderPlatform {
@@ -15,6 +16,9 @@ class _LogPaths extends PathProviderPlatform {
 
   @override
   Future<String?> getApplicationSupportPath() async => directory.path;
+
+  @override
+  Future<String?> getApplicationCachePath() async => directory.path;
 }
 
 void main() {
@@ -34,6 +38,36 @@ void main() {
     PathProviderPlatform.instance = originalPaths;
     await directory.delete(recursive: true);
   });
+
+  test(
+    'Libra model failure reaches the report ZIP without the reading text',
+    () async {
+      await File('${directory.path}/libra').writeAsString('occupied');
+      const privateText = 'Frase privata di prova.';
+      await expectLater(
+        LibraTtsBridge().speakToFile(privateText, 'libra:Nina', language: 'it'),
+        throwsA(isA<FileSystemException>()),
+      );
+      final snapshot = await AppLogger.readLogs();
+      final sent = await http.runWithClient(
+        () => DeveloperLogService.sendReport(log: snapshot, report: 'Libra'),
+        () => MockClient((request) async {
+          final payload = jsonDecode(request.body) as Map;
+          final zip = ZipDecoder().decodeBytes(
+            base64Decode(payload['diagnostics_zip_base64'] as String),
+          );
+          final log = utf8.decode(zip.files.single.content as List<int>);
+          expect(log, contains('[Libra]'));
+          expect(log, contains('voice=libra:Nina'));
+          expect(log, contains('failed stage=model-check'));
+          expect(log, contains('error='));
+          expect(log, isNot(contains(privateText)));
+          return http.Response('{"ok":true,"attachment_received":true}', 200);
+        }),
+      );
+      expect(sent, isTrue);
+    },
+  );
 
   test(
     'rotation preserves checkout start and ZIP contains the whole ordered snapshot',

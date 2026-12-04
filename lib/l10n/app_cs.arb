@@ -1,4 +1,5 @@
 {
+  "libraDownloadPrompt": "Stáhnout hlasy Libra TTS pro čtení bez připojení? Stahuje se 958 MB. K instalaci potřebujete 3 GB volného místa.",
   "cinemaTrailerRegion": "Tato upoutávka není ve vaší zemi dostupná.",
   "cinemaNoPlayableFormat": "YouTube tuto upoutávku nenabízí v přehratelném formátu.",
   "convertMediaVideoQuality": "Kvalita videa",
@@ -5083,6 +5084,7 @@
   "cloudSyncDisconnectConfirm": "Disconnect this device? Favorites remain available here.",
   "cloudSyncReady": "Device connected",
   "cloudSyncDone": "Sync completed",
+  "cloudSyncLocalSaveFailed": "SonarPad nemohl dokončit ukládání synchronizačních dat do tohoto zařízení. Zkuste to znovu.",
   "cloudSyncFailed": "Sync failed. Local data is preserved. Check your connection and retry. If this device was revoked, disconnect it and connect again.",
   "cloudSyncBadCode": "Invalid or expired code. Generate a new code on the other device.",
   "cloudSyncCollections": "Oblíbené a sbírky",

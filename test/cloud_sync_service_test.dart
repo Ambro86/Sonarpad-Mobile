@@ -1,15 +1,25 @@
 import 'dart:convert';
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/services/cloud_sync_api.dart';
 import 'package:sonarpad_mobile_starter/services/cloud_sync_collections.dart';
 import 'package:sonarpad_mobile_starter/services/cloud_sync_service.dart';
 import 'package:sonarpad_mobile_starter/services/cloud_sync_state.dart';
+import 'package:sonarpad_mobile_starter/utils/app_logger.dart';
+
+class _LogPaths extends PathProviderPlatform {
+  _LogPaths(this.path);
+  final String path;
+  @override
+  Future<String?> getApplicationSupportPath() async => path;
+}
 
 class MemoryCollections extends CloudSyncCollections {
   CloudState value = {
@@ -21,6 +31,7 @@ class MemoryCollections extends CloudSyncCollections {
     ],
   };
   bool failWrite = false;
+  bool dropLastRadio = false;
   @override
   Future<CloudState> read() async =>
       parseCloudState(jsonDecode(jsonEncode(value)));
@@ -30,6 +41,12 @@ class MemoryCollections extends CloudSyncCollections {
   Future<void> write(CloudState state) async {
     if (failWrite) throw StateError('disk');
     value = state;
+    if (dropLastRadio) {
+      value = {
+        ...state,
+        'radio': state['radio']!.sublist(0, state['radio']!.length - 1),
+      };
+    }
   }
 }
 
@@ -227,13 +244,141 @@ void main() {
       }),
     );
     final service = CloudSyncService(api: api, collections: collections);
-    await expectLater(service.connect(), throwsStateError);
+    await expectLater(
+      service.connect(),
+      throwsA(
+        isA<CloudSyncApiException>().having(
+          (e) => e.code,
+          'code',
+          'storage_error',
+        ),
+      ),
+    );
     collections.failWrite = false;
     await service.synchronize();
     expect(uploads, 1);
     expect((await service.metadata()).containsKey('pending'), false);
     api.close();
   });
+
+  test(
+    'local double and server integer do not trigger sync; a new speed does',
+    () async {
+      var now = DateTime.utc(2026, 12, 4);
+      var uploads = 0;
+      CloudState speed(num value) => {
+        'preferences': [
+          {
+            'id': 'playback.audiobook_speed',
+            'data': {'value': value},
+          },
+        ],
+      };
+      final collections = MemoryCollections()..value = speed(1.0);
+      final api = CloudSyncApi(
+        client: MockClient((r) async {
+          if (r.url.queryParameters['action'] == 'create') {
+            return http.Response('{"group_id":"g","sequence":0}', 200);
+          }
+          final body = jsonDecode(r.body);
+          uploads++;
+          return http.Response(
+            jsonEncode({
+              'group_id': 'g',
+              'sequence': body['sequence'],
+              'state': uploads <= 2 ? speed(1) : body['state'],
+            }),
+            200,
+          );
+        }),
+      );
+      addTearDown(api.close);
+      final service = CloudSyncService(
+        api: api,
+        collections: collections,
+        clock: () => now,
+      );
+      await service.connect();
+      await service.automaticTick();
+      expect(uploads, 2);
+      collections.value = speed(1.0);
+      now = now.add(const Duration(seconds: 40));
+      await service.automaticTick();
+      expect(uploads, 2);
+      expect(CloudSyncService.automaticPending, isFalse);
+      expect(mergeCloudState(speed(1.5), speed(1), speed(1.0)), speed(1.5));
+      collections.value = speed(1.25);
+      await service.automaticTick();
+      expect(uploads, 3);
+      expect((await service.metadata())['baseline'], speed(1.25));
+    },
+  );
+
+  test(
+    'missing remote item is diagnosed and recovered without a second upload',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'sonarpad-sync-test-',
+      );
+      final paths = PathProviderPlatform.instance;
+      PathProviderPlatform.instance = _LogPaths(directory.path);
+      addTearDown(() async {
+        PathProviderPlatform.instance = paths;
+        await directory.delete(recursive: true);
+      });
+      final collections = MemoryCollections()..dropLastRadio = true;
+      var uploads = 0;
+      final api = CloudSyncApi(
+        client: MockClient((r) async {
+          if (r.url.queryParameters['action'] == 'create') {
+            return http.Response('{"group_id":"g","sequence":0}', 200);
+          }
+          uploads++;
+          return http.Response(
+            jsonEncode({
+              'group_id': 'g',
+              'sequence': 1,
+              'state': {
+                'radio': [
+                  ...collections.value['radio']!,
+                  {
+                    'id': 'private-station-url',
+                    'data': {'name': 'Personal station'},
+                  },
+                ],
+              },
+            }),
+            200,
+          );
+        }),
+      );
+      addTearDown(api.close);
+      final service = CloudSyncService(api: api, collections: collections);
+      await expectLater(
+        service.connect(),
+        throwsA(
+          isA<CloudSyncApiException>().having(
+            (e) => e.code,
+            'code',
+            'storage_error',
+          ),
+        ),
+      );
+      final logs = await AppLogger.readLogs();
+      expect(logs, contains('verification_failed collection=radio missing=1'));
+      expect(logs, contains('stage=verify_write code=storage_error'));
+      expect(logs, isNot(contains('private-station-url')));
+      expect(logs, isNot(contains('Personal station')));
+      final pending = await service.metadata();
+      expect(pending['response'], isNotNull);
+      expect(pending['last_sync'], isNull);
+      collections.dropLastRadio = false;
+      await service.synchronize();
+      expect(uploads, 1);
+      expect(collections.value['radio']!.last['id'], 'private-station-url');
+      expect((await service.metadata())['pending'], isNull);
+    },
+  );
 
   test(
     'remote deletion wins over offline edit; independent additions survive',

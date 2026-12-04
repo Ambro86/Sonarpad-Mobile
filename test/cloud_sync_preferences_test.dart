@@ -3,11 +3,51 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/services/cloud_sync_preferences.dart';
 import 'package:sonarpad_mobile_starter/services/cloud_sync_collections.dart';
+import 'package:sonarpad_mobile_starter/services/cloud_sync_state.dart';
 import 'package:sonarpad_mobile_starter/services/media_cutter_seek_step_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  test(
+    'pitch and playback speeds retain their numeric value after writing to preferences',
+    () async {
+      final remote = [
+        for (final id in [
+          'reader.tts_pitch',
+          'playback.sonartube_speed',
+          'playback.audiobook_speed',
+        ])
+          <String, dynamic>{
+            'id': id,
+            'data': {'value': 1},
+          },
+      ];
+      await CloudSyncPreferences.write(remote);
+      final local = await CloudSyncPreferences.read();
+      expect(local, hasLength(3));
+      expect(
+        local.map((row) => row['data']['value']),
+        everyElement(isA<double>()),
+      );
+      expect(
+        sameCloudState(
+          {'preferences': local},
+          {'preferences': remote.reversed.toList()},
+        ),
+        isTrue,
+      );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble('sonarpad_tts_pitch', 1.2);
+      expect(
+        sameCloudState(
+          {'preferences': await CloudSyncPreferences.read()},
+          {'preferences': remote},
+        ),
+        isFalse,
+      );
+    },
+  );
   test('seek interval sync preserves exact and legacy values', () async {
     final prefs = await SharedPreferences.getInstance();
     for (final seconds in [1, 5, 10, 90, 300, 600, 7200]) {

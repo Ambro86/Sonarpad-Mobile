@@ -1,4 +1,5 @@
 {
+  "libraDownloadPrompt": "Çevrimdışı okuma için Libra TTS sesleri indirilsin mi? İndirme boyutu 958 MB. Kurulum için 3 GB boş alan gerekir.",
   "cinemaTrailerRegion": "Bu fragman ülkenizde kullanılamıyor.",
   "cinemaNoPlayableFormat": "YouTube bu fragman için oynatılabilir bir biçim sunmuyor.",
   "convertMediaVideoQuality": "Video kalitesi",
@@ -5080,6 +5081,7 @@
   "cloudSyncDisconnectConfirm": "Disconnect this device? Favorites remain available here.",
   "cloudSyncReady": "Device connected",
   "cloudSyncDone": "Sync completed",
+  "cloudSyncLocalSaveFailed": "SonarPad eşitleme verilerini bu cihaza kaydetmeyi tamamlayamadı. Lütfen tekrar deneyin.",
   "cloudSyncFailed": "Sync failed. Local data is preserved. Check your connection and retry. If this device was revoked, disconnect it and connect again.",
   "cloudSyncBadCode": "Invalid or expired code. Generate a new code on the other device.",
   "cloudSyncCollections": "Favoriler ve koleksiyonlar",

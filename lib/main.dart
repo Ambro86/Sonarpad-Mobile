@@ -1,3 +1,5 @@
+import 'screens/libra_download_dialog.dart';
+import 'tts/libra_model.dart';
 import 'services/activation_link_service.dart';
 import 'services/cloud_sync_service.dart';
 import 'services/global_recording_service.dart';
@@ -252,6 +254,10 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    LibraModel.requestInstallation = () async {
+      final context = _navigatorKey.currentState?.overlay?.context;
+      return context != null && await ensureLibraVoices(context);
+    };
     WidgetsBinding.instance.addObserver(this);
     GlobalRecordingService.instance.onScheduledRecordingStarted = _announceScheduledRecording;
     _startCloudSync();
@@ -584,6 +590,7 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    LibraModel.requestInstallation = null;
     GlobalRecordingService.instance.onScheduledRecordingStarted = null;
     WidgetsBinding.instance.removeObserver(this);
     _cloudSyncTimer?.cancel();

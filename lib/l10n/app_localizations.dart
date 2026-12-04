@@ -122,6 +122,12 @@ abstract class AppLocalizations {
     Locale('zh', 'CN'),
   ];
 
+  /// No description provided for @libraDownloadPrompt.
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi scaricare le voci di Libra TTS per leggere anche senza connessione? Il download è di 958 MB. Per l’installazione servono 3 GB liberi.'**
+  String get libraDownloadPrompt;
+
   /// No description provided for @cinemaTrailerRegion.
   ///
   /// In it, this message translates to:
@@ -10963,6 +10969,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Sincronizzazione completata'**
   String get cloudSyncDone;
+
+  /// No description provided for @cloudSyncLocalSaveFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'SonarPad non è riuscito a completare il salvataggio dei dati di sincronizzazione su questo dispositivo. Riprova.'**
+  String get cloudSyncLocalSaveFailed;
 
   /// No description provided for @cloudSyncFailed.
   ///

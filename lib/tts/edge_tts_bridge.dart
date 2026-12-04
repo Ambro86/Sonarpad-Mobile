@@ -1,4 +1,6 @@
 import 'gemini_tts_bridge.dart';
+import 'libra_model.dart';
+import 'libra_tts_bridge.dart';
 import 'edge_tts_text.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -15,12 +17,14 @@ import 'edge_tts_gec_v2.dart';
 
 class EdgeTtsBridge {
   final _gemini = <GeminiTtsBridge>{};
+  final _libra = <LibraTtsBridge>{};
   HttpClient? _activeClient;
   WebSocket? _activeSocket;
   bool _cancelled = false;
 
   void cancelGeminiSpeech() {
     for (final bridge in _gemini) { bridge.cancel(); }
+    for (final bridge in _libra) { bridge.cancel(); }
   }
 
   void cancel() {
@@ -45,8 +49,18 @@ class EdgeTtsBridge {
     double? speed,
     double? pitch,
     String? geminiLanguage,
+    String? libraLanguage,
   }) async {
     _checkCancelled();
+    if (LibraModel.isVoice(voice)) {
+      final bridge = LibraTtsBridge();
+      _libra.add(bridge);
+      try {
+        return await bridge.speakToFile(text, voice, speed: speed, pitch: pitch, language: libraLanguage);
+      } finally {
+        _libra.remove(bridge);
+      }
+    }
     if (GeminiTtsBridge.voices.contains(voice)) {
       final gemini = GeminiTtsBridge();
       _gemini.add(gemini);

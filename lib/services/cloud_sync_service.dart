@@ -22,6 +22,7 @@ class CloudSyncService {
   static bool automaticPending = false;
   static bool automaticFailed = false;
   static bool get busy => _busy;
+  String _stage = 'idle';
   bool _checking = false;
   bool _started = false;
   int _failures = 0;
@@ -42,26 +43,6 @@ class CloudSyncService {
        clock = clock ?? DateTime.now;
 
   void wake() => _started = false;
-
-  // Compare objects independently of JSON map key order. Collection order is
-  // meaningful; preference order is not.
-  String _fingerprint(CloudState state) {
-    Object? canonical(Object? value) {
-      if (value is Map) {
-        final keys = value.keys.cast<String>().toList()..sort();
-        return {for (final key in keys) key: canonical(value[key])};
-      }
-      if (value is List) return value.map(canonical).toList();
-      return value;
-    }
-
-    final copy = {...state};
-    if (copy.containsKey('preferences')) {
-      copy['preferences'] = [...copy['preferences']!]
-        ..sort((a, b) => (a['id'] as String).compareTo(b['id'] as String));
-    }
-    return jsonEncode(canonical(copy));
-  }
 
   /// Called only while the app is active. Uses the same journal, credentials,
   /// merge and lock as manual sync. Errors are logged, never shown as dialogs.
@@ -93,9 +74,7 @@ class CloudSyncService {
         collections.project(parseCloudState(meta['baseline'] ?? {})),
         meta,
       );
-      final dirty =
-          meta['pending'] != null ||
-          _fingerprint(local) != _fingerprint(baseline);
+      final dirty = meta['pending'] != null || !sameCloudState(local, baseline);
       if (automaticPending != dirty) {
         automaticPending = dirty;
         changes.value++;
@@ -140,22 +119,42 @@ class CloudSyncService {
   }
 
   Future<void> _save(Map<String, dynamic> value) async {
+    final previous = _stage;
+    _stage = 'save_metadata';
     final prefs = await SharedPreferences.getInstance();
     if (!await prefs.setString(_key, jsonEncode(value))) {
       throw const CloudSyncApiException('storage_error');
     }
+    _stage = previous;
   }
 
-  Future<T> _exclusive<T>(Future<T> Function() action) async {
+  Future<T> _exclusive<T>(String operation, Future<T> Function() action) async {
     if (_busy) throw const CloudSyncApiException('busy');
     _busy = true;
+    _stage = operation;
     changes.value++;
     try {
       return await action();
     } catch (error) {
+      final localFailure = const {
+        'save_metadata',
+        'write_local',
+        'verify_write',
+        'consume_deletions',
+      }.contains(_stage);
+      final code = error is CloudSyncApiException
+          ? error.code
+          : localFailure
+          ? 'storage_error'
+          : error is FormatException
+          ? 'invalid_data'
+          : 'unexpected_error';
       await AppLogger.log(
-        '[CloudSync] operation_failed type=${error.runtimeType}',
+        '[CloudSync] operation_failed stage=$_stage code=$code type=${error.runtimeType}',
       );
+      if (localFailure && error is! CloudSyncApiException) {
+        throw CloudSyncApiException(code);
+      }
       rethrow;
     } finally {
       _busy = false;
@@ -177,7 +176,7 @@ class CloudSyncService {
     return value;
   }
 
-  Future<void> connect({String? code}) => _exclusive(() async {
+  Future<void> connect({String? code}) => _exclusive('connect', () async {
     final meta = await metadata();
     if (meta['group_id'] != null) {
       await _sync(meta);
@@ -205,10 +204,11 @@ class CloudSyncService {
     await _sync(meta);
   });
 
-  Future<void> synchronize() => _exclusive(() async => _sync(await metadata()));
+  Future<void> synchronize() =>
+      _exclusive('sync', () async => _sync(await metadata()));
 
   Future<void> setScope({required bool preferences, required bool enabled}) =>
-      _exclusive(() async {
+      _exclusive('set_scope', () async {
         final meta = await metadata();
         if (meta['pending'] != null) {
           throw const CloudSyncApiException('pending_sync');
@@ -308,12 +308,14 @@ class CloudSyncService {
     if (meta['group_id'] == null) {
       throw const CloudSyncApiException('unauthorized');
     }
+    _stage = 'read_credentials';
     final token = await _token();
     if (meta['blocked_before_send'] == true && meta['response'] == null) {
       meta.remove('pending');
       meta.remove('blocked_before_send');
       meta.remove('pending_local_state');
     }
+    _stage = 'prepare_request';
     var pending = meta['pending'] as Map?;
     if (pending == null) {
       final local = _selected(await collections.read(), meta);
@@ -346,6 +348,7 @@ class CloudSyncService {
     await _save(meta);
     if (meta['response'] == null &&
         removedCloudItems(before, sent).isNotEmpty) {
+      _stage = 'confirm_deletions';
       final approval = await api.request(
         CloudSyncAction.confirmDeletions,
         token,
@@ -355,6 +358,7 @@ class CloudSyncService {
         throw const CloudSyncApiException('invalid_response');
       }
     }
+    _stage = 'sync_response';
     final response = meta['response'] is Map
         ? Map<String, dynamic>.from(meta['response'] as Map)
         : await api.request(
@@ -362,6 +366,7 @@ class CloudSyncService {
             token,
             Map<String, dynamic>.from(pending),
           );
+    _stage = 'validate_response';
     if (response['group_id'] != meta['group_id'] ||
         response['sequence'] != pending['sequence']) {
       throw const CloudSyncApiException('invalid_response');
@@ -380,6 +385,7 @@ class CloudSyncService {
     // recoverable: on retry the same response and original snapshot are used.
     final pendingSnapshot = pending;
     await CollectionStorage.run(() async {
+      _stage = 'merge_local';
       final allCurrent = await collections.read();
       final local = <String, List<Map<String, dynamic>>>{
         for (final key in sent.keys) key: allCurrent[key] ?? [],
@@ -395,13 +401,21 @@ class CloudSyncService {
       // Include outgoing recoveries even when the local snapshot was empty.
       final expected = mergeCloudState(sent, base, current);
       final applied = await _guardDeletions(meta, 'incoming', expected, merged);
+      _stage = 'write_local';
       await collections.write(applied);
+      _stage = 'verify_write';
       final persistedAll = await collections.read();
       final persisted = <String, List<Map<String, dynamic>>>{
         for (final key in applied.keys) key: persistedAll[key] ?? [],
       };
       await logCloudReductions(current, persisted, 'write_verified');
-      if (removedCloudItems(applied, persisted).isNotEmpty) {
+      final missing = removedCloudItems(applied, persisted);
+      if (missing.isNotEmpty) {
+        for (final entry in missing.entries) {
+          await AppLogger.log(
+            '[CloudSync] verification_failed collection=${entry.key} missing=${entry.value.length}',
+          );
+        }
         throw const CloudSyncApiException('storage_error');
       }
       meta.addAll({
@@ -409,6 +423,7 @@ class CloudSyncService {
         'baseline': {...parseCloudState(meta['baseline'] ?? {}), ...remote},
         'last_sync': clock().toUtc().toIso8601String(),
       });
+      _stage = 'consume_deletions';
       await CloudSyncDeletions.consume(
         pendingSnapshot['deletion_events'] as List? ?? [],
       );
@@ -420,12 +435,12 @@ class CloudSyncService {
       meta.remove('pending');
       meta.remove('response');
       await _save(meta);
-      automaticPending = _fingerprint(applied) != _fingerprint(remote);
+      automaticPending = !sameCloudState(applied, remote);
       automaticFailed = false;
     });
   }
 
-  Future<String> invitation() => _exclusive(() async {
+  Future<String> invitation() => _exclusive('invitation', () async {
     final result = await api.request(CloudSyncAction.code, await _token(), {});
     final code = result['code'];
     if (code is! String || !RegExp(r'^\d{8}$').hasMatch(code)) {
@@ -434,7 +449,7 @@ class CloudSyncService {
     return code;
   });
 
-  Future<void> disconnect() => _exclusive(() async {
+  Future<void> disconnect() => _exclusive('disconnect', () async {
     try {
       await api.request(CloudSyncAction.disconnect, await _token(), {});
     } on CloudSyncApiException catch (e) {

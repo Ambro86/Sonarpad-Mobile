@@ -1,4 +1,5 @@
 {
+  "libraDownloadPrompt": "Descarci vocile Libra TTS pentru lectură offline? Descărcarea are 958 MB. Ai nevoie de 3 GB de spațiu liber pentru instalare.",
   "cinemaTrailerRegion": "Acest trailer nu este disponibil în țara ta.",
   "cinemaNoPlayableFormat": "YouTube nu oferă un format redabil pentru acest videoclip.",
   "convertMediaVideoQuality": "Calitate video",
@@ -5080,6 +5081,7 @@
   "cloudSyncDisconnectConfirm": "Deconectezi acest dispozitiv? Favoritele rămân disponibile aici.",
   "cloudSyncReady": "Dispozitiv conectat",
   "cloudSyncDone": "Sincronizare finalizată",
+  "cloudSyncLocalSaveFailed": "SonarPad nu a putut finaliza salvarea datelor de sincronizare pe acest dispozitiv. Încearcă din nou.",
   "cloudSyncFailed": "Sincronizarea a eșuat. Datele locale sunt păstrate. Verifică conexiunea și încearcă din nou. Dacă accesul dispozitivului a fost revocat, deconectează-l și conectează-l din nou.",
   "cloudSyncBadCode": "Cod nevalid sau expirat. Generează un cod nou pe celălalt dispozitiv.",
   "cloudSyncCollections": "Favorite și colecții",
