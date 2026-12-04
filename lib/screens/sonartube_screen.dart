@@ -1135,6 +1135,7 @@ class _SonarTubeScreenState extends State<SonarTubeScreen> {
         final message = AppLocalizations.of(context).sonarTubeScheduledVideoUnavailable(video.schedule);
         await showDialog<void>(
           context: context,
+          barrierDismissible: false,
           builder: (dialogContext) => AlertDialog(
             title: Text(message),
             actions: [
