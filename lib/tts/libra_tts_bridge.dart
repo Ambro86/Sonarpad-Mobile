@@ -91,8 +91,9 @@ class LibraTtsBridge {
     try {
       if (_cancelled) throw StateError('AUDIO_DESCRIPTION_CANCELLED');
       _stage = 'synthesis';
+      final threads = await AppSettingsService().loadLibraThreads();
       await AppLogger.log(
-        '[Libra] request=$id synthesis language=$selected speed=$tempo pitch=$tone',
+        '[Libra] request=$id synthesis language=$selected speed=$tempo pitch=$tone threads=$threads',
       );
       await LibraWorker.synthesize(
         directory.path,
@@ -100,6 +101,7 @@ class LibraTtsBridge {
         voice.substring(6),
         selected,
         path,
+        threads: threads,
       );
       if (_cancelled) throw StateError('AUDIO_DESCRIPTION_CANCELLED');
       if (tempo == 1 && tone == 1) return result = wav;

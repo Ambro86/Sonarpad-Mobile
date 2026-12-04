@@ -283,6 +283,70 @@ void main() {
     },
   );
 
+  testWidgets('a long paste leaves the translation action above the keyboard', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(375, 667);
+    addTearDown(tester.view.reset);
+    final message = List.filled(
+      4,
+      'Ricevuto due minuti fa. Hallo, die Nachricht ist gestern angekommen. '
+      'Danke für die Hilfe! Per altre opzioni, apri il menu contestuale.',
+    ).join(' ');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.getData') return {'text': message};
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final requests = <Uri>[];
+    await tester.pumpWidget(
+      app(
+        TranslatorScreen(
+          createTranslator: () => NewsTranslationService(
+            client: MockClient((req) async {
+              requests.add(req.url);
+              return http.Response(
+                jsonEncode(['Grazie per il tuo aiuto.', null]),
+                200,
+              );
+            }),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.showKeyboard(find.byType(TextField));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+    await tester
+        .state<EditableTextState>(find.byType(EditableText))
+        .pasteText(SelectionChangedCause.toolbar);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      message,
+    );
+    final action = find.widgetWithText(ElevatedButton, 'Avvia traduzione');
+    expect(action.hitTestable(), findsOneWidget);
+    final node = tester.getSemantics(action);
+    expect(node.label, 'Avvia traduzione');
+    node.owner!.performAction(node.id, SemanticsAction.tap);
+    await tester.pumpAndSettle();
+    expect(
+      requests.map((u) => u.queryParameters['query.text']).join(),
+      message,
+    );
+    expect(
+      requests.every((u) => u.queryParameters['query.target_language'] == 'it'),
+      isTrue,
+    );
+    expect(find.byType(TranslatorResultScreen), findsOneWidget);
+  });
+
   testWidgets('separate progress screen cancels and ignores late completion', (
     tester,
   ) async {

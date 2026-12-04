@@ -12,6 +12,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get libraTtsName => 'Libra TTS';
 
   @override
+  String get libraCpuChoose => 'Libra okuma için kaç iş parçacığı kullansın?';
+
+  @override
+  String libraCpuResult(int threads, String seconds) {
+    return '$threads iş parçacığı, ortalama süre $seconds saniye';
+  }
+
+  @override
+  String libraCpuApplied(int threads) {
+    return 'Libra TTS artık $threads iş parçacığı kullanacak.';
+  }
+
+  @override
+  String get libraCpuTest =>
+      'Libra TTS hızını farklı iş parçacığı sayılarıyla test et';
+
+  @override
+  String get libraCpuTestDone =>
+      'Test tamamlandı. Süreler, tanılama verilerini gönderirken paylaşabileceğiniz günlüğe kaydedildi.';
+
+  @override
   String get libraRemoveModel => 'Modeli cihazdan sil';
 
   @override

@@ -12,6 +12,27 @@ class AppLocalizationsCs extends AppLocalizations {
   String get libraTtsName => 'Libra TTS';
 
   @override
+  String get libraCpuChoose => 'Kolik vláken má Libra při čtení používat?';
+
+  @override
+  String libraCpuResult(int threads, String seconds) {
+    return 'Počet vláken: $threads, průměrná doba $seconds s';
+  }
+
+  @override
+  String libraCpuApplied(int threads) {
+    return 'Libra TTS nyní používá tento počet vláken: $threads.';
+  }
+
+  @override
+  String get libraCpuTest =>
+      'Otestovat rychlost Libra TTS s různými počty vláken';
+
+  @override
+  String get libraCpuTestDone =>
+      'Test byl dokončen. Naměřené časy jsou v protokolu, který můžete sdílet odesláním diagnostiky.';
+
+  @override
   String get libraRemoveModel => 'Odstranit model ze zařízení';
 
   @override

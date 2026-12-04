@@ -154,6 +154,8 @@ void main() {
           await tester.pumpAndSettle();
           expect(row('libra_remove_model').title, l10n.libraRemoveModel);
           expect(row('libra_remove_model').kind, 'button');
+          expect(row('libra_cpu_test').title, l10n.libraCpuTest);
+          expect(row('libra_cpu_test').kind, 'button');
           for (final confirm in [false, true]) {
             currentList().onEvent!(const AccessibleListEvent(
               id: 'libra_remove_model', type: 'activate',

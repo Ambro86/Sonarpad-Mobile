@@ -12,6 +12,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraTtsName => 'Libra TTS';
 
   @override
+  String get libraCpuChoose => '朗读时使用多少个线程？';
+
+  @override
+  String libraCpuResult(int threads, String seconds) {
+    return '$threads 个线程，平均用时 $seconds 秒';
+  }
+
+  @override
+  String libraCpuApplied(int threads) {
+    return 'Libra TTS 现在将使用 $threads 个线程。';
+  }
+
+  @override
+  String get libraCpuTest => '测试 Libra TTS 在不同线程数下的速度';
+
+  @override
+  String get libraCpuTestDone => '测试完成。耗时已记录在日志中，可通过发送诊断信息分享。';
+
+  @override
   String get libraRemoveModel => '从设备中删除模型';
 
   @override
@@ -6038,6 +6057,25 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get libraTtsName => 'Libra TTS';
+
+  @override
+  String get libraCpuChoose => '朗读时使用多少个线程？';
+
+  @override
+  String libraCpuResult(int threads, String seconds) {
+    return '$threads 个线程，平均用时 $seconds 秒';
+  }
+
+  @override
+  String libraCpuApplied(int threads) {
+    return 'Libra TTS 现在将使用 $threads 个线程。';
+  }
+
+  @override
+  String get libraCpuTest => '测试 Libra TTS 在不同线程数下的速度';
+
+  @override
+  String get libraCpuTestDone => '测试完成。耗时已记录在日志中，可通过发送诊断信息分享。';
 
   @override
   String get libraRemoveModel => '从设备中删除模型';

@@ -1710,7 +1710,7 @@ class _DocumentReaderScreenState extends State<DocumentReaderScreen> {
             }
             // Un retry rigenera esclusivamente _chunks[i]: i file gia'
             // consegnati al controller non vengono mai reinseriti.
-            final parts = engine == 'libra' ? libraUtterances(textToSpeak, 14) : [textToSpeak];
+            final parts = engine == 'libra' ? libraReadingUtterances(textToSpeak, 14) : [textToSpeak];
             for (final part in parts) {
               final file = await EdgeTtsRetry.run(
                 retryUntilCancelled: true,

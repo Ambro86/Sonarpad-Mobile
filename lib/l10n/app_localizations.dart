@@ -128,6 +128,36 @@ abstract class AppLocalizations {
   /// **'Libra TTS'**
   String get libraTtsName;
 
+  /// No description provided for @libraCpuChoose.
+  ///
+  /// In it, this message translates to:
+  /// **'Quanti thread vuoi usare per la lettura?'**
+  String get libraCpuChoose;
+
+  /// No description provided for @libraCpuResult.
+  ///
+  /// In it, this message translates to:
+  /// **'{threads} thread, tempo medio {seconds} secondi'**
+  String libraCpuResult(int threads, String seconds);
+
+  /// No description provided for @libraCpuApplied.
+  ///
+  /// In it, this message translates to:
+  /// **'Da ora Libra TTS usa {threads} thread.'**
+  String libraCpuApplied(int threads);
+
+  /// No description provided for @libraCpuTest.
+  ///
+  /// In it, this message translates to:
+  /// **'Prova la velocità di Libra TTS con diversi thread'**
+  String get libraCpuTest;
+
+  /// No description provided for @libraCpuTestDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Prova completata. I tempi sono nel log che puoi condividere con «Invia segnalazione».'**
+  String get libraCpuTestDone;
+
   /// No description provided for @libraRemoveModel.
   ///
   /// In it, this message translates to:

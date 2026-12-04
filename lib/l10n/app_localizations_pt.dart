@@ -12,6 +12,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get libraTtsName => 'Libra TTS';
 
   @override
+  String get libraCpuChoose => 'Quantas threads quer usar na leitura?';
+
+  @override
+  String libraCpuResult(int threads, String seconds) {
+    return '$threads threads, tempo médio de $seconds segundos';
+  }
+
+  @override
+  String libraCpuApplied(int threads) {
+    return 'O Libra TTS passa a usar $threads threads.';
+  }
+
+  @override
+  String get libraCpuTest =>
+      'Testar a velocidade do Libra TTS com diferentes números de threads';
+
+  @override
+  String get libraCpuTestDone =>
+      'Teste concluído. Os tempos estão no registo que pode partilhar ao enviar o diagnóstico.';
+
+  @override
   String get libraRemoveModel => 'Eliminar modelo do dispositivo';
 
   @override
@@ -6315,6 +6336,27 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get libraTtsName => 'Libra TTS';
+
+  @override
+  String get libraCpuChoose => 'Quantas threads você quer usar na leitura?';
+
+  @override
+  String libraCpuResult(int threads, String seconds) {
+    return '$threads threads, tempo médio de $seconds segundos';
+  }
+
+  @override
+  String libraCpuApplied(int threads) {
+    return 'O Libra TTS agora usará $threads threads.';
+  }
+
+  @override
+  String get libraCpuTest =>
+      'Testar a velocidade do Libra TTS com diferentes números de threads';
+
+  @override
+  String get libraCpuTestDone =>
+      'Teste concluído. Os tempos estão no registro que você pode compartilhar ao enviar o diagnóstico.';
 
   @override
   String get libraRemoveModel => 'Excluir modelo do dispositivo';

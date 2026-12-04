@@ -1,5 +1,10 @@
 {
   "libraTtsName": "Libra TTS",
+  "libraCpuChoose": "Ilu wątków ma używać Libra do czytania?",
+  "libraCpuResult": "Liczba wątków: {threads}, średni czas: {seconds} s",
+  "libraCpuApplied": "Ustawiono liczbę wątków Libra TTS na {threads}.",
+  "libraCpuTest": "Sprawdź szybkość Libra TTS przy różnej liczbie wątków",
+  "libraCpuTestDone": "Test zakończony. Czasy zapisano w dzienniku, który możesz udostępnić, wysyłając diagnostykę.",
   "libraRemoveModel": "Usuń model z urządzenia",
   "libraRemoveConfirmation": "Czy usunąć model Libra TTS? Możesz pobrać go ponownie przy kolejnym użyciu głosu Libra.",
   "libraModelRemoved": "Model Libra TTS został usunięty z urządzenia.",

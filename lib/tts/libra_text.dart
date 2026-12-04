@@ -85,3 +85,31 @@ Iterable<String> libraUtterances(String text, double charsPerSecond) sync* {
     rest = rest.substring(end).trimLeft();
   }
 }
+
+/// Queue long sentences at existing clause boundaries during live playback.
+/// A clause without a suitable pause stays in the same model utterance.
+Iterable<String> libraReadingUtterances(
+  String text,
+  double charsPerSecond,
+) sync* {
+  final target = (charsPerSecond * 4.5).round();
+  final minimum = (charsPerSecond * 2).ceil();
+  final pause = RegExp(r'[,;:](?=\s)|[，；：、]');
+  for (var sentence in libraUtterances(text, charsPerSecond)) {
+    while (sentence.length >= target + minimum) {
+      var split = 0;
+      for (final match in pause.allMatches(sentence)) {
+        final end = match.end;
+        if (end < minimum || sentence.length - end < minimum) continue;
+        if (split == 0 || (end - target).abs() < (split - target).abs()) {
+          split = end;
+        }
+        if (end >= target) break;
+      }
+      if (split == 0) break;
+      yield sentence.substring(0, split);
+      sentence = sentence.substring(split).trimLeft();
+    }
+    yield sentence;
+  }
+}

@@ -12,6 +12,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraTtsName => 'Libra TTS';
 
   @override
+  String get libraCpuChoose => 'How many threads should Libra use for reading?';
+
+  @override
+  String libraCpuResult(int threads, String seconds) {
+    return '$threads threads, average time $seconds seconds';
+  }
+
+  @override
+  String libraCpuApplied(int threads) {
+    return 'Libra TTS will now use $threads threads.';
+  }
+
+  @override
+  String get libraCpuTest =>
+      'Test Libra TTS speed with different thread counts';
+
+  @override
+  String get libraCpuTestDone =>
+      'Test complete. The timings are in the log you can share using “Send report”.';
+
+  @override
   String get libraRemoveModel => 'Delete model from device';
 
   @override

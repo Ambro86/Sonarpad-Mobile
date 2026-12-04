@@ -330,41 +330,52 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
                 ],
               ),
             )
-          : ListView(
-              padding: const EdgeInsets.all(16),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TranslationChoiceSlider(
-                  key: const ValueKey('translator_source_language'),
-                  title: l10n.translationSourceLanguage,
-                  labels: [l10n.translationDetectLanguage, ...labels],
-                  value: _source,
-                  onChanged: (v) => _changeLanguage(v, source: true),
-                ),
-                TranslationChoiceSlider(
-                  key: const ValueKey('translator_target_language'),
-                  title: l10n.translationTargetLanguage,
-                  labels: labels,
-                  value: _target!,
-                  onChanged: (v) => _changeLanguage(v, source: false),
-                ),
-                TextField(
-                  controller: _text,
-                  minLines: 5,
-                  maxLines: 12,
-                  keyboardType: TextInputType.multiline,
-                  decoration: InputDecoration(
-                    labelText: l10n.translationInputText,
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      TranslationChoiceSlider(
+                        key: const ValueKey('translator_source_language'),
+                        title: l10n.translationSourceLanguage,
+                        labels: [l10n.translationDetectLanguage, ...labels],
+                        value: _source,
+                        onChanged: (v) => _changeLanguage(v, source: true),
+                      ),
+                      TranslationChoiceSlider(
+                        key: const ValueKey('translator_target_language'),
+                        title: l10n.translationTargetLanguage,
+                        labels: labels,
+                        value: _target!,
+                        onChanged: (v) => _changeLanguage(v, source: false),
+                      ),
+                      TextField(
+                        controller: _text,
+                        minLines: 5,
+                        maxLines: 12,
+                        keyboardType: TextInputType.multiline,
+                        decoration: InputDecoration(
+                          labelText: l10n.translationInputText,
+                        ),
+                      ),
+                      if (_fileName != null) Text(_fileName!),
+                      TextButton.icon(
+                        onPressed: _chooseFile,
+                        icon: const Icon(Icons.folder_open),
+                        label: Text(l10n.translationChooseFile),
+                      ),
+                    ],
                   ),
                 ),
-                if (_fileName != null) Text(_fileName!),
-                TextButton.icon(
-                  onPressed: _chooseFile,
-                  icon: const Icon(Icons.folder_open),
-                  label: Text(l10n.translationChooseFile),
-                ),
-                ElevatedButton(
-                  onPressed: _start,
-                  child: Text(l10n.startTranslation),
+                SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  child: ElevatedButton(
+                    onPressed: _start,
+                    child: Text(l10n.startTranslation),
+                  ),
                 ),
               ],
             ),

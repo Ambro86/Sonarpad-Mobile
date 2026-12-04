@@ -51,7 +51,7 @@ external int _render(
 );
 
 class _Session {
-  _Session(String directory)
+  _Session(String directory, this.threads)
     : config = jsonDecode(File('$directory/config.json').readAsStringSync()),
       tokenizer = LibraTokenizer(
         jsonDecode(File('$directory/tokenizer.json').readAsStringSync()),
@@ -61,7 +61,7 @@ class _Session {
       final result = _open(
         OrtEnv.instance.ortApiPtr.cast(),
         directory.toNativeUtf8(allocator: arena),
-        math.min(4, Platform.numberOfProcessors),
+        threads,
         error,
       );
       if (result == nullptr) throw StateError(error.toDartString());
@@ -69,10 +69,11 @@ class _Session {
     });
   }
   late final Pointer<Void> handle;
+  final int threads;
   final LibraTokenizer tokenizer;
   final Map<String, dynamic> config;
 
-  void write(String text, String voice, String lang, String path) {
+  int write(String text, String voice, String lang, String path) {
     final language = config['languages'][lang] ?? config['languages']['en'];
     final speaker = (config['voices'] as List).firstWhere(
       (v) => v['display'] == voice,
@@ -133,9 +134,47 @@ class _Session {
       header.setUint32(40, samples * 2, Endian.little);
       file.setPositionSync(0);
       file.writeFromSync(header.buffer.asUint8List());
+      return samples;
     } finally {
       file.closeSync();
     }
+  }
+}
+
+int _cpuTrial(
+  SendPort replies,
+  String dir,
+  String text,
+  String voice,
+  String lang,
+  String path,
+  int threads,
+) {
+  final label = 'cpu-test threads=$threads';
+  final watch = Stopwatch()..start();
+  final session = _Session(dir, threads);
+  try {
+    replies.send('$label openMs=${watch.elapsedMilliseconds}');
+    var warmTotalMs = 0;
+    // Measure the first render separately from two steady-state renders.
+    for (var pass = 0; pass < 3; pass++) {
+      if (File('$path.cancel').existsSync()) {
+        throw StateError('AUDIO_DESCRIPTION_CANCELLED');
+      }
+      watch.reset();
+      final samples = session.write(text, voice, lang, path);
+      final ms = watch.elapsedMilliseconds;
+      if (pass > 0) warmTotalMs += ms;
+      final audioMs = samples / 24;
+      replies.send(
+        '$label pass=${pass + 1} warm=${pass > 0} '
+        'synthesisMs=$ms audioMs=${audioMs.round()} '
+        'realTimeFactor=${(ms / audioMs).toStringAsFixed(3)}',
+      );
+    }
+    return (warmTotalMs / 2).round();
+  } finally {
+    _close(session.handle);
   }
 }
 
@@ -149,23 +188,33 @@ void _serve(SendPort replies) {
       requests.close();
       return;
     }
-    final (id, dir, text, voice, lang, path) =
-        request as (int, String, String, String, String, String);
+    final (id, dir, text, voice, lang, path, threads, benchmark) =
+        request as (int, String, String, String, String, String, int, bool);
     var stage = 'model-open';
     try {
       if (File('$path.cancel').existsSync()) {
         throw StateError('AUDIO_DESCRIPTION_CANCELLED');
       }
-      if (session == null) {
-        replies.send('opening ONNX sessions');
-        session = _Session(dir);
-        replies.send('ONNX sessions ready');
+      int? meanMs;
+      if (benchmark) {
+        if (session != null) _close(session!.handle);
+        session = null;
+        stage = 'cpu-test threads=$threads';
+        meanMs = _cpuTrial(replies, dir, text, voice, lang, path, threads);
+      } else {
+        if (session?.threads != threads) {
+          if (session != null) _close(session!.handle);
+          session = null;
+          replies.send('opening ONNX sessions threads=$threads');
+          session = _Session(dir, threads);
+          replies.send('ONNX sessions ready');
+        }
+        stage = 'render';
+        session!.write(text, voice, lang, path);
       }
-      stage = 'render';
-      session!.write(text, voice, lang, path);
-      replies.send((id, null));
+      replies.send((id, null, meanMs));
     } catch (e) {
-      replies.send((id, '$stage: $e'));
+      replies.send((id, '$stage: $e', null));
     }
   });
 }
@@ -174,7 +223,7 @@ void _serve(SendPort replies) {
 class LibraWorker {
   static LibraWorker? _current;
   final _ready = Completer<SendPort>();
-  final _jobs = <int, Completer<void>>{};
+  final _jobs = <int, Completer<int?>>{};
   int _next = 0;
   Timer? _idle;
   LibraWorker._() {
@@ -199,10 +248,10 @@ class LibraWorker {
         _ready.complete(msg);
         return;
       }
-      if (msg case (int id, final String? error)) {
+      if (msg case (int id, final String? error, final int? meanMs)) {
         final job = _jobs.remove(id)!;
         if (error == null) {
-          job.complete();
+          job.complete(meanMs);
         } else {
           job.completeError(StateError(error));
         }
@@ -237,13 +286,15 @@ class LibraWorker {
     return true;
   }
 
-  static Future<void> synthesize(
+  static Future<int?> synthesize(
     String directory,
     String text,
     String voice,
     String language,
-    String path,
-  ) async {
+    String path, {
+    required int threads,
+    bool benchmark = false,
+  }) async {
     if (!File('$directory/complete').existsSync()) {
       throw StateError('AUDIO_DESCRIPTION_CANCELLED');
     }
@@ -251,8 +302,73 @@ class LibraWorker {
     worker._idle?.cancel();
     final port = await worker._ready.future;
     final id = worker._next++;
-    final job = worker._jobs[id] = Completer<void>();
-    port.send((id, directory, text, voice, language, path));
-    await job.future;
+    final job = worker._jobs[id] = Completer<int?>();
+    port.send((id, directory, text, voice, language, path, threads, benchmark));
+    return job.future;
+  }
+}
+
+class LibraCpuTest {
+  String? _path;
+  bool _cancelled = false;
+  bool get cancelled => _cancelled;
+
+  void cancel() {
+    _cancelled = true;
+    final path = _path;
+    if (path != null) File('$path.cancel').createSync();
+  }
+
+  static List<int> threadCounts(int processors) =>
+      {math.min(4, processors), 4, 6, 8, processors}.toList()..sort();
+
+  Future<Map<int, int>> run(
+    String directory,
+    String text,
+    String voice,
+    String language,
+    void Function(int threads) onTrial,
+  ) async {
+    final processors = Platform.numberOfProcessors;
+    final counts = threadCounts(processors);
+    final meanMsByThreads = <int, int>{};
+    final temp = await Directory.systemTemp.createTemp('libra-cpu-');
+    final path = _path = '${temp.path}/trial.wav';
+    try {
+      await AppLogger.log(
+        '[Libra] cpu-test start abi=${Abi.current()} '
+        'reportedProcessors=$processors defaultThreads=${math.min(4, processors)} '
+        'trials=${counts.join(",")} voice=$voice language=$language chars=${text.length}',
+      );
+      for (final threads in counts) {
+        if (_cancelled) break;
+        onTrial(threads);
+        await AppLogger.log('[Libra] cpu-test starting threads=$threads');
+        final meanMs = await LibraWorker.synthesize(
+          directory,
+          text,
+          voice,
+          language,
+          path,
+          threads: threads,
+          benchmark: true,
+        );
+        meanMsByThreads[threads] = meanMs!;
+        await AppLogger.log(
+          '[Libra] cpu-test threads=$threads warmMeanMs=$meanMs',
+        );
+      }
+      if (!_cancelled) await AppLogger.log('[Libra] cpu-test complete');
+    } catch (e) {
+      if (!_cancelled) {
+        await AppLogger.log('[Libra] cpu-test failed: $e');
+        rethrow;
+      }
+    } finally {
+      _path = null;
+      if (_cancelled) await AppLogger.log('[Libra] cpu-test cancelled');
+      await temp.delete(recursive: true);
+    }
+    return _cancelled ? {} : meanMsByThreads;
   }
 }

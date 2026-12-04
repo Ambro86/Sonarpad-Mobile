@@ -12,6 +12,28 @@ class AppLocalizationsRo extends AppLocalizations {
   String get libraTtsName => 'Libra TTS';
 
   @override
+  String get libraCpuChoose =>
+      'Câte fire de execuție să folosească Libra la citire?';
+
+  @override
+  String libraCpuResult(int threads, String seconds) {
+    return '$threads fire de execuție, timp mediu $seconds secunde';
+  }
+
+  @override
+  String libraCpuApplied(int threads) {
+    return 'Libra TTS va folosi de acum $threads fire de execuție.';
+  }
+
+  @override
+  String get libraCpuTest =>
+      'Testează viteza Libra TTS cu diferite numere de fire de execuție';
+
+  @override
+  String get libraCpuTestDone =>
+      'Test finalizat. Timpii sunt în jurnalul pe care îl poți partaja la trimiterea datelor de diagnosticare.';
+
+  @override
   String get libraRemoveModel => 'Șterge modelul de pe dispozitiv';
 
   @override

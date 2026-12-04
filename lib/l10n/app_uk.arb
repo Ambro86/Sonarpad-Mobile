@@ -1,5 +1,10 @@
 {
   "libraTtsName": "Libra TTS",
+  "libraCpuChoose": "Скільки потоків використовувати для читання?",
+  "libraCpuResult": "Кількість потоків: {threads}, середній час: {seconds} с",
+  "libraCpuApplied": "Libra TTS тепер використовує таку кількість потоків: {threads}.",
+  "libraCpuTest": "Перевірити швидкість Libra TTS з різною кількістю потоків",
+  "libraCpuTestDone": "Перевірку завершено. Час записано в журнал, яким можна поділитися, надіславши діагностику.",
   "libraRemoveModel": "Видалити модель із пристрою",
   "libraRemoveConfirmation": "Видалити модель Libra TTS? Ви зможете завантажити її знову, коли скористаєтеся голосом Libra.",
   "libraModelRemoved": "Модель Libra TTS видалено з пристрою.",

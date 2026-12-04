@@ -1,5 +1,10 @@
 {
   "libraTtsName": "Libra TTS",
+  "libraCpuChoose": "Câte fire de execuție să folosească Libra la citire?",
+  "libraCpuResult": "{threads} fire de execuție, timp mediu {seconds} secunde",
+  "libraCpuApplied": "Libra TTS va folosi de acum {threads} fire de execuție.",
+  "libraCpuTest": "Testează viteza Libra TTS cu diferite numere de fire de execuție",
+  "libraCpuTestDone": "Test finalizat. Timpii sunt în jurnalul pe care îl poți partaja la trimiterea datelor de diagnosticare.",
   "libraRemoveModel": "Șterge modelul de pe dispozitiv",
   "libraRemoveConfirmation": "Ștergi modelul Libra TTS? Îl poți descărca din nou când folosești o voce Libra.",
   "libraModelRemoved": "Modelul Libra TTS a fost șters de pe dispozitiv.",

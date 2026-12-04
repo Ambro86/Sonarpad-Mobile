@@ -1,5 +1,12 @@
 {
   "libraTtsName": "Libra TTS",
+  "libraCpuChoose": "Quanti thread vuoi usare per la lettura?",
+  "libraCpuResult": "{threads} thread, tempo medio {seconds} secondi",
+  "libraCpuApplied": "Da ora Libra TTS usa {threads} thread.",
+  "@libraCpuResult": {"placeholders": {"threads": {"type": "int"}, "seconds": {"type": "String"}}},
+  "@libraCpuApplied": {"placeholders": {"threads": {"type": "int"}}},
+  "libraCpuTest": "Prova la velocità di Libra TTS con diversi thread",
+  "libraCpuTestDone": "Prova completata. I tempi sono nel log che puoi condividere con «Invia segnalazione».",
   "libraRemoveModel": "Elimina modello dal dispositivo",
   "libraRemoveConfirmation": "Vuoi eliminare il modello di Libra TTS? Potrai scaricarlo di nuovo quando userai una voce Libra.",
   "libraModelRemoved": "Modello di Libra TTS eliminato dal dispositivo.",

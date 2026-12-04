@@ -1,5 +1,10 @@
 {
   "libraTtsName": "Libra TTS",
+  "libraCpuChoose": "How many threads should Libra use for reading?",
+  "libraCpuResult": "{threads} threads, average time {seconds} seconds",
+  "libraCpuApplied": "Libra TTS will now use {threads} threads.",
+  "libraCpuTest": "Test Libra TTS speed with different thread counts",
+  "libraCpuTestDone": "Test complete. The timings are in the log you can share using “Send report”.",
   "libraRemoveModel": "Delete model from device",
   "libraRemoveConfirmation": "Delete the Libra TTS model? You can download it again the next time you use a Libra voice.",
   "libraModelRemoved": "Libra TTS model deleted from this device.",

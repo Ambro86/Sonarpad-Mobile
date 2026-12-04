@@ -12,6 +12,27 @@ class AppLocalizationsUk extends AppLocalizations {
   String get libraTtsName => 'Libra TTS';
 
   @override
+  String get libraCpuChoose => 'Скільки потоків використовувати для читання?';
+
+  @override
+  String libraCpuResult(int threads, String seconds) {
+    return 'Кількість потоків: $threads, середній час: $seconds с';
+  }
+
+  @override
+  String libraCpuApplied(int threads) {
+    return 'Libra TTS тепер використовує таку кількість потоків: $threads.';
+  }
+
+  @override
+  String get libraCpuTest =>
+      'Перевірити швидкість Libra TTS з різною кількістю потоків';
+
+  @override
+  String get libraCpuTestDone =>
+      'Перевірку завершено. Час записано в журнал, яким можна поділитися, надіславши діагностику.';
+
+  @override
   String get libraRemoveModel => 'Видалити модель із пристрою';
 
   @override

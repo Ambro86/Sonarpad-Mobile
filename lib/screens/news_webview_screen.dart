@@ -2308,7 +2308,7 @@ class _NewsWebViewScreenState extends State<NewsWebViewScreen> {
       final dictionaryEntries = await _voiceDictionary.loadEntries();
       final textForChunks = _sanitizeNewsTextForEdge(text);
       final chunks = engine == 'libra'
-          ? libraUtterances(textForChunks, 14).toList()
+          ? libraReadingUtterances(textForChunks, 14).toList()
           : _tts.splitTextForStreaming(textForChunks, maxChunkChars: 650);
       await _logNewsTtsChunkPlan(
         readingToken: readingToken,

@@ -154,7 +154,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
       final dictionaryEntries = await _voiceDictionary.loadEntries();
       if (!mounted) return;
       if (engine == 'libra' && !await ensureLibraVoices(context)) return;
-      final chunks = engine == 'libra' ? libraUtterances(text, 14).toList() : _tts.splitTextForStreaming(text, maxChunkChars: 650);
+      final chunks = engine == 'libra' ? libraReadingUtterances(text, 14).toList() : _tts.splitTextForStreaming(text, maxChunkChars: 650);
       _totalChunks = chunks.length;
       debugPrint(
         'Sonarpad TTS: read requested article="${widget.article.title}" '

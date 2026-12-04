@@ -1,5 +1,10 @@
 {
   "libraTtsName": "Libra TTS",
+  "libraCpuChoose": "Hoeveel threads wil je gebruiken voor het voorlezen?",
+  "libraCpuResult": "{threads} threads, gemiddelde tijd {seconds} seconden",
+  "libraCpuApplied": "Libra TTS gebruikt voortaan {threads} threads.",
+  "libraCpuTest": "Snelheid van Libra TTS testen met verschillende aantallen threads",
+  "libraCpuTestDone": "Test voltooid. De tijden staan in het logboek dat je kunt delen door de diagnostische gegevens te verzenden.",
   "libraRemoveModel": "Model van apparaat verwijderen",
   "libraRemoveConfirmation": "Het Libra TTS-model verwijderen? Je kunt het opnieuw downloaden wanneer je een Libra-stem gebruikt.",
   "libraModelRemoved": "Het Libra TTS-model is van dit apparaat verwijderd.",
