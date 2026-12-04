@@ -491,7 +491,7 @@ class AppSettingsService {
       throw ArgumentError.value(threads, 'threads');
     }
     if (!await (await SharedPreferences.getInstance()).setInt('sonarpad_libra_threads', threads)) {
-      throw StateError('Could not save Libra thread count');
+      throw StateError('libra_thread_count_save_failed');
     }
   }
 

@@ -3,6 +3,8 @@
   "libraCpuChoose": "Hoeveel threads wil je gebruiken voor het voorlezen?",
   "libraCpuResult": "{threads} threads, gemiddelde tijd {seconds} seconden",
   "libraCpuApplied": "Libra TTS gebruikt voortaan {threads} threads.",
+  "@libraCpuResult": {"placeholders": {"threads": {"type": "int"}, "seconds": {"type": "String"}}},
+  "@libraCpuApplied": {"placeholders": {"threads": {"type": "int"}}},
   "libraCpuTest": "Snelheid van Libra TTS testen met verschillende aantallen threads",
   "libraCpuTestDone": "Test voltooid. De tijden staan in het logboek dat je kunt delen door de diagnostische gegevens te verzenden.",
   "libraRemoveModel": "Model van apparaat verwijderen",

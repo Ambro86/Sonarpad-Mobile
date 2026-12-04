@@ -3,6 +3,8 @@
   "libraCpuChoose": "Скільки потоків використовувати для читання?",
   "libraCpuResult": "Кількість потоків: {threads}, середній час: {seconds} с",
   "libraCpuApplied": "Libra TTS тепер використовує таку кількість потоків: {threads}.",
+  "@libraCpuResult": {"placeholders": {"threads": {"type": "int"}, "seconds": {"type": "String"}}},
+  "@libraCpuApplied": {"placeholders": {"threads": {"type": "int"}}},
   "libraCpuTest": "Перевірити швидкість Libra TTS з різною кількістю потоків",
   "libraCpuTestDone": "Перевірку завершено. Час записано в журнал, яким можна поділитися, надіславши діагностику.",
   "libraRemoveModel": "Видалити модель із пристрою",

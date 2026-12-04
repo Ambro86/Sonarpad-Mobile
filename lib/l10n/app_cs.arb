@@ -3,6 +3,8 @@
   "libraCpuChoose": "Kolik vláken má Libra při čtení používat?",
   "libraCpuResult": "Počet vláken: {threads}, průměrná doba {seconds} s",
   "libraCpuApplied": "Libra TTS nyní používá tento počet vláken: {threads}.",
+  "@libraCpuResult": {"placeholders": {"threads": {"type": "int"}, "seconds": {"type": "String"}}},
+  "@libraCpuApplied": {"placeholders": {"threads": {"type": "int"}}},
   "libraCpuTest": "Otestovat rychlost Libra TTS s různými počty vláken",
   "libraCpuTestDone": "Test byl dokončen. Naměřené časy jsou v protokolu, který můžete sdílet odesláním diagnostiky.",
   "libraRemoveModel": "Odstranit model ze zařízení",

@@ -3,6 +3,8 @@
   "libraCpuChoose": "¿Cuántos hilos quieres usar para la lectura?",
   "libraCpuResult": "{threads} hilos, tiempo medio de {seconds} segundos",
   "libraCpuApplied": "Libra TTS usará {threads} hilos a partir de ahora.",
+  "@libraCpuResult": {"placeholders": {"threads": {"type": "int"}, "seconds": {"type": "String"}}},
+  "@libraCpuApplied": {"placeholders": {"threads": {"type": "int"}}},
   "libraCpuTest": "Probar la velocidad de Libra TTS con distintos números de hilos",
   "libraCpuTestDone": "Prueba finalizada. Los tiempos están en el registro que puedes compartir con «Enviar informe».",
   "libraRemoveModel": "Eliminar el modelo del dispositivo",

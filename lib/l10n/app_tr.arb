@@ -3,6 +3,8 @@
   "libraCpuChoose": "Libra okuma için kaç iş parçacığı kullansın?",
   "libraCpuResult": "{threads} iş parçacığı, ortalama süre {seconds} saniye",
   "libraCpuApplied": "Libra TTS artık {threads} iş parçacığı kullanacak.",
+  "@libraCpuResult": {"placeholders": {"threads": {"type": "int"}, "seconds": {"type": "String"}}},
+  "@libraCpuApplied": {"placeholders": {"threads": {"type": "int"}}},
   "libraCpuTest": "Libra TTS hızını farklı iş parçacığı sayılarıyla test et",
   "libraCpuTestDone": "Test tamamlandı. Süreler, tanılama verilerini gönderirken paylaşabileceğiniz günlüğe kaydedildi.",
   "libraRemoveModel": "Modeli cihazdan sil",
