@@ -1,5 +1,9 @@
 {
   "libraTtsName": "Libra TTS",
+  "libraRemoveModel": "Delete model from device",
+  "libraRemoveConfirmation": "Delete the Libra TTS model? You can download it again the next time you use a Libra voice.",
+  "libraModelRemoved": "Libra TTS model deleted from this device.",
+  "libraModelBusy": "The Libra TTS model is in use. Try again when the operation is complete.",
   "libraDownloadPrompt": "Download the Libra TTS voices for offline reading? The download is 958 MB. Allow 3 GB of free space for installation.",
   "cinemaTrailerRegion": "This trailer is unavailable in your country.",
   "cinemaNoPlayableFormat": "YouTube does not offer a playable format for this trailer.",

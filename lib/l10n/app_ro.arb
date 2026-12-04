@@ -1,5 +1,9 @@
 {
   "libraTtsName": "Libra TTS",
+  "libraRemoveModel": "Șterge modelul de pe dispozitiv",
+  "libraRemoveConfirmation": "Ștergi modelul Libra TTS? Îl poți descărca din nou când folosești o voce Libra.",
+  "libraModelRemoved": "Modelul Libra TTS a fost șters de pe dispozitiv.",
+  "libraModelBusy": "Modelul Libra TTS este în uz. Încearcă din nou după încheierea operațiunii.",
   "libraDownloadPrompt": "Descarci vocile Libra TTS pentru lectură offline? Descărcarea are 958 MB. Ai nevoie de 3 GB de spațiu liber pentru instalare.",
   "cinemaTrailerRegion": "Acest trailer nu este disponibil în țara ta.",
   "cinemaNoPlayableFormat": "YouTube nu oferă un format redabil pentru acest videoclip.",

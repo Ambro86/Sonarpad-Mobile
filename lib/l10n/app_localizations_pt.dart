@@ -12,6 +12,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get libraTtsName => 'Libra TTS';
 
   @override
+  String get libraRemoveModel => 'Eliminar modelo do dispositivo';
+
+  @override
+  String get libraRemoveConfirmation =>
+      'Quer eliminar o modelo Libra TTS? Pode voltar a descarregá-lo quando usar uma voz Libra.';
+
+  @override
+  String get libraModelRemoved =>
+      'O modelo Libra TTS foi eliminado do dispositivo.';
+
+  @override
+  String get libraModelBusy =>
+      'O modelo Libra TTS está a ser utilizado. Tente novamente quando a operação terminar.';
+
+  @override
   String get libraDownloadPrompt =>
       'Transferir as vozes Libra TTS para ler sem ligação à Internet? A transferência tem 958 MB. São necessários 3 GB de espaço livre para a instalação.';
 
@@ -6300,6 +6315,21 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get libraTtsName => 'Libra TTS';
+
+  @override
+  String get libraRemoveModel => 'Excluir modelo do dispositivo';
+
+  @override
+  String get libraRemoveConfirmation =>
+      'Quer excluir o modelo do Libra TTS? Você poderá baixá-lo novamente quando usar uma voz do Libra.';
+
+  @override
+  String get libraModelRemoved =>
+      'O modelo do Libra TTS foi excluído do dispositivo.';
+
+  @override
+  String get libraModelBusy =>
+      'O modelo do Libra TTS está em uso. Tente novamente quando a operação terminar.';
 
   @override
   String get libraDownloadPrompt =>

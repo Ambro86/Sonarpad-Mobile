@@ -71,6 +71,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _geminiVoice = 'Kore';
   String _savedGeminiVoice = 'Kore';
   String _ttsEngine = 'edge';
+  bool _libraInstalled = false;
   String _systemTtsLanguage = 'it-IT';
   String? _systemTtsVoice;
   List<Map<String, String>> _systemVoices = [];
@@ -325,6 +326,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     var tvSecretCode = await _settings.getTvSecretCode();
 
     final ttsEngine = await _settings.loadTtsEngine();
+    final libraInstalled = ttsEngine == 'libra' && await LibraModel.ready();
     final sysLang = await _settings.loadSystemTtsLanguage();
     final sysVoice = await _settings.loadSystemTtsVoice();
     final autoBookmark = await _settings.isAutoBookmarkEnabled();
@@ -395,6 +397,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _geminiVoice = geminiVoice;
       _savedGeminiVoice = geminiVoice;
       _ttsEngine = ttsEngine;
+      _libraInstalled = libraInstalled;
       _savedTtsEngine = ttsEngine;
       _systemTtsLanguage = sysLang;
       _savedSystemTtsLanguage = sysLang;
@@ -820,6 +823,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _removeLibraModel() async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.libraRemoveModel),
+        content: Text(l10n.libraRemoveConfirmation),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.deleteItem)),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      final removed = await LibraModel.remove();
+      if (!mounted) return;
+      if (removed) setState(() => _libraInstalled = false);
+      showStatusMessage(context, removed ? l10n.libraModelRemoved : l10n.libraModelBusy);
+    } catch (e) {
+      await AppLogger.log('[Libra] model removal failed: $e');
+      if (mounted) showStatusMessage(context, l10n.technicalErrorGeneric);
+    }
+  }
+
   Future<void> _testVoice() async {
     if (_testingVoice) return;
     if (_ttsEngine == 'libra' && !await ensureLibraVoices(context)) return;
@@ -827,7 +855,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (_ttsEngine == 'gemini' && !await ensureGeminiTtsKey(context)) return;
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
-    setState(() => _testingVoice = true);
+    setState(() {
+      _testingVoice = true;
+      if (_ttsEngine == 'libra') _libraInstalled = true;
+    });
     try {
       await _audio.stop();
       await _flutterTts.stop();
@@ -1313,6 +1344,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _voiceChoiceSlider(id: 'libra_voice', title: l10n.ttsVoice,
               value: _libraVoice, valueLabel: _libraVoice,
               options: [for (final v in LibraModel.voices) AccessibleOption(value: v, label: v)]),
+            if (_libraInstalled)
+              AccessibleListRow(id: 'libra_remove_model', title: l10n.libraRemoveModel, kind: 'button'),
           ] else if (_ttsEngine == 'gemini') ...[
             _voiceChoiceSlider(
               id: 'gemini_language', title: l10n.ttsVoiceLanguage,
@@ -1582,7 +1615,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       // using the same native incremental updates as Create AI audio description.
       transientRowIds: const [
         'edge_multilingual_voices', 'edge_language', 'edge_voice',
-        'libra_language', 'libra_voice', 'gemini_language', 'gemini_voice', 'system_language', 'system_voice',
+        'libra_language', 'libra_voice', 'libra_remove_model', 'gemini_language', 'gemini_voice', 'system_language', 'system_voice',
         'seek_step', 'tv_secret_code', 'paste_secret_code', 'request_secret_code',
       ],
       sections: sections,
@@ -1670,6 +1703,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               await _openMultilingualEdgeVoicePicker();
               break;
             case 'test_voice': await _testVoice(); break;
+            case 'libra_remove_model': await _removeLibraModel(); break;
             case 'clear_podcast_cache': await _clearPodcastCache(); break;
             case 'sonartube_player_actions':
               await _openSonarTubePlayerActionsSettings();
@@ -1869,7 +1903,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (!mounted) return;
         if (value == 'gemini' && !await ensureGeminiTtsKey(context)) return;
         if (!mounted) return;
-        setState(() => _ttsEngine = value);
+        setState(() {
+          _ttsEngine = value;
+          if (value == 'libra') _libraInstalled = true;
+        });
         break;
       case 'edge_language':
         if (value != _languageCode) {
@@ -2159,6 +2196,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         decoration: InputDecoration(labelText: l10n.ttsVoice),
                         items: [for(final v in LibraModel.voices) DropdownMenuItem(value:v,child:Text(v))],
                         onChanged: (v) { if(v!=null) setState(()=>_libraVoice=v); }),
+                      if (_libraInstalled)
+                        TextButton(onPressed: _removeLibraModel, child: Text(l10n.libraRemoveModel)),
                     ] else ...[
                       Builder(
                         builder: (context) {

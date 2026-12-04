@@ -12,6 +12,20 @@ class AppLocalizationsUk extends AppLocalizations {
   String get libraTtsName => 'Libra TTS';
 
   @override
+  String get libraRemoveModel => 'Видалити модель із пристрою';
+
+  @override
+  String get libraRemoveConfirmation =>
+      'Видалити модель Libra TTS? Ви зможете завантажити її знову, коли скористаєтеся голосом Libra.';
+
+  @override
+  String get libraModelRemoved => 'Модель Libra TTS видалено з пристрою.';
+
+  @override
+  String get libraModelBusy =>
+      'Модель Libra TTS зараз використовується. Спробуйте ще раз після завершення операції.';
+
+  @override
   String get libraDownloadPrompt =>
       'Завантажити голоси Libra TTS для читання офлайн? Обсяг завантаження — 958 МБ. Для встановлення потрібно 3 ГБ вільного місця.';
 

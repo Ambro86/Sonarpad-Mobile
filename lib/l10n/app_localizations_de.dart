@@ -12,6 +12,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get libraTtsName => 'Libra TTS';
 
   @override
+  String get libraRemoveModel => 'Modell vom Gerät löschen';
+
+  @override
+  String get libraRemoveConfirmation =>
+      'Das Libra-TTS-Modell löschen? Wenn du eine Libra-Stimme verwendest, kannst du es erneut herunterladen.';
+
+  @override
+  String get libraModelRemoved =>
+      'Das Libra-TTS-Modell wurde vom Gerät gelöscht.';
+
+  @override
+  String get libraModelBusy =>
+      'Das Libra-TTS-Modell wird gerade verwendet. Versuche es nach Abschluss des Vorgangs erneut.';
+
+  @override
   String get libraDownloadPrompt =>
       'Libra-TTS-Stimmen zum Offline-Lesen herunterladen? Der Download ist 958 MB groß. Für die Installation sind 3 GB freier Speicherplatz erforderlich.';
 

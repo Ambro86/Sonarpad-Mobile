@@ -1,5 +1,9 @@
 {
   "libraTtsName": "Libra TTS",
+  "libraRemoveModel": "Excluir modelo do dispositivo",
+  "libraRemoveConfirmation": "Quer excluir o modelo do Libra TTS? Você poderá baixá-lo novamente quando usar uma voz do Libra.",
+  "libraModelRemoved": "O modelo do Libra TTS foi excluído do dispositivo.",
+  "libraModelBusy": "O modelo do Libra TTS está em uso. Tente novamente quando a operação terminar.",
   "libraDownloadPrompt": "Baixar as vozes do Libra TTS para ler sem internet? O download tem 958 MB. Reserve 3 GB de espaço livre para a instalação.",
   "cinemaTrailerRegion": "Este trailer não está disponível no seu país.",
   "cinemaNoPlayableFormat": "O YouTube não oferece um formato reproduzível para este trailer.",

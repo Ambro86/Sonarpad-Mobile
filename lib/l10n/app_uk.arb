@@ -1,5 +1,9 @@
 {
   "libraTtsName": "Libra TTS",
+  "libraRemoveModel": "Видалити модель із пристрою",
+  "libraRemoveConfirmation": "Видалити модель Libra TTS? Ви зможете завантажити її знову, коли скористаєтеся голосом Libra.",
+  "libraModelRemoved": "Модель Libra TTS видалено з пристрою.",
+  "libraModelBusy": "Модель Libra TTS зараз використовується. Спробуйте ще раз після завершення операції.",
   "libraDownloadPrompt": "Завантажити голоси Libra TTS для читання офлайн? Обсяг завантаження — 958 МБ. Для встановлення потрібно 3 ГБ вільного місця.",
   "cinemaTrailerRegion": "Цей трейлер недоступний у вашій країні.",
   "cinemaNoPlayableFormat": "На YouTube немає формату, у якому можна відтворити цей трейлер.",

@@ -7,9 +7,11 @@ import 'package:crypto/crypto.dart';
 
 import '../services/app_cache_service.dart';
 import '../utils/app_logger.dart';
+import 'libra_native.dart';
 
 class LibraModel {
   static Future<bool> Function()? requestInstallation;
+  static Future<bool>? _removal;
   static const voices = [
     'Nina',
     'Sofia',
@@ -59,6 +61,7 @@ class LibraModel {
     '${(await AppCacheService.directory("libra")).path}/fp32-4a7835ad-v1',
   );
   static Future<bool> ready() async {
+    await _removal;
     final dir = await directory();
     if (!await File('${dir.path}/complete').exists()) return false;
     for (final entry in _files.entries) {
@@ -66,6 +69,23 @@ class LibraModel {
         return false;
       }
     }
+    return true;
+  }
+
+  static Future<bool> remove() =>
+      _removal ??= _remove().whenComplete(() => _removal = null);
+
+  static Future<bool> _remove() async {
+    final dir = await directory();
+    if (LibraInstall._active != null || !LibraWorker.releaseIfIdle()) {
+      return false;
+    }
+    // Invalidate the installation before yielding. A speech request may have
+    // passed ready() but not yet handed its text to the worker.
+    final marker = File('${dir.path}/complete');
+    if (marker.existsSync()) marker.deleteSync();
+    if (await dir.exists()) await dir.delete(recursive: true);
+    await AppLogger.log('[Libra] model removed');
     return true;
   }
 
@@ -86,7 +106,8 @@ class LibraInstall {
     if (_cancelled) throw StateError('cancelled');
   }
 
-  Future<void> run(void Function(double) progress) {
+  Future<void> run(void Function(double) progress) async {
+    await LibraModel._removal;
     return _active ??= _install(progress).whenComplete(() {
       _active = null;
     });

@@ -128,6 +128,30 @@ abstract class AppLocalizations {
   /// **'Libra TTS'**
   String get libraTtsName;
 
+  /// No description provided for @libraRemoveModel.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina modello dal dispositivo'**
+  String get libraRemoveModel;
+
+  /// No description provided for @libraRemoveConfirmation.
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi eliminare il modello di Libra TTS? Potrai scaricarlo di nuovo quando userai una voce Libra.'**
+  String get libraRemoveConfirmation;
+
+  /// No description provided for @libraModelRemoved.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello di Libra TTS eliminato dal dispositivo.'**
+  String get libraModelRemoved;
+
+  /// No description provided for @libraModelBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Il modello di Libra TTS è in uso. Riprova al termine dell’operazione.'**
+  String get libraModelBusy;
+
   /// No description provided for @libraDownloadPrompt.
   ///
   /// In it, this message translates to:

@@ -12,6 +12,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get libraTtsName => 'Libra TTS';
 
   @override
+  String get libraRemoveModel => 'Modeli cihazdan sil';
+
+  @override
+  String get libraRemoveConfirmation =>
+      'Libra TTS modeli silinsin mi? Bir Libra sesi kullandığınızda modeli yeniden indirebilirsiniz.';
+
+  @override
+  String get libraModelRemoved => 'Libra TTS modeli cihazdan silindi.';
+
+  @override
+  String get libraModelBusy =>
+      'Libra TTS modeli kullanımda. İşlem tamamlandığında tekrar deneyin.';
+
+  @override
   String get libraDownloadPrompt =>
       'Çevrimdışı okuma için Libra TTS sesleri indirilsin mi? İndirme boyutu 958 MB. Kurulum için 3 GB boş alan gerekir.';
 

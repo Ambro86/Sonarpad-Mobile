@@ -12,6 +12,20 @@ class AppLocalizationsCs extends AppLocalizations {
   String get libraTtsName => 'Libra TTS';
 
   @override
+  String get libraRemoveModel => 'Odstranit model ze zařízení';
+
+  @override
+  String get libraRemoveConfirmation =>
+      'Chcete odstranit model Libra TTS? Při příštím použití hlasu Libra jej můžete znovu stáhnout.';
+
+  @override
+  String get libraModelRemoved => 'Model Libra TTS byl ze zařízení odstraněn.';
+
+  @override
+  String get libraModelBusy =>
+      'Model Libra TTS se právě používá. Zkuste to znovu po dokončení operace.';
+
+  @override
   String get libraDownloadPrompt =>
       'Stáhnout hlasy Libra TTS pro čtení bez připojení? Stahuje se 958 MB. K instalaci potřebujete 3 GB volného místa.';
 

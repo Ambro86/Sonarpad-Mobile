@@ -109,28 +109,33 @@ int sample(const Ort::Value &logits, uint32_t seed, int frame, int group,
 
 struct Model {
   Ort::Env env{ORT_LOGGING_LEVEL_WARNING, "Libra"};
-  static Ort::SessionOptions options(int threads, bool reuseBuffers = false) {
+  enum class Stage { Talker, Predictor, Decoder };
+  static Ort::SessionOptions options(int threads, Stage stage) {
     Ort::SessionOptions o;
     o.SetIntraOpNumThreads(threads);
     o.SetInterOpNumThreads(1);
-    // The predictor runs 16 times per frame with a bounded cache of 16 steps.
-    // Reuse its small working buffers. Keep the larger graphs memory-mapped
-    // without retaining their peak temporary allocations.
-    if (!reuseBuffers)
+    // Both the predictor (16 steps) and decoder (up to 8 frames) have
+    // bounded working sets. The talker's cache grows with the utterance.
+    if (stage == Stage::Talker)
       o.DisableCpuMemArena();
     o.DisableMemPattern();
     // Let workers poll briefly between successive matrix operations.
     o.AddConfigEntry("session.intra_op.allow_spinning", "1");
-    o.AddConfigEntry("session.disable_prepacking", "1");
+    // Only one session runs at a time. Stop its workers polling when Run
+    // returns so they do not compete with the next stage.
+    o.AddConfigEntry("session.force_spinning_stop", "1");
+    o.AddConfigEntry("session.disable_prepacking",
+                     stage == Stage::Predictor ? "0" : "1");
     o.SetGraphOptimizationLevel(ORT_ENABLE_BASIC);
     return o;
   }
   Graph talker, predictor, decoder;
   std::vector<int16_t> pcm;
   Model(const std::string &dir, int threads)
-      : talker(env, dir + "/talker.onnx", options(threads)),
-        predictor(env, dir + "/predictor.onnx", options(threads, true)),
-        decoder(env, dir + "/decoder.onnx", options(threads)) {}
+      : talker(env, dir + "/talker.onnx", options(threads, Stage::Talker)),
+        predictor(env, dir + "/predictor.onnx",
+                  options(threads, Stage::Predictor)),
+        decoder(env, dir + "/decoder.onnx", options(threads, Stage::Decoder)) {}
 
   void render(const int64_t *text, int length, int voice, int language,
               int limit, uint32_t seed, const char *cancel) {

@@ -13,6 +13,7 @@ import 'sonartube_audio_track_player_test.dart' show PlayerTestAudioPlatform;
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
 import 'package:sonarpad_mobile_starter/screens/settings_screen.dart';
 import 'package:sonarpad_mobile_starter/services/app_settings_service.dart';
+import 'package:sonarpad_mobile_starter/tts/libra_model.dart';
 import 'package:sonarpad_mobile_starter/widgets/universal_accessible_view.dart';
 
 class _Paths extends PathProviderPlatform {
@@ -137,6 +138,56 @@ void main() {
         final l10n = AppLocalizations.of(
           tester.element(find.byType(SettingsScreen)),
         );
+        const fixture = String.fromEnvironment('LIBRA_MODEL_TEST_DIR');
+        if (fixture.isNotEmpty && !homeExit) {
+          final model = await tester.runAsync(() async {
+            final directory = await LibraModel.directory();
+            await directory.create();
+            for (final file in Directory(fixture).listSync().whereType<File>()) {
+              await file.copy('${directory.path}/${file.uri.pathSegments.last}');
+            }
+            await File('${directory.path}/complete').writeAsString(LibraModel.digest);
+            expect(await LibraModel.ready(), isTrue);
+            await row('tts_engine').onValueChanged!(3);
+            return directory;
+          });
+          await tester.pumpAndSettle();
+          expect(row('libra_remove_model').title, l10n.libraRemoveModel);
+          expect(row('libra_remove_model').kind, 'button');
+          for (final confirm in [false, true]) {
+            currentList().onEvent!(const AccessibleListEvent(
+              id: 'libra_remove_model', type: 'activate',
+            ));
+            await tester.pumpAndSettle();
+            expect(find.text(l10n.libraRemoveConfirmation), findsOneWidget);
+            await tester.tap(find.text(confirm ? l10n.deleteItem : l10n.cancel).last);
+            await tester.pumpAndSettle();
+            if (confirm) {
+              for (var i = 0; i < 100; i++) {
+                if (!currentList().sections.expand((s) => s.rows).any((r) => r.id == 'libra_remove_model')) break;
+                await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+                await tester.pump(const Duration(milliseconds: 20));
+              }
+            }
+            await tester.runAsync(() async {
+              expect(await LibraModel.ready(), !confirm);
+              expect(await model!.exists(), !confirm);
+            });
+            await tester.pumpAndSettle();
+          }
+          expect(row('tts_engine').value, 'libra');
+          expect(currentList().sections.expand((s) => s.rows).map((r) => r.id),
+              isNot(contains('libra_remove_model')));
+          currentList().onEvent!(const AccessibleListEvent(id: 'test_voice', type: 'activate'));
+          for (var i = 0; i < 50 && find.text(l10n.libraDownloadPrompt).evaluate().isEmpty; i++) {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+            await tester.pump(const Duration(milliseconds: 20));
+          }
+          expect(find.text(l10n.libraDownloadPrompt), findsOneWidget);
+          await tester.tap(find.text(l10n.cancel).last);
+          await tester.pumpAndSettle();
+          await choose('tts_engine', 0);
+        }
         final initialTheme = row('theme');
         final initialTemperature = row('temperature_unit');
         for (final theme in [1.0, 2.0, 0.0]) {

@@ -12,6 +12,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get libraTtsName => 'Libra TTS';
 
   @override
+  String get libraRemoveModel => 'Supprimer le modèle de l’appareil';
+
+  @override
+  String get libraRemoveConfirmation =>
+      'Supprimer le modèle de Libra TTS ? Vous pourrez le télécharger à nouveau en utilisant une voix Libra.';
+
+  @override
+  String get libraModelRemoved =>
+      'Le modèle de Libra TTS a été supprimé de l’appareil.';
+
+  @override
+  String get libraModelBusy =>
+      'Le modèle de Libra TTS est en cours d’utilisation. Réessayez à la fin de l’opération.';
+
+  @override
   String get libraDownloadPrompt =>
       'Télécharger les voix Libra TTS pour la lecture hors connexion ? Le téléchargement fait 958 Mo. Prévoyez 3 Go d’espace libre pour l’installation.';
 

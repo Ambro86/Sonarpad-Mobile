@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -28,6 +29,7 @@ void main() {
           text: 'Ciao, questa è una prova.',
           voice: await settings.loadTtsVoice(),
         );
+        watch.stop();
         addTearDown(() => file.delete());
         final pcm = (await file.readAsBytes()).buffer.asByteData();
         final length = pcm.getUint32(40, Endian.little);
@@ -43,8 +45,12 @@ void main() {
         );
         final duration = await player.setFilePath(file.path);
         expect(duration!.inMilliseconds, greaterThan(500));
+        final digest = sha256.convert(
+          Uint8List.view(pcm.buffer, pcm.offsetInBytes + 44, length),
+        );
         debugPrint(
-          'LIBRA_TEST $voice: ${duration.inMilliseconds} ms audio, ${watch.elapsedMilliseconds} ms synthesis',
+          'LIBRA_TEST $voice: ${duration.inMilliseconds} ms audio, '
+          '${watch.elapsedMilliseconds} ms synthesis, PCM SHA-256 $digest',
         );
         final completed = player.processingStateStream.firstWhere(
           (state) => state == ProcessingState.completed,

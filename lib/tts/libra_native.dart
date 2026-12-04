@@ -207,10 +207,7 @@ class LibraWorker {
           job.completeError(StateError(error));
         }
         if (_jobs.isEmpty) {
-          _idle = Timer(const Duration(seconds: 45), () async {
-            if (identical(_current, this)) _current = null;
-            (await _ready.future).send(null);
-          });
+          _idle = Timer(const Duration(seconds: 45), _closeWhenIdle);
         }
         return;
       }
@@ -226,6 +223,20 @@ class LibraWorker {
     );
   }
 
+  void _closeWhenIdle() {
+    _idle?.cancel();
+    if (identical(_current, this)) _current = null;
+    _ready.future.then((port) => port.send(null));
+  }
+
+  static bool releaseIfIdle() {
+    final worker = _current;
+    if (worker == null) return true;
+    if (!worker._ready.isCompleted || worker._jobs.isNotEmpty) return false;
+    worker._closeWhenIdle();
+    return true;
+  }
+
   static Future<void> synthesize(
     String directory,
     String text,
@@ -233,6 +244,9 @@ class LibraWorker {
     String language,
     String path,
   ) async {
+    if (!File('$directory/complete').existsSync()) {
+      throw StateError('AUDIO_DESCRIPTION_CANCELLED');
+    }
     final worker = _current ??= LibraWorker._();
     worker._idle?.cancel();
     final port = await worker._ready.future;

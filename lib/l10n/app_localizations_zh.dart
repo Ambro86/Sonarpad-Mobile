@@ -12,6 +12,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraTtsName => 'Libra TTS';
 
   @override
+  String get libraRemoveModel => '从设备中删除模型';
+
+  @override
+  String get libraRemoveConfirmation =>
+      '要删除 Libra TTS 模型吗？下次使用 Libra 语音时可以重新下载。';
+
+  @override
+  String get libraModelRemoved => '已从设备中删除 Libra TTS 模型。';
+
+  @override
+  String get libraModelBusy => 'Libra TTS 模型正在使用中。请在操作完成后重试。';
+
+  @override
   String get libraDownloadPrompt =>
       '要下载 Libra TTS 语音以离线朗读吗？下载大小为 958 MB，安装需要 3 GB 可用空间。';
 
@@ -6025,6 +6038,19 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get libraTtsName => 'Libra TTS';
+
+  @override
+  String get libraRemoveModel => '从设备中删除模型';
+
+  @override
+  String get libraRemoveConfirmation =>
+      '要删除 Libra TTS 模型吗？下次使用 Libra 语音时可以重新下载。';
+
+  @override
+  String get libraModelRemoved => '已从设备中删除 Libra TTS 模型。';
+
+  @override
+  String get libraModelBusy => 'Libra TTS 模型正在使用中。请在操作完成后重试。';
 
   @override
   String get libraDownloadPrompt =>
