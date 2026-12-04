@@ -2758,10 +2758,11 @@ class SonarTubeService {
         if (_clientToken.isNotEmpty) 'X-Sonarpad-Route-Token': _clientToken,
       },
     );
+    Never failHttp() => throw Exception('HTTP ${response.statusCode}');
     final httpError = response.statusCode < 200 || response.statusCode >= 300;
     final resolving = query.containsKey('url') && query['format'] == 'json';
     if (httpError && !(resolving && const {404, 502}.contains(response.statusCode))) {
-      throw Exception('HTTP ${response.statusCode}');
+      failHttp();
     }
     Object? decoded;
     try {
@@ -2778,7 +2779,7 @@ class SonarTubeService {
         throw _NoPlayableFormat(_strings.cinemaNoPlayableFormat);
       }
     }
-    if (httpError) throw Exception('HTTP ${response.statusCode}');
+    if (httpError) failHttp();
     if (decoded is! Map) {
       throw FormatException(_strings.sonarTubeServiceInvalidResponse);
     }

@@ -4,6 +4,14 @@
   "convertMediaVideoQuality": "Calitate video",
   "convertMediaOriginalQuality": "Calitate originală",
   "sonarTubeScheduledVideoUnavailable": "{schedule}. Videoclipul nu este disponibil momentan.",
+  "@sonarTubeScheduledVideoUnavailable": {
+    "description": "Availability notice after the localized premiere schedule supplied by YouTube.",
+    "placeholders": {
+      "schedule": {
+        "type": "String"
+      }
+    }
+  },
   "filterByLetter": "Filtrează după inițială",
   "sonarpadAudiodescriptionsSearchLabel": "Caută descrieri audio Sonarpad",
   "goToPreviousFile": "Mergi la fișierul anterior",

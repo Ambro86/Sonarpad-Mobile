@@ -4,6 +4,14 @@
   "convertMediaVideoQuality": "视频质量",
   "convertMediaOriginalQuality": "原始质量",
   "sonarTubeScheduledVideoUnavailable": "{schedule}。此视频暂时无法播放。",
+  "@sonarTubeScheduledVideoUnavailable": {
+    "description": "Availability notice after the localized premiere schedule supplied by YouTube.",
+    "placeholders": {
+      "schedule": {
+        "type": "String"
+      }
+    }
+  },
   "filterByLetter": "按首字母筛选",
   "sonarpadAudiodescriptionsSearchLabel": "搜索 Sonarpad 音频描述",
   "goToPreviousFile": "转到上一个文件",

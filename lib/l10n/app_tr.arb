@@ -4,6 +4,14 @@
   "convertMediaVideoQuality": "Video kalitesi",
   "convertMediaOriginalQuality": "Özgün kalite",
   "sonarTubeScheduledVideoUnavailable": "{schedule}. Video şu anda kullanılamıyor.",
+  "@sonarTubeScheduledVideoUnavailable": {
+    "description": "Availability notice after the localized premiere schedule supplied by YouTube.",
+    "placeholders": {
+      "schedule": {
+        "type": "String"
+      }
+    }
+  },
   "filterByLetter": "Baş harfe göre filtrele",
   "sonarpadAudiodescriptionsSearchLabel": "Sonarpad sesli betimlemelerini ara",
   "goToPreviousFile": "Önceki dosyaya git",

@@ -4,6 +4,14 @@
   "convertMediaVideoQuality": "Videoqualität",
   "convertMediaOriginalQuality": "Originalqualität",
   "sonarTubeScheduledVideoUnavailable": "{schedule}. Dieses Video ist derzeit nicht verfügbar.",
+  "@sonarTubeScheduledVideoUnavailable": {
+    "description": "Availability notice after the localized premiere schedule supplied by YouTube.",
+    "placeholders": {
+      "schedule": {
+        "type": "String"
+      }
+    }
+  },
   "filterByLetter": "Nach Anfangsbuchstaben filtern",
   "sonarpadAudiodescriptionsSearchLabel": "Sonarpad-Audiodeskriptionen suchen",
   "goToPreviousFile": "Zur vorherigen Datei",

@@ -4,6 +4,14 @@
   "convertMediaVideoQuality": "Videokwaliteit",
   "convertMediaOriginalQuality": "Oorspronkelijke kwaliteit",
   "sonarTubeScheduledVideoUnavailable": "{schedule}. Deze video is momenteel niet beschikbaar.",
+  "@sonarTubeScheduledVideoUnavailable": {
+    "description": "Availability notice after the localized premiere schedule supplied by YouTube.",
+    "placeholders": {
+      "schedule": {
+        "type": "String"
+      }
+    }
+  },
   "filterByLetter": "Filteren op beginletter",
   "sonarpadAudiodescriptionsSearchLabel": "Zoeken naar audiodescripties van Sonarpad",
   "goToPreviousFile": "Ga naar het vorige bestand",

@@ -4,6 +4,14 @@
   "convertMediaVideoQuality": "Kvalita videa",
   "convertMediaOriginalQuality": "Původní kvalita",
   "sonarTubeScheduledVideoUnavailable": "{schedule}. Video zatím není k dispozici.",
+  "@sonarTubeScheduledVideoUnavailable": {
+    "description": "Availability notice after the localized premiere schedule supplied by YouTube.",
+    "placeholders": {
+      "schedule": {
+        "type": "String"
+      }
+    }
+  },
   "filterByLetter": "Filtrovat podle písmene",
   "sonarpadAudiodescriptionsSearchLabel": "Hledat audiopopisy Sonarpad",
   "goToPreviousFile": "Přejít na předchozí soubor",

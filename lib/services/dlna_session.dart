@@ -219,7 +219,7 @@ class DlnaSession implements RemoteMediaSession {
         ?.innerText;
     if (fault == '714' || fault == '704') throw DlnaFormatException();
     if (response.statusCode != 200 || fault != null) {
-      throw StateError('DLNA $name HTTP ${response.statusCode} code=$fault');
+      throw HttpException('$name:${response.statusCode}:$fault');
     }
     return elements.firstWhere((e) => e.name.local == '${name}Response');
   }
@@ -313,7 +313,7 @@ class DlnaSession implements RemoteMediaSession {
       if (_closed) throw StateError('Closed');
       final state = await _action(device.transport, 'GetTransportInfo');
       if (_field(state, 'CurrentTransportState') == 'PLAYING') break;
-      if (attempt == 7) throw StateError('DLNA playback unconfirmed');
+      if (attempt == 7) throw StateError('dlna_playback_unconfirmed');
       await Future<void>.delayed(const Duration(milliseconds: 500));
     }
     final rendering = device.rendering;

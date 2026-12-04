@@ -4,6 +4,14 @@
   "convertMediaVideoQuality": "Якість відео",
   "convertMediaOriginalQuality": "Початкова якість",
   "sonarTubeScheduledVideoUnavailable": "{schedule}. Наразі це відео недоступне.",
+  "@sonarTubeScheduledVideoUnavailable": {
+    "description": "Availability notice after the localized premiere schedule supplied by YouTube.",
+    "placeholders": {
+      "schedule": {
+        "type": "String"
+      }
+    }
+  },
   "filterByLetter": "Фільтрувати за першою літерою",
   "sonarpadAudiodescriptionsSearchLabel": "Шукати аудіоописи Sonarpad",
   "goToPreviousFile": "Перейти до попереднього файлу",

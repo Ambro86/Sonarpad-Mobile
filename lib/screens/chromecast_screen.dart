@@ -105,8 +105,9 @@ class _ChromecastScreenState extends State<ChromecastScreen>
   Future<void> _airPlay() async {
     await showDialog<void>(
       context: context,
+      barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text('AirPlay'),
+        title: Text(AppLocalizations.of(context).castAirPlay),
         content: const SizedBox(height: 64, child: UiKitView(viewType: 'sonarpad/airplay')),
         actions: [TextButton(onPressed: () => Navigator.pop(context),
           child: Text(MaterialLocalizations.of(context).closeButtonLabel))],
