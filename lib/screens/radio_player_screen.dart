@@ -109,7 +109,11 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     try {
       message = await request.recognize(widget.station.streamUrl) ?? l10n.radioSongNoMatch;
     } catch (error) {
-      AppLogger.log('Radio recognition: ${error is PlatformException ? error.code : error.runtimeType}');
+      final details = error is PlatformException ? error.details : null;
+      final native = details is Map ? details['native'] : null;
+      final cause = details is Map ? details['cause'] : null;
+      AppLogger.log('Radio recognition: ${error is PlatformException ? error.code : error.runtimeType}'
+          '${native == null ? '' : ' native=$native'}${cause == null ? '' : ' cause=$cause'}');
       message = l10n.radioSongFailed;
     }
     if (!mounted || !identical(_songRequest, request)) return;

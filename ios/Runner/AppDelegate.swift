@@ -67,7 +67,16 @@ private final class RadioSongMatcher: NSObject, FlutterPlugin, SHSessionDelegate
 
   func session(_ session: SHSession, didNotFindMatchFor signature: SHSignature, error: Error?) {
     DispatchQueue.main.async {
-      self.finish(session, error.map { FlutterError(code: "catalog_error", message: $0.localizedDescription, details: nil) })
+      guard let error = error else {
+        self.finish(session, nil)
+        return
+      }
+      let native = error as NSError
+      var details = ["native": "\(native.domain)/\(native.code)"]
+      if let cause = native.userInfo[NSUnderlyingErrorKey] as? NSError {
+        details["cause"] = "\(cause.domain)/\(cause.code)"
+      }
+      self.finish(session, FlutterError(code: "catalog_error", message: native.localizedDescription, details: details))
     }
   }
 }
