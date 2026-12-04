@@ -9,6 +9,9 @@ class AppLocalizationsPl extends AppLocalizations {
   AppLocalizationsPl([String locale = 'pl']) : super(locale);
 
   @override
+  String get libraTtsName => 'Libra TTS';
+
+  @override
   String get libraDownloadPrompt =>
       'Pobrać głosy Libra TTS do czytania offline? Rozmiar pobieranych danych to 958 MB. Instalacja wymaga 3 GB wolnego miejsca.';
 

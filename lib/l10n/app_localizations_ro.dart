@@ -9,6 +9,9 @@ class AppLocalizationsRo extends AppLocalizations {
   AppLocalizationsRo([String locale = 'ro']) : super(locale);
 
   @override
+  String get libraTtsName => 'Libra TTS';
+
+  @override
   String get libraDownloadPrompt =>
       'Descarci vocile Libra TTS pentru lectură offline? Descărcarea are 958 MB. Ai nevoie de 3 GB de spațiu liber pentru instalare.';
 

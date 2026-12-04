@@ -9,6 +9,9 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get libraTtsName => 'Libra TTS';
+
+  @override
   String get libraDownloadPrompt =>
       'De Libra TTS-stemmen downloaden om offline te lezen? De download is 958 MB. Voor de installatie is 3 GB vrije ruimte nodig.';
 

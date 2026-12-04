@@ -24,6 +24,7 @@ void main() {
 
     const intentionalShared = <String>{
       'appTitle',
+      'libraTtsName',
       'sonarTubeTitle',
       'convertMediaFormat',
       'importFromWikipedia',

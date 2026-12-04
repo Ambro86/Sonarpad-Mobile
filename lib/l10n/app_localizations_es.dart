@@ -9,6 +9,9 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get libraTtsName => 'Libra TTS';
+
+  @override
   String get libraDownloadPrompt =>
       '¿Descargar las voces de Libra TTS para leer sin conexión? La descarga ocupa 958 MB. Se necesitan 3 GB libres para la instalación.';
 

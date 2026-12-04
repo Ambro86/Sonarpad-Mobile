@@ -9,6 +9,9 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
+  String get libraTtsName => 'Libra TTS';
+
+  @override
   String get libraDownloadPrompt =>
       'Завантажити голоси Libra TTS для читання офлайн? Обсяг завантаження — 958 МБ. Для встановлення потрібно 3 ГБ вільного місця.';
 

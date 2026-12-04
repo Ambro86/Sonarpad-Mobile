@@ -1261,14 +1261,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: l10n.settingsReadingEngine,
 
             value: _ttsEngine,
-            valueLabel: _ttsEngine == 'libra' ? 'Libra TTS' : _ttsEngine == 'gemini' ? 'Gemini' : _ttsEngine == 'edge'
+            valueLabel: _ttsEngine == 'libra' ? l10n.libraTtsName : _ttsEngine == 'gemini' ? 'Gemini' : _ttsEngine == 'edge'
                 ? l10n.settingsEdgeTtsQuality
                 : l10n.settingsSystemVoices,
             options: [
               AccessibleOption(value: 'edge', label: l10n.settingsEdgeTtsQuality),
               AccessibleOption(value: 'system', label: l10n.settingsSystemVoices),
               const AccessibleOption(value: 'gemini', label: 'Gemini'),
-              const AccessibleOption(value: 'libra', label: 'Libra TTS'),
+              AccessibleOption(value: 'libra', label: l10n.libraTtsName),
             ],
           ),
           if (_ttsEngine == 'edge') ...[
@@ -2097,7 +2097,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         DropdownMenuItem(
                             value: 'system',
                             child: Text(l10n.settingsSystemVoices)),
-                        const DropdownMenuItem(value: 'libra', child: Text('Libra TTS')),
+                        DropdownMenuItem(value: 'libra', child: Text(l10n.libraTtsName)),
                       ],
                       onChanged: (value) {
                         if (value == null) return;

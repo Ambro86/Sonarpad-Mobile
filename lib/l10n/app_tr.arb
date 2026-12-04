@@ -1,4 +1,5 @@
 {
+  "libraTtsName": "Libra TTS",
   "libraDownloadPrompt": "Çevrimdışı okuma için Libra TTS sesleri indirilsin mi? İndirme boyutu 958 MB. Kurulum için 3 GB boş alan gerekir.",
   "cinemaTrailerRegion": "Bu fragman ülkenizde kullanılamıyor.",
   "cinemaNoPlayableFormat": "YouTube bu fragman için oynatılabilir bir biçim sunmuyor.",

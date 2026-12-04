@@ -9,6 +9,9 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get libraTtsName => 'Libra TTS';
+
+  @override
   String get libraDownloadPrompt =>
       '要下载 Libra TTS 语音以离线朗读吗？下载大小为 958 MB，安装需要 3 GB 可用空间。';
 
@@ -6019,6 +6022,9 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, as used in China (`zh_CN`).
 class AppLocalizationsZhCn extends AppLocalizationsZh {
   AppLocalizationsZhCn() : super('zh_CN');
+
+  @override
+  String get libraTtsName => 'Libra TTS';
 
   @override
   String get libraDownloadPrompt =>

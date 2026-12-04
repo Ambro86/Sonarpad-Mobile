@@ -1,4 +1,5 @@
 {
+  "libraTtsName": "Libra TTS",
   "libraDownloadPrompt": "Libra-TTS-Stimmen zum Offline-Lesen herunterladen? Der Download ist 958 MB groß. Für die Installation sind 3 GB freier Speicherplatz erforderlich.",
   "cinemaTrailerRegion": "Dieser Trailer ist in deinem Land nicht verfügbar.",
   "cinemaNoPlayableFormat": "YouTube bietet diesen Trailer in keinem abspielbaren Format an.",

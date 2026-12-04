@@ -122,6 +122,12 @@ abstract class AppLocalizations {
     Locale('zh', 'CN'),
   ];
 
+  /// No description provided for @libraTtsName.
+  ///
+  /// In it, this message translates to:
+  /// **'Libra TTS'**
+  String get libraTtsName;
+
   /// No description provided for @libraDownloadPrompt.
   ///
   /// In it, this message translates to:

@@ -1,4 +1,5 @@
 {
+  "libraTtsName": "Libra TTS",
   "libraDownloadPrompt": "要下载 Libra TTS 语音以离线朗读吗？下载大小为 958 MB，安装需要 3 GB 可用空间。",
   "cinemaTrailerRegion": "此预告片在你所在的国家或地区不可用。",
   "cinemaNoPlayableFormat": "YouTube 没有为此预告片提供可播放的格式。",

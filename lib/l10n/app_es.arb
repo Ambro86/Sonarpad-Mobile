@@ -1,4 +1,5 @@
 {
+  "libraTtsName": "Libra TTS",
   "libraDownloadPrompt": "¿Descargar las voces de Libra TTS para leer sin conexión? La descarga ocupa 958 MB. Se necesitan 3 GB libres para la instalación.",
   "cinemaTrailerRegion": "Este tráiler no está disponible en tu país.",
   "cinemaNoPlayableFormat": "YouTube no ofrece un formato reproducible para este tráiler.",

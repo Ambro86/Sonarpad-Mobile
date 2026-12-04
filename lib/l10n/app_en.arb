@@ -1,4 +1,5 @@
 {
+  "libraTtsName": "Libra TTS",
   "libraDownloadPrompt": "Download the Libra TTS voices for offline reading? The download is 958 MB. Allow 3 GB of free space for installation.",
   "cinemaTrailerRegion": "This trailer is unavailable in your country.",
   "cinemaNoPlayableFormat": "YouTube does not offer a playable format for this trailer.",

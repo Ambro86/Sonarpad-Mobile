@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import '../tts/libra_model.dart';
 import '../utils/app_logger.dart';
@@ -72,10 +73,13 @@ class _DownloadState extends State<_DownloadDialog> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final percent = NumberFormat.percentPattern(
+      l.localeName,
+    ).format(_percentage / 100);
     return PopScope(
       canPop: _install == null,
       child: AlertDialog(
-        title: const Text('Libra TTS'),
+        title: Text(l.libraTtsName),
         content: _install == null
             ? Text(_failed ? l.technicalErrorGeneric : l.libraDownloadPrompt)
             : Column(
@@ -84,9 +88,9 @@ class _DownloadState extends State<_DownloadDialog> {
                   LinearProgressIndicator(
                     value: _percentage / 100,
                     semanticsLabel: l.download,
-                    semanticsValue: '$_percentage%',
+                    semanticsValue: percent,
                   ),
-                  Text('$_percentage%'),
+                  ExcludeSemantics(child: Text(percent)),
                 ],
               ),
         actions: [

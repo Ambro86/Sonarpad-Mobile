@@ -1,4 +1,5 @@
 {
+  "libraTtsName": "Libra TTS",
   "libraDownloadPrompt": "Завантажити голоси Libra TTS для читання офлайн? Обсяг завантаження — 958 МБ. Для встановлення потрібно 3 ГБ вільного місця.",
   "cinemaTrailerRegion": "Цей трейлер недоступний у вашій країні.",
   "cinemaNoPlayableFormat": "На YouTube немає формату, у якому можна відтворити цей трейлер.",
