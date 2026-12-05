@@ -1119,13 +1119,13 @@ class _AudioDescriptionProjectEditorScreenState
                       title: strings.engine,
                       kind: 'picker',
                       value: _ttsEngine,
-                      valueLabel: _ttsEngine == 'libra' ? l10n.libraTtsName : _ttsEngine == 'gemini' ? 'Gemini' : _ttsEngine == 'system' ? strings.system : strings.edge,
+                      valueLabel: _ttsEngine == 'libra' ? l10n.libraExportEngine : _ttsEngine == 'gemini' ? 'Gemini' : _ttsEngine == 'system' ? strings.system : strings.edge,
                       enabled: !_running,
                       options: [
                         AccessibleOption(value: 'edge', label: strings.edge),
                         AccessibleOption(value: 'system', label: strings.system),
                         const AccessibleOption(value: 'gemini', label: 'Gemini'),
-                        AccessibleOption(value: 'libra', label: l10n.libraTtsName),
+                        AccessibleOption(value: 'libra', label: l10n.libraExportEngine),
                       ],
                     ),
                     if (_ttsEngine == 'edge') ...[

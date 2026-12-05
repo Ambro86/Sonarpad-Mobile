@@ -535,9 +535,6 @@ class SonarpadPhotoLibraryImportPlugin: NSObject, FlutterPlugin, PHPickerViewCon
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LibraMetalProbe") {
-      LibraMetalProbe.register(with: registrar)
-    }
     engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadAirPlay")?.register(AirPlayPickerFactory(), withId: "sonarpad/airplay")
     if #available(iOS 15.0, *), let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RadioSongMatcher") {
       RadioSongMatcher.register(with: registrar)

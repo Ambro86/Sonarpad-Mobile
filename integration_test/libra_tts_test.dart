@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -10,7 +12,9 @@ import 'package:sonarpad_mobile_starter/screens/libra_reading_test_dialog.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:sonarpad_mobile_starter/services/app_settings_service.dart';
+import 'package:sonarpad_mobile_starter/services/ai_audiodescription_service.dart';
 import 'package:sonarpad_mobile_starter/services/audiobook_export_service.dart';
+import 'package:sonarpad_mobile_starter/services/audiobook_voice.dart';
 import 'package:sonarpad_mobile_starter/tts/edge_tts_bridge.dart';
 import 'package:sonarpad_mobile_starter/tts/libra_model.dart';
 import 'package:sonarpad_mobile_starter/tts/libra_native.dart';
@@ -22,6 +26,49 @@ import 'package:sonarpad_mobile_starter/utils/app_logger.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('Libra fits a real audio description before dialogue', (_) async {
+    if (!await LibraModel.ready()) await LibraInstall().run((_) {});
+    const text = 'Ciao, questa è una prova.';
+    final service = AiAudioDescriptionService();
+    Future<AudioDescriptionProjectPreview> preview(double gap) =>
+        service.previewProjectDescription(
+          index: 0, text: text,
+          project: AudioDescriptionEditableProject(
+            projectPath: '', createdAtUtc: '', updatedAtUtc: '', sourcePath: '',
+            outputMp3Path: '', sourceDurationSec: 20, outputDurationSec: 20,
+            languageCode: 'it', verbosity: 'standard', allowExtendedPauses: false,
+            recognizeCharacters: false, recognizeScreenText: false, geminiModel: '',
+            ttsEngine: 'libra', ttsVoice: 'libra:Nina', systemLanguage: 'it-IT',
+            systemVoice: null, edgeLanguage: 'it-IT', ttsSpeed: 1, ttsPitch: 1,
+            duckingDb: -12, fadeMs: 150, excludedDescriptions: const [],
+            protectedIntervals: [AudioDescriptionProjectInterval(startSec: gap, endSec: 20)],
+            descriptions: const [AudioDescriptionProjectItem(
+              id: 1, text: text, originalText: text, renderedText: text, modified: false,
+              geminiStartSec: 0, visualEvidenceTimeSec: 0, sourceStartSec: 0,
+              outputStartSec: 0, outputEndSec: 0, ttsDurationSec: 0,
+              extendedPause: false, extendedPauseDurationSec: 0,
+              duckStartSec: null, duckEndSec: null,
+            )],
+          ),
+        );
+    final normal = await preview(18);
+    addTearDown(() async {
+      final file = File(normal.path);
+      if (await file.exists()) await file.delete();
+    });
+    expect(normal.durationSec, greaterThan(1));
+    expect(normal.ttsSpeedOverride, isNull);
+    final gap = normal.durationSec / 1.17;
+    final fitted = await preview(gap);
+    expect(fitted.ttsSpeedOverride, 1.20);
+    expect(fitted.durationSec, lessThanOrEqualTo(gap + 0.010));
+    debugPrint('Libra Nina: normal=${normal.durationSec}s gap=${gap}s '
+        'fitted=${fitted.durationSec}s speed=${fitted.ttsSpeedOverride}');
+    await expectLater(preview(normal.durationSec / 2),
+        throwsA(isA<AudioDescriptionProjectTooLongException>()));
+  }, skip: !const bool.fromEnvironment('LIBRA_DEVICE_TEST'),
+    timeout: const Timeout(Duration(minutes: 5)));
+
   testWidgets(
     'installs FP32 Libra, synthesizes Italian and plays it locally',
     (_) async {
@@ -29,7 +76,6 @@ void main() {
       expect(await LibraModel.ready(), isTrue);
       final bridge = EdgeTtsBridge();
       final settings = AppSettingsService();
-      await settings.saveTtsEngine('libra');
       for (final voice in ['Nina', 'Omar']) {
         await settings.saveLibraSettings(voice, 'it');
         final player = AudioPlayer();
@@ -37,7 +83,7 @@ void main() {
         final watch = Stopwatch()..start();
         final file = await bridge.speakToFile(
           text: 'Ciao, questa è una prova.',
-          voice: await settings.loadTtsVoice(),
+          voice: 'libra:$voice',
         );
         watch.stop();
         addTearDown(() => file.delete());
@@ -95,6 +141,7 @@ void main() {
         greaterThan(100),
       );
       final book = await AudiobookExportService().export(
+        selection: await AudiobookVoice.defaults(settings, 'libra'),
         text: 'Prima frase. Seconda frase.',
         title: 'Libra offline',
         outputDirectory: adjusted.parent.path,
@@ -104,6 +151,23 @@ void main() {
       final duration = await player.setFilePath(book.path);
       expect(duration!.inMilliseconds, greaterThan(1000));
       debugPrint('LIBRA_TEST MP3: ${duration.inMilliseconds} ms');
+      const muted = AudiobookVoice(engine: 'libra', voice: 'libra:Nina',
+          language: 'it', pitch: 1.2, volume: 0);
+      await muted.save();
+      final m4b = await AudiobookExportService().export(
+        text: 'Una breve prova.', title: 'Volume Libra', outputDirectory: adjusted.parent.path,
+        format: AudiobookExportFormat.m4b,
+      );
+      addTearDown(() => m4b.delete());
+      final pcmFile = File('${m4b.path}.pcm');
+      addTearDown(() => pcmFile.delete());
+      final session = await FFmpegKit.executeWithArguments(['-y', '-i', m4b.path,
+        '-f', 's16le', pcmFile.path]);
+      expect(ReturnCode.isSuccess(await session.getReturnCode()), isTrue);
+      final samples = await pcmFile.readAsBytes();
+      expect(samples.length, greaterThan(24000));
+      expect(samples.every((byte) => byte == 0), isTrue);
+
     },
     skip: !const bool.fromEnvironment('LIBRA_DEVICE_TEST'),
     timeout: const Timeout(Duration(minutes: 30)),
@@ -318,7 +382,7 @@ void main() {
     timeout: const Timeout(Duration(minutes: 25)),
   );
   testWidgets(
-    'iPhone queues one complete synthesized WAV per utterance',
+    'mobile queues one complete synthesized WAV per utterance',
     (_) async {
       if (!await LibraModel.ready()) await LibraInstall().run((_) {});
       final settings = AppSettingsService();
@@ -331,18 +395,26 @@ void main() {
           'Libra whole utterance test ${DateTime.now().microsecondsSinceEpoch}';
       await AppLogger.log(marker);
       final spoken = <int>[];
-      await playLibraReading(
-        sentences: libraTestArticle.indexed,
-        tts: EdgeTtsBridge(),
-        audio: player,
-        voice: 'libra:Nina',
-        title: 'Notizie',
-        playlist: true,
-        active: () => true,
-        paused: () => false,
-        onStarted: spoken.add,
-      );
+      final probe = LibraReadingProbe(player);
+      final pass = 'whole-${LibraWorker.readAheadLimit}';
+      try {
+        await playLibraReading(
+          sentences: libraTestArticle.indexed,
+          tts: EdgeTtsBridge(),
+          audio: player,
+          voice: 'libra:Nina',
+          title: 'Notizie',
+          playlist: true,
+          active: () => true,
+          paused: () => false,
+          onStarted: spoken.add,
+          probe: probe,
+        );
+      } finally {
+        await probe.finish(pass, completed: spoken.length == libraTestArticle.length);
+      }
       final log = (await AppLogger.readLogs()).split(marker).last;
+      debugPrint(log.split('\n').lastWhere((line) => line.contains('readingTest pass=$pass ')));
       final ready = {
         for (final m in RegExp(
           r'request=([\w-]+) ready elapsedMs=\d+ bytes=(\d+)',
@@ -362,7 +434,6 @@ void main() {
       }
       expect(ready, isEmpty);
     },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     skip: !const bool.fromEnvironment('LIBRA_DEVICE_TEST'),
     timeout: const Timeout(Duration(minutes: 8)),
   );

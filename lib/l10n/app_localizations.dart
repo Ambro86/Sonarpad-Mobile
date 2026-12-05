@@ -122,18 +122,6 @@ abstract class AppLocalizations {
     Locale('zh', 'CN'),
   ];
 
-  /// No description provided for @libraUseGpuReading.
-  ///
-  /// In it, this message translates to:
-  /// **'Usa Libra TTS con la GPU per leggere documenti e notizie'**
-  String get libraUseGpuReading;
-
-  /// No description provided for @libraGpuProbe.
-  ///
-  /// In it, this message translates to:
-  /// **'Confronta CPU e GPU su un calcolo di Libra'**
-  String get libraGpuProbe;
-
   /// No description provided for @libraReadingTest.
   ///
   /// In it, this message translates to:
@@ -145,6 +133,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nina leggerà due volte lo stesso breve notiziario in italiano. Puoi interrompere la prova con Stop. I tempi saranno salvati nella diagnostica.'**
   String get libraReadingTestInfo;
+
+  /// No description provided for @libraExportEngine.
+  ///
+  /// In it, this message translates to:
+  /// **'Libra TTS. Voce di qualità, generata interamente sul dispositivo. La generazione può richiedere del tempo.'**
+  String get libraExportEngine;
 
   /// No description provided for @libraTtsName.
   ///
@@ -185,7 +179,7 @@ abstract class AppLocalizations {
   /// No description provided for @libraRemoveModel.
   ///
   /// In it, this message translates to:
-  /// **'Elimina modello dal dispositivo'**
+  /// **'Rimuovi il modello Libra TTS dal dispositivo'**
   String get libraRemoveModel;
 
   /// No description provided for @libraRemoveConfirmation.
@@ -209,7 +203,7 @@ abstract class AppLocalizations {
   /// No description provided for @libraDownloadPrompt.
   ///
   /// In it, this message translates to:
-  /// **'Vuoi scaricare le voci di Libra TTS per leggere anche senza connessione? Il download è di 958 MB. Per l’installazione servono 3 GB liberi.'**
+  /// **'Vuoi scaricare le voci di Libra TTS per audiolibri e audiodescrizioni? Il download è di 958 MB. Per l’installazione servono 3 GB liberi.'**
   String get libraDownloadPrompt;
 
   /// No description provided for @cinemaTrailerRegion.

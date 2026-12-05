@@ -1,3 +1,4 @@
+import 'audiobook_voice.dart';
 import '../tts/libra_model.dart';
 import '../tts/gemini_tts_bridge.dart';
 import 'dart:async';
@@ -7,6 +8,8 @@ import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:uuid/uuid.dart';
 import 'protected_wakelock.dart';
 
 import '../tts/edge_tts_bridge.dart';
@@ -41,8 +44,7 @@ enum AudiobookExportProgressStage {
   finalizing,
 }
 
-/// Esporta un documento testuale come audiolibro usando il motore TTS scelto
-/// nelle impostazioni di Sonarpad.
+/// Esporta un documento usando la voce scelta per l'audiolibro.
 ///
 /// - Edge TTS: genera direttamente MP3 per ogni blocco e poi unisce/ricodifica.
 /// - TTS di sistema: prova a usare synthesizeToFile di flutter_tts; i file
@@ -76,6 +78,7 @@ class AudiobookExportService {
     required String title,
     required String outputDirectory,
     required AudiobookExportFormat format,
+    AudiobookVoice? selection,
     String fileNameSuffix = 'audiobook',
     AudiobookExportProgressCallback? onProgress,
   }) async {
@@ -89,7 +92,8 @@ class AudiobookExportService {
       'textLength=${text.length} output="${output.path}"',
     );
 
-    final engine = await _settings.loadTtsEngine();
+    final selected = selection ?? await AudiobookVoice.load(_settings);
+    final engine = selected.engine;
     final normalizedText = engine == 'edge'
         ? EdgeTtsText.audiobook(_normalizeText(text)) : _normalizeText(text);
     if (normalizedText.trim().isEmpty) {
@@ -107,7 +111,7 @@ class AudiobookExportService {
     }
 
     final speed = await _settings.loadTtsSpeed();
-    final pitch = await _settings.loadTtsPitch();
+    final pitch = selected.pitch;
     final dictionaryEntries = await _voiceDictionary.loadEntries();
     await AppLogger.log(
       'Audiobook export: settings engine=$engine speed=$speed pitch=$pitch '
@@ -123,8 +127,8 @@ class AudiobookExportService {
       ),
     );
 
-    final voiceSignature = await _voiceSignature(
-      engine: engine,
+    final voiceSignature = _voiceSignature(
+      selected: selected,
       speed: speed,
       pitch: pitch,
       dictionaryEntries: dictionaryEntries,
@@ -145,17 +149,19 @@ class AudiobookExportService {
       if (engine == 'system') {
         generatedFiles.addAll(
           await _generateSystemChunks(
+            selected: selected,
             chunks: chunks,
             dictionaryEntries: dictionaryEntries,
             tempDir: jobDir,
             speed: speed,
-            pitch: pitch,
             onProgress: onProgress,
           ),
         );
       } else {
         generatedFiles.addAll(
           await _generateEdgeChunks(
+            selected: selected,
+            speed: speed,
             chunks: chunks,
             dictionaryEntries: dictionaryEntries,
             tempDir: jobDir,
@@ -168,6 +174,7 @@ class AudiobookExportService {
         'Audiobook export: generatedFiles=${generatedFiles.length}, merge start',
       );
       await _mergeAudioFiles(
+        volume: selected.volume,
         inputFiles: generatedFiles,
         output: output,
         title: cleanTitle,
@@ -210,12 +217,14 @@ class AudiobookExportService {
   }
 
   Future<List<File>> _generateEdgeChunks({
+    required AudiobookVoice selected,
+    required double speed,
     required List<String> chunks,
     required List<VoiceDictionaryEntry> dictionaryEntries,
     required Directory tempDir,
     AudiobookExportProgressCallback? onProgress,
   }) async {
-    final voice = await _settings.loadTtsVoice();
+    final voice = selected.voice;
     await AppLogger.log('Audiobook export Edge: voice=$voice');
     final files = <File>[];
     var completed = 0;
@@ -264,6 +273,10 @@ class AudiobookExportService {
           final file = await _edgeTts.speakToFile(
             text: (GeminiTtsBridge.voices.contains(voice) || LibraModel.isVoice(voice)) ? textToSpeak : EdgeTtsText.audiobook(textToSpeak),
             voice: voice,
+            pitch: selected.pitch,
+            speed: speed,
+            geminiLanguage: selected.language,
+            libraLanguage: selected.language,
           );
           try {
             await file.copy(target.path);
@@ -303,18 +316,12 @@ class AudiobookExportService {
     return files;
   }
 
-  Future<List<File>> _generateSystemChunks({
-    required List<String> chunks,
-    required List<VoiceDictionaryEntry> dictionaryEntries,
-    required Directory tempDir,
-    required double speed,
-    required double pitch,
-    AudiobookExportProgressCallback? onProgress,
-  }) async {
-    final language = await _settings.loadSystemTtsLanguage();
-    final voice = await _settings.loadSystemTtsVoice();
+  Future<void> _configureSystem(AudiobookVoice selected, double speed) async {
+    final pitch = selected.pitch;
+    final language = selected.language;
+    final voice = selected.voice;
     await AppLogger.log(
-      'Audiobook export system: configure language=$language voice=${voice ?? 'default'} '
+      'Audiobook export system: configure language=$language voice=$voice '
       'speed=$speed pitch=$pitch platform=${Platform.operatingSystem}',
     );
 
@@ -322,12 +329,44 @@ class AudiobookExportService {
     await _flutterTts.setSpeechRate(speed * 0.5);
     await _flutterTts.setPitch(pitch);
     await _flutterTts.setVolume(1.0);
-    if (voice != null && voice.trim().isNotEmpty) {
+    if (voice.trim().isNotEmpty) {
       await _flutterTts.setVoice({'name': voice, 'locale': language});
     } else {
       await _flutterTts.setLanguage(language);
     }
+  }
 
+  /// Generate a short sample using the same parameters as exported chunks.
+  Future<File> preview(AudiobookVoice selected, String text) async {
+    final speed = await _settings.loadTtsSpeed();
+    if (selected.engine != 'system') {
+      return _edgeTts.speakToFile(
+        text: text, voice: selected.voice, speed: speed, pitch: selected.pitch,
+        geminiLanguage: selected.language, libraLanguage: selected.language,
+      );
+    }
+    await _configureSystem(selected, speed);
+    final directory = await getTemporaryDirectory();
+    final file = File(p.join(directory.path,
+        'sonarpad_voice_preview_${const Uuid().v4()}.${Platform.isIOS ? 'caf' : 'wav'}'));
+    try {
+      await _synthesizeSystemChunkToFile(text, file);
+      return file;
+    } catch (_) {
+      if (await file.exists()) await file.delete();
+      rethrow;
+    }
+  }
+
+  Future<List<File>> _generateSystemChunks({
+    required AudiobookVoice selected,
+    required List<String> chunks,
+    required List<VoiceDictionaryEntry> dictionaryEntries,
+    required Directory tempDir,
+    required double speed,
+    AudiobookExportProgressCallback? onProgress,
+  }) async {
+    await _configureSystem(selected, speed);
     final files = <File>[];
     final tempExtension = Platform.isIOS ? 'caf' : 'wav';
 
@@ -522,6 +561,7 @@ class AudiobookExportService {
   }
 
   Future<void> _mergeAudioFiles({
+    required double volume,
     required List<File> inputFiles,
     required File output,
     required String title,
@@ -548,6 +588,7 @@ class AudiobookExportService {
       '-i',
       listFile.path,
       '-vn',
+      if (volume != 1) ...['-af', 'volume=$volume'],
       '-metadata',
       'title=$title',
       if (format == AudiobookExportFormat.mp3) ...[
@@ -688,23 +729,18 @@ class AudiobookExportService {
     }
   }
 
-  Future<String> _voiceSignature({
-    required String engine,
+  String _voiceSignature({
+    required AudiobookVoice selected,
     required double speed,
     required double pitch,
     required List<VoiceDictionaryEntry> dictionaryEntries,
-  }) async {
-    String voicePart;
-    if (engine == 'system') {
-      final language = await _settings.loadSystemTtsLanguage();
-      final voice = await _settings.loadSystemTtsVoice();
-      voicePart = 'system|$language|${voice ?? 'default'}';
-    } else {
-      final voice = await _settings.loadTtsVoice();
-      voicePart = '$engine|$voice';
-      if (engine == 'libra') voicePart += '|${await _settings.loadLibraLanguage()}';
-      if (engine == 'gemini') voicePart += '|${await _settings.loadGeminiTtsLanguage()}';
-    }
+  }) {
+    final engine = selected.engine;
+    final voice = selected.voice;
+    final language = selected.language;
+    var voicePart = '$engine|$voice';
+    if (engine == 'system') voicePart = 'system|$language|${voice.isEmpty ? 'default' : voice}';
+    if (engine == 'libra' || engine == 'gemini') voicePart += '|$language';
     final dictionaryPart = dictionaryEntries
         .map((entry) => '${entry.original}\t${entry.replacement}\t${entry.matchCase}')
         .join('\n');

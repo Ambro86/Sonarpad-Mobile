@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/services/app_settings_service.dart';
 import 'package:sonarpad_mobile_starter/tts/libra_model.dart';
+import 'package:sonarpad_mobile_starter/services/audiobook_voice.dart';
 import 'package:sonarpad_mobile_starter/tts/libra_pcm_playback.dart';
 import 'package:sonarpad_mobile_starter/tts/libra_text.dart';
 
@@ -64,8 +65,13 @@ void main() {
     final settings = AppSettingsService();
     final edge = await settings.loadTtsVoice();
     await settings.saveLibraSettings('Sofia', 'it');
-    await settings.saveTtsEngine('libra');
+    await settings.saveTtsEngine('libra'); // Simulate an older installation.
+    expect(await settings.loadTtsEngine(), 'libra');
     expect(await settings.loadTtsVoice(), 'libra:Sofia');
+    final export = await AudiobookVoice.defaults(settings, 'libra');
+    expect(export.voice, 'libra:Sofia');
+    await export.save();
+    expect((await AudiobookVoice.load(settings)).voice, 'libra:Sofia');
     expect(await settings.loadLibraLanguage(), 'it');
     expect(
       LibraModel.voices.where((v) => LibraModel.isVoice('libra:$v')),

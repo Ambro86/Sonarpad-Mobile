@@ -9,18 +9,15 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
-  String get libraUseGpuReading =>
-      'Libra TTS met de GPU gebruiken om documenten en nieuws voor te lezen';
-
-  @override
-  String get libraGpuProbe => 'CPU en GPU vergelijken bij een Libra-berekening';
-
-  @override
   String get libraReadingTest => 'Lezen met Libra TTS testen';
 
   @override
   String get libraReadingTestInfo =>
       'Nina leest twee keer hetzelfde korte nieuwsbericht in het Italiaans voor. Je kunt de test op elk moment stoppen. De tijden worden opgeslagen in het diagnoselogboek.';
+
+  @override
+  String get libraExportEngine =>
+      'Libra TTS. Een hoogwaardige stem die volledig op je apparaat wordt gegenereerd. Dit kan even duren.';
 
   @override
   String get libraTtsName => 'Libra TTS';
@@ -48,7 +45,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Test voltooid. De tijden staan in het logboek dat je kunt delen door de diagnostische gegevens te verzenden.';
 
   @override
-  String get libraRemoveModel => 'Model van apparaat verwijderen';
+  String get libraRemoveModel => 'Libra TTS-model van dit apparaat verwijderen';
 
   @override
   String get libraRemoveConfirmation =>
@@ -64,7 +61,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get libraDownloadPrompt =>
-      'De Libra TTS-stemmen downloaden om offline te lezen? De download is 958 MB. Voor de installatie is 3 GB vrije ruimte nodig.';
+      'De Libra TTS-stemmen downloaden voor luisterboeken en audiodescripties? De download is 958 MB. Voor de installatie is 3 GB vrije ruimte nodig.';
 
   @override
   String get cinemaTrailerRegion =>

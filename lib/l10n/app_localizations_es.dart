@@ -9,18 +9,15 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get libraUseGpuReading =>
-      'Usar Libra TTS con la GPU para leer documentos y noticias';
-
-  @override
-  String get libraGpuProbe => 'Comparar la CPU y la GPU en un cálculo de Libra';
-
-  @override
   String get libraReadingTest => 'Probar la lectura con Libra TTS';
 
   @override
   String get libraReadingTestInfo =>
       'Nina leerá dos veces el mismo boletín breve en italiano. Puedes detener la prueba en cualquier momento. Los tiempos se guardarán en el diagnóstico.';
+
+  @override
+  String get libraExportEngine =>
+      'Libra TTS. Voz de calidad generada por completo en el dispositivo. La generación puede tardar.';
 
   @override
   String get libraTtsName => 'Libra TTS';
@@ -47,7 +44,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Prueba finalizada. Los tiempos están en el registro que puedes compartir con «Enviar informe».';
 
   @override
-  String get libraRemoveModel => 'Eliminar el modelo del dispositivo';
+  String get libraRemoveModel =>
+      'Eliminar el modelo de Libra TTS del dispositivo';
 
   @override
   String get libraRemoveConfirmation =>
@@ -63,7 +61,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get libraDownloadPrompt =>
-      '¿Descargar las voces de Libra TTS para leer sin conexión? La descarga ocupa 958 MB. Se necesitan 3 GB libres para la instalación.';
+      '¿Descargar las voces de Libra TTS para audiolibros y audiodescripciones? La descarga ocupa 958 MB. Se necesitan 3 GB libres para la instalación.';
 
   @override
   String get cinemaTrailerRegion =>

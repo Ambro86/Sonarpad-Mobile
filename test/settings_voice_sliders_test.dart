@@ -14,7 +14,6 @@ import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
 import 'package:sonarpad_mobile_starter/screens/settings_screen.dart';
 import 'package:sonarpad_mobile_starter/services/app_settings_service.dart';
 import 'package:sonarpad_mobile_starter/tts/libra_model.dart';
-import 'package:sonarpad_mobile_starter/tts/libra_metal_reading.dart';
 import 'package:sonarpad_mobile_starter/widgets/universal_accessible_view.dart';
 
 class _Paths extends PathProviderPlatform {
@@ -46,6 +45,7 @@ void main() {
         configureAccessibleRendererRuntime(useFlutterOnIos: true);
         SharedPreferences.setMockInitialValues({
           'ad_mobile_gemini_api_key': 'test-key',
+          'sonarpad_tts_engine': 'libra',
         });
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           const MethodChannel('com.ryanheise.audio_session'),
@@ -139,6 +139,13 @@ void main() {
         final l10n = AppLocalizations.of(
           tester.element(find.byType(SettingsScreen)),
         );
+        expect(row('tts_engine').value, 'libra');
+        expect(row('libra_voice').options.map((v) => v.label), LibraModel.voices);
+        await choose('libra_voice', 1);
+        await choose('libra_language', 1);
+        expect(row('libra_voice').value, 'Sofia');
+        expect(row('libra_language').value, 'en');
+        await choose('tts_engine', 0);
         const fixture = String.fromEnvironment('LIBRA_MODEL_TEST_DIR');
         if (fixture.isNotEmpty && !homeExit) {
           final model = await tester.runAsync(() async {
@@ -149,78 +156,17 @@ void main() {
             }
             await File('${directory.path}/complete').writeAsString(LibraModel.digest);
             expect(await LibraModel.ready(), isTrue);
-            await row('tts_engine').onValueChanged!(3);
             return directory;
           });
+          nav.currentState!.pop();
           await tester.pumpAndSettle();
-          expect(row('libra_reading_test').title, l10n.libraReadingTest);
-          currentList().onEvent!(const AccessibleListEvent(
-            id: 'libra_reading_test', type: 'activate',
-          ));
-          await tester.pumpAndSettle();
-          expect(find.text(l10n.libraReadingTestInfo), findsOneWidget);
-          final gpuButton = find.widgetWithText(TextButton, l10n.libraGpuProbe);
-          if (platform == TargetPlatform.iOS) {
-            const channel = MethodChannel('sonarpad/libra_metal_probe');
-            final messenger = tester.binding.defaultBinaryMessenger;
-            var failProbe = true;
-            messenger.setMockMethodCallHandler(channel, (call) async {
-              expect(call.method, 'compare');
-              expect(call.arguments, '${model!.path}/predictor.weights');
-              if (failProbe) return {'failure': 'Metal command unavailable'};
-              return {'cpuMs': 1.3, 'gpuMs': 0.6};
-            });
-            try {
-              await tester.tap(gpuButton);
-              final failed = find.text(l10n.technicalErrorGeneric);
-              for (var i = 0; i < 100 && failed.evaluate().isEmpty; i++) {
-                await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-                await tester.pump(const Duration(milliseconds: 20));
-              }
-              expect(failed, findsOneWidget);
-              expect(find.text(l10n.libraUseGpuReading), findsNothing);
-              await tester.tap(find.text(l10n.ok).last);
-              await tester.pumpAndSettle();
-              failProbe = false;
-              currentList().onEvent!(const AccessibleListEvent(
-                id: 'libra_reading_test', type: 'activate',
-              ));
-              await tester.pumpAndSettle();
-              await tester.tap(gpuButton);
-              final result = find.textContaining('CPU 1.300 ms\nGPU 0.600 ms');
-              for (var i = 0; i < 100 && result.evaluate().isEmpty; i++) {
-                await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-                await tester.pump(const Duration(milliseconds: 20));
-              }
-              await tester.pumpAndSettle();
-              expect(result, findsOneWidget);
-              final choice = find.widgetWithText(SwitchListTile, l10n.libraUseGpuReading);
-              expect(tester.widget<SwitchListTile>(choice).value, isFalse);
-              await tester.ensureVisible(choice);
-              await tester.tap(choice);
-              await tester.pumpAndSettle();
-              final prefs = await SharedPreferences.getInstance();
-              expect(prefs.getBool(LibraMetalReading.enabledKey), isTrue);
-              await tester.tap(find.text(l10n.ok).last);
-              await tester.pumpAndSettle();
-              currentList().onEvent!(const AccessibleListEvent(
-                id: 'libra_reading_test', type: 'activate',
-              ));
-              await tester.pumpAndSettle();
-              expect(tester.widget<SwitchListTile>(choice).value, isTrue);
-              await tester.tap(choice);
-              await tester.pumpAndSettle();
-              expect(prefs.getBool(LibraMetalReading.enabledKey), isFalse);
-              await tester.tap(find.text(l10n.cancel).last);
-            } finally {
-              messenger.setMockMethodCallHandler(channel, null);
-            }
-          } else {
-            expect(gpuButton, findsNothing);
-            await tester.tap(find.text(l10n.cancel).last);
+          await open();
+          expect(row('tts_engine').options, hasLength(4));
+          for (final engine in [3.0, 1.0, 2.0, 0.0]) {
+            await choose('tts_engine', engine);
+            expect(row('libra_remove_model').title, l10n.libraRemoveModel);
+            expect(find.text(l10n.libraDownloadPrompt), findsNothing);
           }
-          await tester.pumpAndSettle();
-          expect(row('libra_remove_model').title, l10n.libraRemoveModel);
           expect(row('libra_remove_model').kind, 'button');
           expect(currentList().sections.expand((section) => section.rows)
               .any((row) => row.id == 'libra_cpu_test'), isFalse);
@@ -245,18 +191,7 @@ void main() {
             });
             await tester.pumpAndSettle();
           }
-          expect(row('tts_engine').value, 'libra');
-          expect(currentList().sections.expand((s) => s.rows).map((r) => r.id),
-              isNot(contains('libra_remove_model')));
-          currentList().onEvent!(const AccessibleListEvent(id: 'test_voice', type: 'activate'));
-          for (var i = 0; i < 50 && find.text(l10n.libraDownloadPrompt).evaluate().isEmpty; i++) {
-            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-            await tester.pump(const Duration(milliseconds: 20));
-          }
-          expect(find.text(l10n.libraDownloadPrompt), findsOneWidget);
-          await tester.tap(find.text(l10n.cancel).last);
-          await tester.pumpAndSettle();
-          await choose('tts_engine', 0);
+          expect(row('tts_engine').value, 'edge');
         }
         final initialTheme = row('theme');
         final initialTemperature = row('temperature_unit');
@@ -324,7 +259,7 @@ void main() {
         await choose('tts_engine', 2);
         expect(row('gemini_voice').value, chosenVoice);
         expect(row('gemini_language').value, chosenLanguage);
-        expect(await AppSettingsService().loadTtsEngine(), 'edge');
+        expect(await AppSettingsService().loadTtsEngine(), 'libra');
         Future<void> leave() async {
           if (homeExit) {
             final back = tester.widget<SonarpadBackSemantics>(
@@ -342,7 +277,7 @@ void main() {
         await tester.tap(find.text(l10n.annulla));
         await tester.pumpAndSettle();
         expect(row('tts_engine').value, 'gemini');
-        expect(await AppSettingsService().loadTtsEngine(), 'edge');
+        expect(await AppSettingsService().loadTtsEngine(), 'libra');
         await leave();
         await tester.runAsync(() async {
           await tester.tap(find.text(l10n.saveSettings).last);

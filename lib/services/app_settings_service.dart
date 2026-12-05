@@ -638,7 +638,8 @@ class AppSettingsService {
 
   Future<String> loadTtsEngine() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_ttsEngineKey) ?? 'edge';
+    final engine = prefs.getString(_ttsEngineKey);
+    return engine == 'system' || engine == 'gemini' || engine == 'libra' ? engine! : 'edge';
   }
 
   Future<void> saveTtsEngine(String engine) => CollectionStorage.run(() async {

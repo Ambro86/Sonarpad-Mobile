@@ -9,17 +9,14 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get libraUseGpuReading => '使用 GPU 通过 Libra TTS 朗读文档和新闻';
-
-  @override
-  String get libraGpuProbe => '比较 CPU 和 GPU 在 Libra 计算中的性能';
-
-  @override
   String get libraReadingTest => '测试 Libra TTS 朗读';
 
   @override
   String get libraReadingTestInfo =>
       'Nina 会用意大利语朗读同一则简短新闻两遍。你可以随时停止测试。耗时将保存到诊断日志中。';
+
+  @override
+  String get libraExportEngine => 'Libra TTS。高质量语音完全在设备上生成，可能需要一些时间。';
 
   @override
   String get libraTtsName => 'Libra TTS';
@@ -44,7 +41,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraCpuTestDone => '测试完成。耗时已记录在日志中，可通过发送诊断信息分享。';
 
   @override
-  String get libraRemoveModel => '从设备中删除模型';
+  String get libraRemoveModel => '从设备中移除 Libra TTS 模型';
 
   @override
   String get libraRemoveConfirmation =>
@@ -58,7 +55,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get libraDownloadPrompt =>
-      '要下载 Libra TTS 语音以离线朗读吗？下载大小为 958 MB，安装需要 3 GB 可用空间。';
+      '要下载用于有声书和口述影像的 Libra TTS 语音吗？下载大小为 958 MB，安装需要 3 GB 可用空间。';
 
   @override
   String get cinemaTrailerRegion => '此预告片在你所在的国家或地区不可用。';
@@ -6072,17 +6069,14 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   AppLocalizationsZhCn() : super('zh_CN');
 
   @override
-  String get libraUseGpuReading => '使用 GPU 通过 Libra TTS 朗读文档和新闻';
-
-  @override
-  String get libraGpuProbe => '比较 CPU 和 GPU 在 Libra 计算中的性能';
-
-  @override
   String get libraReadingTest => '测试 Libra TTS 朗读';
 
   @override
   String get libraReadingTestInfo =>
       'Nina 会用意大利语朗读同一则简短新闻两遍。你可以随时停止测试。耗时将保存到诊断日志中。';
+
+  @override
+  String get libraExportEngine => 'Libra TTS。高质量语音完全在设备上生成，可能需要一些时间。';
 
   @override
   String get libraTtsName => 'Libra TTS';
@@ -6107,7 +6101,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get libraCpuTestDone => '测试完成。耗时已记录在日志中，可通过发送诊断信息分享。';
 
   @override
-  String get libraRemoveModel => '从设备中删除模型';
+  String get libraRemoveModel => '从设备中移除 Libra TTS 模型';
 
   @override
   String get libraRemoveConfirmation =>
@@ -6121,7 +6115,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get libraDownloadPrompt =>
-      '要下载 Libra TTS 语音以离线朗读吗？下载大小为 958 MB，安装需要 3 GB 可用空间。';
+      '要下载用于有声书和口述影像的 Libra TTS 语音吗？下载大小为 958 MB，安装需要 3 GB 可用空间。';
 
   @override
   String get cinemaTrailerRegion => '此预告片在你所在的国家或地区不可用。';

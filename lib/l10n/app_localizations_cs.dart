@@ -9,18 +9,15 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
-  String get libraUseGpuReading =>
-      'Používat GPU s Libra TTS ke čtení dokumentů a zpráv';
-
-  @override
-  String get libraGpuProbe => 'Porovnat CPU a GPU při výpočtu modelu Libra';
-
-  @override
   String get libraReadingTest => 'Vyzkoušet čtení pomocí Libra TTS';
 
   @override
   String get libraReadingTestInfo =>
       'Nina dvakrát přečte stejnou krátkou zprávu v italštině. Test můžete kdykoli zastavit. Časy se uloží do diagnostiky.';
+
+  @override
+  String get libraExportEngine =>
+      'Libra TTS. Kvalitní hlas vytvářený přímo v zařízení. Generování může chvíli trvat.';
 
   @override
   String get libraTtsName => 'Libra TTS';
@@ -47,7 +44,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'Test byl dokončen. Naměřené časy jsou v protokolu, který můžete sdílet odesláním diagnostiky.';
 
   @override
-  String get libraRemoveModel => 'Odstranit model ze zařízení';
+  String get libraRemoveModel => 'Odstranit model Libra TTS ze zařízení';
 
   @override
   String get libraRemoveConfirmation =>
@@ -62,7 +59,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get libraDownloadPrompt =>
-      'Stáhnout hlasy Libra TTS pro čtení bez připojení? Stahuje se 958 MB. K instalaci potřebujete 3 GB volného místa.';
+      'Stáhnout hlasy Libra TTS pro audioknihy a audiopopisy? Stahuje se 958 MB. K instalaci potřebujete 3 GB volného místa.';
 
   @override
   String get cinemaTrailerRegion =>

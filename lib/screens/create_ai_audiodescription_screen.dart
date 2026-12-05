@@ -2183,7 +2183,7 @@ class _CreateAiAudiodescriptionScreenState
                       id: 'tts_engine',
                       title: l10n.settingsReadingEngine,
                       value: _ttsEngine,
-                      valueLabel: _ttsEngine == 'libra' ? l10n.libraTtsName : _ttsEngine == 'gemini' ? 'Gemini' : _ttsEngine == 'system'
+                      valueLabel: _ttsEngine == 'libra' ? l10n.libraExportEngine : _ttsEngine == 'gemini' ? 'Gemini' : _ttsEngine == 'system'
                           ? l10n.settingsSystemVoices
                           : l10n.settingsEdgeTtsQuality,
                       enabled: !_running,
@@ -2197,7 +2197,7 @@ class _CreateAiAudiodescriptionScreenState
                           label: l10n.settingsSystemVoices,
                         ),
                         const AccessibleOption(value: 'gemini', label: 'Gemini'),
-                        AccessibleOption(value: 'libra', label: l10n.libraTtsName),
+                        AccessibleOption(value: 'libra', label: l10n.libraExportEngine),
                       ],
                     ),
                     if (_ttsEngine == 'edge') ...[

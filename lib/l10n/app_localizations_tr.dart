@@ -9,19 +9,15 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
-  String get libraUseGpuReading =>
-      'Belgeleri ve haberleri okurken Libra TTS ile GPU kullan';
-
-  @override
-  String get libraGpuProbe =>
-      'Bir Libra hesaplamasında CPU ve GPU’yu karşılaştır';
-
-  @override
   String get libraReadingTest => 'Libra TTS ile okumayı test et';
 
   @override
   String get libraReadingTestInfo =>
       'Nina aynı kısa haber bültenini İtalyanca olarak iki kez okuyacak. Testi istediğiniz zaman durdurabilirsiniz. Süreler tanılama günlüğüne kaydedilecek.';
+
+  @override
+  String get libraExportEngine =>
+      'Libra TTS. Kaliteli ses tamamen cihazda üretilir. Sesin oluşturulması zaman alabilir.';
 
   @override
   String get libraTtsName => 'Libra TTS';
@@ -48,7 +44,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Test tamamlandı. Süreler, tanılama verilerini gönderirken paylaşabileceğiniz günlüğe kaydedildi.';
 
   @override
-  String get libraRemoveModel => 'Modeli cihazdan sil';
+  String get libraRemoveModel => 'Libra TTS modelini cihazdan kaldır';
 
   @override
   String get libraRemoveConfirmation =>
@@ -63,7 +59,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get libraDownloadPrompt =>
-      'Çevrimdışı okuma için Libra TTS sesleri indirilsin mi? İndirme boyutu 958 MB. Kurulum için 3 GB boş alan gerekir.';
+      'Sesli kitaplar ve sesli betimlemeler için Libra TTS sesleri indirilsin mi? İndirme boyutu 958 MB. Kurulum için 3 GB boş alan gerekir.';
 
   @override
   String get cinemaTrailerRegion => 'Bu fragman ülkenizde kullanılamıyor.';

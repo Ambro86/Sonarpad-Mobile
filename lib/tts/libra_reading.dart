@@ -1,14 +1,9 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
-
 import '../services/audio_player_service.dart';
 import '../utils/app_logger.dart';
 import 'edge_tts_bridge.dart';
 import 'edge_tts_retry.dart';
-import '../services/app_settings_service.dart';
-import 'libra_native.dart';
-import 'libra_pcm_playback.dart';
 import 'libra_reading_probe.dart';
 
 /// The source index stays attached to the spoken sentence even when later
@@ -26,18 +21,6 @@ Future<void> playLibraReading({
   LibraReadingProbe? probe,
   AudioSessionType sessionType = AudioSessionType.playback,
 }) async {
-  final settings = AppSettingsService();
-  // A slow render can drain the iPhone's queue in the middle of a word.
-  // Queue complete utterances there, and append the next one during playback.
-  final wholeUtterances = defaultTargetPlatform == TargetPlatform.iOS;
-  final canStream =
-      playlist &&
-      !wholeUtterances &&
-      LibraWorker.readAheadLimit > 1 &&
-      (probe != null ||
-          (await settings.loadTtsSpeed() == 1 &&
-              await settings.loadTtsPitch() == 1));
-  final progressive = canStream ? LibraPcmPlayback() : null;
   final indices = <int>[];
   var nextFile = 0;
   final texts = sentences
@@ -53,10 +36,7 @@ Future<void> playLibraReading({
       texts,
       voice,
       active: active,
-      bufferForPlayback: true,
-      progressive: progressive,
       onFirstPcm: probe?.firstPcm,
-      onStartupWait: probe?.startupWait,
       language: probe != null ? 'it' : null,
       speed: probe != null ? 1 : null,
       pitch: probe != null ? 1 : null,
@@ -68,7 +48,7 @@ Future<void> playLibraReading({
       try {
         await audio.playFileStreamSequentially(
           files.map((file) {
-            final sentence = progressive?.sentence ?? nextFile++;
+            final sentence = nextFile++;
             sourceIndices.add(indices[sentence]);
             probe?.offered(queued.length, file, sentence: sentence);
             queued.add(file);
@@ -77,7 +57,7 @@ Future<void> playLibraReading({
           title: title,
           sessionType: sessionType,
           isPaused: paused,
-          appendWhilePlaying: wholeUtterances || progressive != null,
+          appendWhilePlaying: true,
           onChunkStarted: (index, _) {
             if (active()) {
               probe?.selected(index);
@@ -126,7 +106,5 @@ Future<void> playLibraReading({
     }
   } catch (_) {
     if (active()) rethrow;
-  } finally {
-    await progressive?.dispose();
   }
 }

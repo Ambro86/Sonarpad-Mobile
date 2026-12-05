@@ -21,6 +21,8 @@ import '../services/cloud_file_picker_service.dart';
 import '../services/app_settings_service.dart';
 import '../services/audio_description_project_library.dart';
 import '../services/audiobook_export_service.dart';
+import '../services/audiobook_voice.dart';
+import 'audiobook_voice_dialog.dart';
 import '../services/document_library_service.dart';
 import '../services/rar_document_archive.dart';
 import '../services/document_folder_export_service.dart';
@@ -1227,6 +1229,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           appDir.path,
           AudiobookExportFormat.mp3,
         );
+        if (path == null) return;
         saveName = _exportLibraryFileName(baseName, 'mp3', l10n, audiobook: true);
         await AppLogger.log('Audiolibro MP3 generato in: $path');
       } else if (format == 'audiobook_m4b') {
@@ -1237,6 +1240,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           appDir.path,
           AudiobookExportFormat.m4b,
         );
+        if (path == null) return;
         saveName = _exportLibraryFileName(baseName, 'm4b', l10n, audiobook: true);
         await AppLogger.log('Audiolibro M4B generato in: $path');
       }
@@ -1390,13 +1394,18 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     return path;
   }
 
-  Future<String> _generateAudiobook(
+  Future<String?> _generateAudiobook(
     String baseName,
     String text,
     String outDir,
     AudiobookExportFormat format,
   ) async {
     final l10n = AppLocalizations.of(context);
+    final selection = await showDialog<AudiobookVoice>(
+      context: context,
+      builder: (_) => const AudiobookVoiceDialog(),
+    );
+    if (selection == null || !mounted) return null;
     final progressNotifier = ValueNotifier<_AudiobookExportProgressUi>(
       _AudiobookExportProgressUi(
         message: l10n.audiobookExportPreparing,
@@ -1448,6 +1457,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         title: baseName,
         outputDirectory: outDir,
         format: format,
+        selection: selection,
         fileNameSuffix: l10n.documentExportAudiobookSuffix,
         onProgress: (progress) {
           progressNotifier.value = _AudiobookExportProgressUi(

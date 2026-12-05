@@ -105,7 +105,6 @@ flutter:
     - assets/fonts/DejaVuSans.ttf
     - assets/fonts/DEJAVU_LICENSE.txt
     - assets/models/pyannote-segmentation/
-    - assets/models/libra/predictor-metal-v1.onnx
     - assets/data/edge_voices.json
     - assets/rss/feed_cs.txt
     - assets/images/

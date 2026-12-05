@@ -327,7 +327,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     var tvSecretCode = await _settings.getTvSecretCode();
 
     final ttsEngine = await _settings.loadTtsEngine();
-    final libraInstalled = ttsEngine == 'libra' && await LibraModel.ready();
+    final libraInstalled = await LibraModel.ready().catchError((Object _) => false);
     final sysLang = await _settings.loadSystemTtsLanguage();
     final sysVoice = await _settings.loadSystemTtsVoice();
     final autoBookmark = await _settings.isAutoBookmarkEnabled();
@@ -1357,8 +1357,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             if (_libraInstalled)
               AccessibleListRow(id: 'libra_reading_test', title: l10n.libraReadingTest,
                 kind: 'button', enabled: !_testingVoice),
-            if (_libraInstalled)
-              AccessibleListRow(id: 'libra_remove_model', title: l10n.libraRemoveModel, kind: 'button'),
           ] else if (_ttsEngine == 'gemini') ...[
             _voiceChoiceSlider(
               id: 'gemini_language', title: l10n.ttsVoiceLanguage,
@@ -1431,6 +1429,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             sliderDecreasedValueLabel:
                 '${_sliderStep(_ttsPitch, -0.1).toStringAsFixed(1)}x',
           ),
+          if (_libraInstalled)
+            AccessibleListRow(id: 'libra_remove_model', title: l10n.libraRemoveModel, kind: 'button'),
           AccessibleListRow(
             id: 'test_voice',
             title: _testingVoice ? l10n.settingsTestingVoice : l10n.settingsTestVoice,
@@ -2148,6 +2148,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         DropdownMenuItem(
                             value: 'system',
                             child: Text(l10n.settingsSystemVoices)),
+                        const DropdownMenuItem(value: 'gemini', child: Text('Gemini')),
                         DropdownMenuItem(value: 'libra', child: Text(l10n.libraTtsName)),
                       ],
                       onChanged: (value) {
@@ -2213,8 +2214,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       if (_libraInstalled)
                         TextButton(onPressed: _testingVoice ? null : _testLibraReading,
                           child: Text(l10n.libraReadingTest)),
-                      if (_libraInstalled)
-                        TextButton(onPressed: _removeLibraModel, child: Text(l10n.libraRemoveModel)),
+                    ] else if (_ttsEngine == 'gemini') ...[
+                      DropdownButtonFormField<String>(
+                        initialValue: _geminiLanguage,
+                        decoration: InputDecoration(labelText: l10n.ttsVoiceLanguage),
+                        items: [
+                          for (final code in ['', ...GeminiTtsBridge.languageInstructions.keys])
+                            DropdownMenuItem(value: code, child: Text(_geminiLanguageLabel(l10n, code))),
+                        ],
+                        onChanged: (value) {
+                          if (value != null) _changeVoiceChoice('gemini_language', value);
+                        },
+                      ),
+                      DropdownButtonFormField<String>(
+                        initialValue: _geminiVoice,
+                        decoration: InputDecoration(labelText: l10n.ttsVoice),
+                        items: [
+                          for (final voice in GeminiTtsBridge.voices)
+                            DropdownMenuItem(value: voice, child: Text(voice)),
+                        ],
+                        onChanged: (value) {
+                          if (value != null) _changeVoiceChoice('gemini_voice', value);
+                        },
+                      ),
                     ] else ...[
                       Builder(
                         builder: (context) {
@@ -2376,6 +2398,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
+                    if (_libraInstalled)
+                      TextButton(onPressed: _removeLibraModel, child: Text(l10n.libraRemoveModel)),
                     FilledButton.icon(
                       onPressed: _testingVoice ? null : _testVoice,
                       icon: _testingVoice
