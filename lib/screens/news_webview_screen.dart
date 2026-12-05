@@ -1,5 +1,6 @@
 import '../services/accessible_reading_tts.dart';
 import '../tts/libra_text.dart';
+import '../tts/libra_reading.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -2374,6 +2375,16 @@ class _NewsWebViewScreenState extends State<NewsWebViewScreen> {
         if (mounted) {
           _status = null;
         }
+      } else if (engine == 'libra') {
+        await playLibraReading(
+          playlist: true,
+          sentences: chunks.indexed.map((entry) =>
+              (entry.$1, _voiceDictionary.applyToText(entry.$2, dictionaryEntries))),
+          tts: _tts, audio: _audio, voice: voice, title: widget.article.title,
+          active: () => mounted && _speaking && readingToken == _readingToken,
+          paused: () => _ttsPaused,
+          sessionType: AudioSessionType.speech,
+        );
       } else {
         final controller = StreamController<File>();
         _edgeFileController = controller;
@@ -2410,13 +2421,11 @@ class _NewsWebViewScreenState extends State<NewsWebViewScreen> {
                   );
                   continue;
                 }
-                if (engine != 'libra') {
-                  await AppLogger.log(
-                    'News Edge TTS debug [$readingToken]: sintesi chunk ${i + 1}/${chunks.length} '
-                    'len=${textToSpeak.length} hash=${textToSpeak.hashCode} '
-                    'tail="${_newsTtsDebugSnippet(textToSpeak, maxChars: 140)}"',
-                  );
-                }
+                await AppLogger.log(
+                  'News Edge TTS debug [$readingToken]: sintesi chunk ${i + 1}/${chunks.length} '
+                  'len=${textToSpeak.length} hash=${textToSpeak.hashCode} '
+                  'tail="${_newsTtsDebugSnippet(textToSpeak, maxChars: 140)}"',
+                );
                 final file = await EdgeTtsRetry.run(
                   retryUntilCancelled: true,
                   generate: () =>

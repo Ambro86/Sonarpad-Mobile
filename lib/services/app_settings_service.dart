@@ -1,7 +1,4 @@
 import 'dart:async';
-import 'dart:io';
-import 'dart:math' as math;
-import '../tts/libra_native.dart' show LibraCpuTest;
 import '../tts/gemini_tts_bridge.dart';
 import '../tts/libra_model.dart';
 import 'podcast_bookmarks_service.dart';
@@ -477,22 +474,6 @@ class AppSettingsService {
     if (LibraModel.languages.contains(saved)) return saved!;
     final appLanguage = (await loadAppLanguage()).split('_').first;
     return LibraModel.languages.contains(appLanguage) ? appLanguage : 'en';
-  }
-
-  Future<int> loadLibraThreads() async {
-    final processors = Platform.numberOfProcessors;
-    final saved = (await SharedPreferences.getInstance()).getInt('sonarpad_libra_threads');
-    return saved != null && LibraCpuTest.threadCounts(processors).contains(saved)
-        ? saved : math.min(4, processors);
-  }
-
-  Future<void> saveLibraThreads(int threads) async {
-    if (!LibraCpuTest.threadCounts(Platform.numberOfProcessors).contains(threads)) {
-      throw ArgumentError.value(threads, 'threads');
-    }
-    if (!await (await SharedPreferences.getInstance()).setInt('sonarpad_libra_threads', threads)) {
-      throw StateError('libra_thread_count_save_failed');
-    }
   }
 
   Future<void> saveLibraSettings(String voice, String language) => CollectionStorage.run(() async {

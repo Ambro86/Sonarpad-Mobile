@@ -9,6 +9,13 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get libraReadingTest => 'Testar a leitura com Libra TTS';
+
+  @override
+  String get libraReadingTestInfo =>
+      'A Nina vai ler duas vezes o mesmo breve noticiário em italiano. Pode parar o teste a qualquer momento. Os tempos serão guardados no diagnóstico.';
+
+  @override
   String get libraTtsName => 'Libra TTS';
 
   @override
@@ -6333,6 +6340,13 @@ class AppLocalizationsPt extends AppLocalizations {
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
 class AppLocalizationsPtBr extends AppLocalizationsPt {
   AppLocalizationsPtBr() : super('pt_BR');
+
+  @override
+  String get libraReadingTest => 'Testar a leitura com Libra TTS';
+
+  @override
+  String get libraReadingTestInfo =>
+      'Nina lerá duas vezes o mesmo boletim curto em italiano. Você pode parar o teste a qualquer momento. Os tempos serão salvos no diagnóstico.';
 
   @override
   String get libraTtsName => 'Libra TTS';

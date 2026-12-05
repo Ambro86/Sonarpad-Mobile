@@ -4,9 +4,11 @@
 #include "onnxruntime_cxx_api.h"
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <functional>
 #include <mutex>
@@ -107,6 +109,7 @@ int sample(const Ort::Value &logits, uint32_t seed, int frame, int group,
   return id;
 }
 
+using PcmCallback = void (*)(const int16_t *, int, int64_t);
 struct Model {
   Ort::Env env{ORT_LOGGING_LEVEL_WARNING, "Libra"};
   enum class Stage { Talker, Predictor, Decoder };
@@ -130,16 +133,16 @@ struct Model {
     return o;
   }
   Graph talker, predictor, decoder;
-  std::vector<int16_t> pcm;
   Model(const std::string &dir, int threads)
       : talker(env, dir + "/talker.onnx", options(threads, Stage::Talker)),
         predictor(env, dir + "/predictor.onnx",
                   options(threads, Stage::Predictor)),
         decoder(env, dir + "/decoder.onnx", options(threads, Stage::Decoder)) {}
 
-  void render(const int64_t *text, int length, int voice, int language,
-              int limit, uint32_t seed, const char *cancel) {
-    pcm.clear();
+  std::vector<int16_t> render(const int64_t *text, int length, int voice, int language,
+              int limit, uint32_t seed, const char *cancel, int64_t *firstPcmUs, PcmCallback notify) {
+    std::vector<int16_t> pcm;
+    if (firstPcmUs) *firstPcmUs = 0;
     // <im_start> assistant newline + control slots + user text + two end slots.
     Ids ids{151644, 77091, 198, 151671, 151671, 151671, 151671, 151671, 151672};
     ids.insert(ids.end(), text, text + length);
@@ -167,6 +170,7 @@ struct Model {
     std::vector<bool> seen(3072);
     Ids pending;
     int64_t position = 0;
+    size_t scanned = 0, delivered = 0;
     auto decode = [&] {
       const int64_t frames = pending.size() / groups;
       if (!frames)
@@ -185,6 +189,26 @@ struct Model {
           throw std::runtime_error("Invalid Libra audio");
         pcm.push_back(
             static_cast<int16_t>(std::clamp(audio[i], -1.f, 1.f) * 32767.f));
+      }
+      if (firstPcmUs && !*firstPcmUs && samples > 0) {
+        *firstPcmUs = std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count();
+      }
+      if (notify && samples > 0) {
+        // Keep the unconfirmed quiet tail until the final trim. A following
+        // voiced window releases any intervening natural pause unchanged.
+        size_t safe = delivered;
+        while (scanned + 1920 <= pcm.size()) {
+          double energy = 0;
+          for (size_t j = scanned; j < scanned + 1920; ++j)
+            energy += double(pcm[j]) * pcm[j];
+          scanned += 1920;
+          if (energy > 2 * 1920 * 1e-5 * 32767 * 32767) safe = scanned;
+        }
+        if (safe > delivered || position == 0) {
+          notify(pcm.data() + delivered, static_cast<int>(safe - delivered), *firstPcmUs);
+          delivered = safe;
+        }
       }
       for (size_t i = 0; i < state.size(); ++i)
         state[i] = std::move(result[i + 1]);
@@ -208,7 +232,7 @@ struct Model {
         auto r = predictor.run(pred);
         if (g > 0)
           codes[g] = code = sample(r[0], seed, f, g, seen);
-        pred[1] = tensor<int64_t>({1}, &code);
+        *pred[1].GetTensorMutableData<int64_t>() = code;
         pred[2] = std::move(r[1]);
         pred[3] = std::move(r[2]);
       }
@@ -240,6 +264,7 @@ struct Model {
     }
     if (end && pcm.size() - end >= size_t(3.5 * rate))
       pcm.resize(end + size_t(.35 * rate));
+    return pcm;
   }
 };
 } // namespace
@@ -258,11 +283,15 @@ EXPORT Model *libra_open(const OrtApi *api, const char *dir, int threads,
 EXPORT void libra_close(Model *model) { delete model; }
 EXPORT int libra_render(Model *model, const int64_t *ids, int count, int voice,
                         int language, int limit, int seed, const char *cancel,
-                        const int16_t **out, char *error) {
+                        const int16_t **out, int64_t *firstPcmUs, PcmCallback notify, char *error) {
   try {
-    model->render(ids, count, voice, language, limit, seed, cancel);
-    *out = model->pcm.data();
-    return static_cast<int>(model->pcm.size());
+    const auto pcm = model->render(ids, count, voice, language, limit, seed, cancel, firstPcmUs, notify);
+    // Each concurrent caller owns its returned PCM and frees it after writing.
+    auto *audio = static_cast<int16_t *>(std::malloc(pcm.size() * sizeof(int16_t)));
+    if (!audio) throw std::bad_alloc();
+    std::copy(pcm.begin(), pcm.end(), audio);
+    *out = audio;
+    return static_cast<int>(pcm.size());
   } catch (const std::exception &e) {
     std::snprintf(error, 1024, "%s", e.what());
     return -1;

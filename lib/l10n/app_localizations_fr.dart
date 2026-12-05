@@ -9,6 +9,13 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get libraReadingTest => 'Tester la lecture avec Libra TTS';
+
+  @override
+  String get libraReadingTestInfo =>
+      'Nina lira deux fois le même court bulletin en italien. Vous pouvez arrêter le test à tout moment. Les durées seront enregistrées dans le diagnostic.';
+
+  @override
   String get libraTtsName => 'Libra TTS';
 
   @override

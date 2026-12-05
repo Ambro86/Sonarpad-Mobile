@@ -1,4 +1,6 @@
 {
+  "libraReadingTest": "Lezen met Libra TTS testen",
+  "libraReadingTestInfo": "Nina leest twee keer hetzelfde korte nieuwsbericht in het Italiaans voor. Je kunt de test op elk moment stoppen. De tijden worden opgeslagen in het diagnoselogboek.",
   "libraTtsName": "Libra TTS",
   "libraCpuChoose": "Hoeveel threads wil je gebruiken voor het voorlezen?",
   "libraCpuResult": "{threads} threads, gemiddelde tijd {seconds} seconden",

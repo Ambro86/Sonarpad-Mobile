@@ -1,15 +1,23 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:sonarpad_mobile_starter/screens/libra_reading_test_dialog.dart';
+import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:sonarpad_mobile_starter/services/app_settings_service.dart';
 import 'package:sonarpad_mobile_starter/services/audiobook_export_service.dart';
 import 'package:sonarpad_mobile_starter/tts/edge_tts_bridge.dart';
 import 'package:sonarpad_mobile_starter/tts/libra_model.dart';
 import 'package:sonarpad_mobile_starter/tts/libra_native.dart';
+import 'package:sonarpad_mobile_starter/tts/libra_pcm_playback.dart';
+import 'package:sonarpad_mobile_starter/tts/libra_reading.dart';
+import 'package:sonarpad_mobile_starter/tts/libra_reading_probe.dart';
+import 'package:sonarpad_mobile_starter/services/audio_player_service.dart';
 import 'package:sonarpad_mobile_starter/utils/app_logger.dart';
 
 void main() {
@@ -96,67 +104,305 @@ void main() {
       final duration = await player.setFilePath(book.path);
       expect(duration!.inMilliseconds, greaterThan(1000));
       debugPrint('LIBRA_TEST MP3: ${duration.inMilliseconds} ms');
-      if (const bool.fromEnvironment('LIBRA_CPU_TEST')) {
-        final directory = (await LibraModel.directory()).path;
-        final trials = <int>[];
-        final means = await LibraCpuTest().run(
-          directory,
-          'Prova della voce.',
-          'Nina',
-          'it',
-          trials.add,
-        );
-        final log = (await AppLogger.readLogs())
-            .split('[Libra] cpu-test start abi=')
-            .last;
-        for (final threads in trials) {
-          expect(log, contains('cpu-test threads=$threads pass=1 warm=false'));
-          expect(log, contains('cpu-test threads=$threads pass=3 warm=true'));
-          final warmTimes = RegExp(
-            'threads=$threads pass=[23] warm=true synthesisMs=(\\d+)',
-          ).allMatches(log).map((m) => int.parse(m[1]!)).toList();
-          expect(warmTimes, hasLength(2));
-          expect(
-            means[threads],
-            ((warmTimes.first + warmTimes.last) / 2).round(),
-          );
-        }
-        expect(trials, containsAllInOrder([4, 6, 8]));
-        expect(log, contains('cpu-test complete'));
-        final cancelled = LibraCpuTest();
-        await cancelled.run(
-          directory,
-          'Prova.',
-          'Nina',
-          'it',
-          (_) => cancelled.cancel(),
-        );
-        expect(
-          await AppLogger.readLogs(),
-          contains('[Libra] cpu-test cancelled'),
-        );
-        // Change twice to exercise both a fresh and an already-warm session.
-        for (final chosen in [4, 6]) {
-          await settings.saveLibraThreads(chosen);
-          final next = await bridge.speakToFile(
-            text: 'Ciao.',
-            voice: 'libra:Nina',
-          );
-          addTearDown(() => next.delete());
-          expect(await next.length(), greaterThan(44));
-          expect(
-            (await AppLogger.readLogs())
-                .split('[Libra] cpu-test cancelled')
-                .last,
-            contains('opening ONNX sessions threads=$chosen'),
-          );
-        }
-        debugPrint(
-          'LIBRA_TEST CPU: $trials, timings saved, reading resumed with 6 threads',
-        );
-      }
     },
     skip: !const bool.fromEnvironment('LIBRA_DEVICE_TEST'),
     timeout: const Timeout(Duration(minutes: 30)),
+  );
+  testWidgets(
+    'ordered live news playback with shared FP32 sessions',
+    (_) async {
+      final tts = EdgeTtsBridge();
+      final player = AudioPlayerService();
+      addTearDown(player.dispose);
+      final settings = AppSettingsService();
+      await settings.saveLibraSettings('Nina', 'it');
+      await settings.saveTtsSpeed(1);
+      await settings.saveTtsPitch(1);
+      const voice = 'libra:Nina';
+      const phrases = libraTestArticle;
+      // Simulate the old news producer: one phrase at a time, already running
+      // while the player consumes its previous file.
+      final before = StreamController<File>();
+      final watch = Stopwatch();
+      final reference = <Uint8List>[];
+      Future<void> warm(bool parallel) async {
+        final file = parallel
+            ? await tts
+                  .libraReadingFiles(['Prova.'], voice, active: () => true)
+                  .single
+            : await tts.speakToFile(text: 'Prova.', voice: voice);
+        await file.delete();
+      }
+
+      await warm(false);
+      watch.start();
+      final producer = Future<void>(() async {
+        try {
+          for (final phrase in phrases) {
+            final file = await tts.speakToFile(text: phrase, voice: voice);
+            reference.add(await file.readAsBytes());
+            before.add(file);
+          }
+        } catch (e, st) {
+          before.addError(e, st);
+        } finally {
+          await before.close();
+        }
+      });
+      final baseline = <int>[];
+      var lastEnd = 0;
+      await for (final file in before.stream) {
+        baseline.add(watch.elapsedMilliseconds - lastEnd);
+        await player.playFilesSequentially([file], resetAfterCompletion: false);
+        lastEnd = watch.elapsedMilliseconds;
+        await file.delete();
+      }
+      await producer;
+      debugPrint('LIBRA_NEWS serial readyWaitMs=$baseline totalMs=$lastEnd');
+      await warm(true);
+      final indices = <int>[];
+      watch.reset();
+      await playLibraReading(
+        sentences: phrases.indexed,
+        tts: tts,
+        audio: player,
+        voice: voice,
+        title: 'Notizie',
+        active: () => true,
+        paused: () => false,
+        onStarted: indices.add,
+      );
+      expect(indices, List.generate(phrases.length, (i) => i));
+      final wait = RegExp(r'\[Libra\] live sentence=\d+ readyWaitMs=(\d+)')
+          .allMatches(await AppLogger.readLogs())
+          .map((m) => int.parse(m[1]!))
+          .toList();
+      debugPrint(
+        'LIBRA_NEWS parallel readyWaitMs=${wait.sublist(wait.length - phrases.length)} totalMs=${watch.elapsedMilliseconds}',
+      );
+      var compared = 0, peakError = 0;
+      await for (final file in tts.libraReadingFiles(
+        phrases,
+        voice,
+        active: () => true,
+      )) {
+        final bytes = await file.readAsBytes();
+        final original = reference[compared++];
+        expect(bytes.length, original.length);
+        expect(bytes.sublist(0, 44), original.sublist(0, 44));
+        final current = ByteData.sublistView(bytes),
+            baseline = ByteData.sublistView(original);
+        for (var i = 44; i < bytes.length; i += 2) {
+          final delta =
+              (current.getInt16(i, Endian.little) -
+                      baseline.getInt16(i, Endian.little))
+                  .abs();
+          if (delta > peakError) peakError = delta;
+        }
+        await file.delete();
+      }
+      debugPrint(
+        'LIBRA_NEWS same length and WAV format, max int16 difference=$peakError',
+      );
+      expect(compared, phrases.length);
+      expect(peakError, lessThanOrEqualTo(1));
+      final progressive = LibraPcmPlayback();
+      final pcmBySentence = [
+        for (final _ in phrases) BytesBuilder(copy: false),
+      ];
+      var pieces = 0;
+      try {
+        await for (final file in tts.libraReadingFiles(
+          phrases,
+          voice,
+          active: () => true,
+          progressive: progressive,
+        )) {
+          final bytes = await file.readAsBytes();
+          pcmBySentence[progressive.sentence].add(
+            Uint8List.sublistView(bytes, 44),
+          );
+          pieces++;
+          await file.delete();
+        }
+      } finally {
+        await progressive.dispose();
+      }
+      for (var i = 0; i < reference.length; i++) {
+        final actual = ByteData.sublistView(pcmBySentence[i].takeBytes());
+        final original = ByteData.sublistView(reference[i], 44);
+        expect(actual.lengthInBytes, original.lengthInBytes);
+        var maxError = 0;
+        for (var j = 0; j < actual.lengthInBytes; j += 2) {
+          final delta =
+              (actual.getInt16(j, Endian.little) -
+                      original.getInt16(j, Endian.little))
+                  .abs();
+          if (delta > maxError) maxError = delta;
+        }
+        expect(maxError, lessThanOrEqualTo(1), reason: 'PCM of sentence $i');
+      }
+      debugPrint(
+        'LIBRA_NEWS progressive pieces=$pieces all sentence PCM verified',
+      );
+      var active = true;
+      final received = <File>[];
+      await for (final file in tts.libraReadingFiles(
+        phrases,
+        voice,
+        active: () => active,
+      )) {
+        received.add(file);
+        active = false;
+        tts.cancelGeminiSpeech();
+        await file.delete();
+      }
+      expect(received, hasLength(1));
+      expect(
+        await received.first.parent
+            .list()
+            .where((e) => e.path.endsWith('.wav.cancel'))
+            .isEmpty,
+        isTrue,
+      );
+      final playlistIndices = <int>[];
+      await playLibraReading(
+        sentences: [(3, phrases[0]), (5, '|'), (7, phrases[2])],
+        tts: tts,
+        audio: player,
+        voice: voice,
+        title: 'Documento',
+        playlist: true,
+        active: () => true,
+        paused: () => false,
+        onStarted: playlistIndices.add,
+      );
+      expect(playlistIndices, [3, 7]);
+      var isPaused = false, isActive = true;
+      final selection = Completer<void>();
+      final spoken = <int>[];
+      final reading = playLibraReading(
+        sentences: phrases.indexed,
+        tts: tts,
+        audio: player,
+        voice: voice,
+        title: 'Pausa',
+        playlist: true,
+        active: () => isActive,
+        paused: () => isPaused,
+        onStarted: (index) {
+          spoken.add(index);
+          if (!selection.isCompleted) selection.complete();
+        },
+      );
+      await selection.future.timeout(const Duration(seconds: 45));
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      isPaused = true;
+      await player.pause();
+      final position = player.position;
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      expect((player.position - position).abs().inMilliseconds, lessThan(150));
+      expect(spoken, [0]);
+      isPaused = false;
+      final resumed = player.play();
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      isActive = false;
+      tts.cancelGeminiSpeech();
+      await player.stop();
+      await resumed;
+      await reading.timeout(const Duration(seconds: 20));
+      expect(spoken, [0]);
+      await warm(true);
+    },
+    skip: !const bool.fromEnvironment('LIBRA_DEVICE_TEST'),
+    timeout: const Timeout(Duration(minutes: 25)),
+  );
+  testWidgets(
+    'reading diagnosis logs both passes and preserves voice settings',
+    (tester) async {
+      final settings = AppSettingsService();
+      final originalSpeed = await settings.loadTtsSpeed();
+      final originalPitch = await settings.loadTtsPitch();
+      await settings.saveTtsSpeed(1.2);
+      await settings.saveTtsPitch(.9);
+      addTearDown(() async {
+        await settings.saveTtsSpeed(originalSpeed);
+        await settings.saveTtsPitch(originalPitch);
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => const LibraReadingTestDialog(),
+                ),
+                child: const Text('diagnostic'),
+              ),
+            ),
+          ),
+        ),
+      );
+      Future<void> start() async {
+        await tester.tap(find.text('diagnostic'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('OK'));
+        await tester.pump();
+      }
+
+      await start();
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      await tester.tap(find.text('Stop'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LibraReadingTestDialog), findsNothing);
+      final deadline = DateTime.now().add(const Duration(minutes: 2));
+      while (!await LibraWorker.unloadForReadingTest()) {
+        if (DateTime.now().isAfter(deadline)) {
+          fail('Libra remained busy after Stop');
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      final startTime = DateTime.now();
+      await start();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(LibraReadingTestDialog)),
+      );
+      while (find.text(l10n.libraCpuTestDone).evaluate().isEmpty) {
+        if (DateTime.now().difference(startTime) > const Duration(minutes: 6)) {
+          fail('The reading diagnosis did not finish');
+        }
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      final log = await AppLogger.readLogs();
+      for (final pass in ['cold', 'warm']) {
+        final rows = log
+            .split('\n')
+            .where(
+              (line) => line.contains('readingTest pass=$pass completed=true'),
+            );
+        expect(rows, isNotEmpty);
+        final row = rows.last;
+        for (final key in [
+          'firstPcmMs',
+          'firstOfferMs',
+          'firstWordEstimateMs',
+        ]) {
+          final ms = int.parse(RegExp('$key=(\\d+)').firstMatch(row)![1]!);
+          expect(ms, greaterThan(0));
+        }
+        expect(row, contains('timedSentences=12/12'));
+        debugPrint('LIBRA_READING_DIAGNOSTIC $row');
+      }
+      expect(await settings.loadTtsSpeed(), 1.2);
+      expect(await settings.loadTtsPitch(), .9);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+    },
+    skip: !const bool.fromEnvironment('LIBRA_DEVICE_TEST'),
+    timeout: const Timeout(Duration(minutes: 9)),
   );
 }

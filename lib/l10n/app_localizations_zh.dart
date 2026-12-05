@@ -9,6 +9,13 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get libraReadingTest => '测试 Libra TTS 朗读';
+
+  @override
+  String get libraReadingTestInfo =>
+      'Nina 会用意大利语朗读同一则简短新闻两遍。你可以随时停止测试。耗时将保存到诊断日志中。';
+
+  @override
   String get libraTtsName => 'Libra TTS';
 
   @override
@@ -6054,6 +6061,13 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, as used in China (`zh_CN`).
 class AppLocalizationsZhCn extends AppLocalizationsZh {
   AppLocalizationsZhCn() : super('zh_CN');
+
+  @override
+  String get libraReadingTest => '测试 Libra TTS 朗读';
+
+  @override
+  String get libraReadingTestInfo =>
+      'Nina 会用意大利语朗读同一则简短新闻两遍。你可以随时停止测试。耗时将保存到诊断日志中。';
 
   @override
   String get libraTtsName => 'Libra TTS';

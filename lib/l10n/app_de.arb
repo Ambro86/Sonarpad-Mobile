@@ -1,4 +1,6 @@
 {
+  "libraReadingTest": "Lesetest mit Libra TTS",
+  "libraReadingTestInfo": "Nina liest zweimal dieselben kurzen Nachrichten auf Italienisch vor. Sie können den Test jederzeit beenden. Die Zeiten werden im Diagnoseprotokoll gespeichert.",
   "libraTtsName": "Libra TTS",
   "libraCpuChoose": "Wie viele Threads soll Libra zum Vorlesen verwenden?",
   "libraCpuResult": "{threads} Threads, durchschnittlich {seconds} Sekunden",

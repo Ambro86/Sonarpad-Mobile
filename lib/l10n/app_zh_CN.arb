@@ -1,4 +1,6 @@
 {
+  "libraReadingTest": "测试 Libra TTS 朗读",
+  "libraReadingTestInfo": "Nina 会用意大利语朗读同一则简短新闻两遍。你可以随时停止测试。耗时将保存到诊断日志中。",
   "libraTtsName": "Libra TTS",
   "libraCpuChoose": "朗读时使用多少个线程？",
   "libraCpuResult": "{threads} 个线程，平均用时 {seconds} 秒",

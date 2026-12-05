@@ -1,4 +1,6 @@
 {
+  "libraReadingTest": "Testar a leitura com Libra TTS",
+  "libraReadingTestInfo": "A Nina vai ler duas vezes o mesmo breve noticiário em italiano. Pode parar o teste a qualquer momento. Os tempos serão guardados no diagnóstico.",
   "libraTtsName": "Libra TTS",
   "libraCpuChoose": "Quantas threads quer usar na leitura?",
   "libraCpuResult": "{threads} threads, tempo médio de {seconds} segundos",

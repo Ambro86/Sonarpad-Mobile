@@ -989,6 +989,7 @@ class AudioPlayerService {
     String title = 'Sonarpad',
     int initialBufferCount = 1,
     bool Function()? isPaused,
+    bool appendWhilePlaying = false,
   }) async {
     _yieldedToAnotherPlayer = false;
     _stopRequested = false;
@@ -1004,6 +1005,20 @@ class AudioPlayerService {
         lastNotifiedIndex = index;
         onChunkStarted?.call(index, queuedFiles[index]);
       });
+
+      final playbackError = Completer<Never>();
+      playbackError.future.ignore();
+      Future<void> play() async {
+        if (!appendWhilePlaying) {
+          await _playOwned();
+          return;
+        }
+        // play() completes only when playback pauses or finishes. Keep filling
+        // the same queue while the native player is playing the previous WAV.
+        unawaited(_playOwned().catchError((Object error, StackTrace stack) {
+          if (!playbackError.isCompleted) playbackError.completeError(error, stack);
+        }));
+      }
 
       var started = false;
       final pendingSources = <AudioSource>[];
@@ -1052,16 +1067,28 @@ class AudioPlayerService {
           'initialSources=${safeSources.length} sessionType=$sessionType',
         );
         if (_stopRequested || _disposed) return;
-        lastNotifiedIndex = 0;
-        onChunkStarted?.call(0, queuedFiles[0]);
+        if (lastNotifiedIndex != 0) {
+          lastNotifiedIndex = 0;
+          onChunkStarted?.call(0, queuedFiles[0]);
+        }
         started = true;
         if (!_stopRequested && !(isPaused?.call() ?? false)) {
           AppLogger.log('Sonarpad audio: stream playlist play');
-          await _playOwned();
+          await play();
         }
       }
 
       await for (final file in files) {
+        if (appendWhilePlaying && started &&
+            queuedFiles.length - (_player.currentIndex ?? 0) > 3) {
+          await Future.any([
+            _player.playbackEventStream.firstWhere((event) =>
+                queuedFiles.length - (event.currentIndex ?? 0) <= 3 ||
+                event.processingState == ProcessingState.completed || _stopRequested),
+            playbackError.future,
+          ]);
+        }
+        if (playbackError.isCompleted) await playbackError.future;
         if (_stopRequested) break;
         final exists = await file.exists();
         final size = exists ? await file.length() : 0;
@@ -1093,7 +1120,7 @@ class AudioPlayerService {
               'Sonarpad audio: stream playlist resumed after late append',
             );
             await _player.seek(Duration.zero, index: index);
-            await _playOwned();
+            await play();
           }
         }
       }
@@ -1105,11 +1132,14 @@ class AudioPlayerService {
       if (started &&
           !_stopRequested &&
           _player.processingState != ProcessingState.completed) {
-        final completedState = await _player.playerStateStream.firstWhere(
+        final completedState = await Future.any([
+          _player.playerStateStream.firstWhere(
           (state) =>
               state.processingState == ProcessingState.completed ||
               _stopRequested,
-        );
+          ),
+          playbackError.future,
+        ]);
         AppLogger.log(
           'Sonarpad audio: stream playlist finished '
           'playing=${completedState.playing} '

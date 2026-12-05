@@ -122,6 +122,18 @@ abstract class AppLocalizations {
     Locale('zh', 'CN'),
   ];
 
+  /// No description provided for @libraReadingTest.
+  ///
+  /// In it, this message translates to:
+  /// **'Prova lettura Libra TTS'**
+  String get libraReadingTest;
+
+  /// No description provided for @libraReadingTestInfo.
+  ///
+  /// In it, this message translates to:
+  /// **'Nina leggerà due volte lo stesso breve notiziario in italiano. Puoi interrompere la prova con Stop. I tempi saranno salvati nella diagnostica.'**
+  String get libraReadingTestInfo;
+
   /// No description provided for @libraTtsName.
   ///
   /// In it, this message translates to:

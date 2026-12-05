@@ -1,20 +1,62 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:async';
+import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/services/app_settings_service.dart';
 import 'package:sonarpad_mobile_starter/tts/libra_model.dart';
-import 'package:sonarpad_mobile_starter/tts/libra_native.dart';
+import 'package:sonarpad_mobile_starter/tts/libra_pcm_playback.dart';
 import 'package:sonarpad_mobile_starter/tts/libra_text.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
-    'CPU diagnostic includes the current limit and all reported processors',
-    () {
-      expect(LibraCpuTest.threadCounts(2), [2, 4, 6, 8]);
-      expect(LibraCpuTest.threadCounts(6), [4, 6, 8]);
-      expect(LibraCpuTest.threadCounts(12), [4, 6, 8, 12]);
+    'a ready window of short clips starts without another synthesis event',
+    () async {
+      final stream = LibraPcmPlayback();
+      addTearDown(stream.dispose);
+      final directory = await Directory.systemTemp.createTemp(
+        'libra-ready-test-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final wav = File('${directory.path}/short.wav');
+      await wav.writeAsBytes([...libraWavHeader(1200), ...Uint8List(2400)]);
+      for (var i = 0; i < 8; i++) {
+        stream.add(i);
+        stream.block(i, Uint8List(0), DateTime.now().microsecondsSinceEpoch);
+        stream.completed(i, wav);
+      }
+      await stream.waitForStart(() => true).timeout(const Duration(seconds: 1));
+    },
+  );
+  test(
+    'partial Libra WAVs retain the exact prefix, internal pause and trimmed ending',
+    () async {
+      final stream = LibraPcmPlayback();
+      addTearDown(stream.dispose);
+      final directory = await Directory.systemTemp.createTemp(
+        'libra-pcm-test-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final pcm = Uint8List(96000);
+      pcm.fillRange(0, 9000, 29);
+      pcm.fillRange(53000, 86000, 71);
+      final stamp = DateTime.now().microsecondsSinceEpoch;
+      stream.add(0);
+      stream.block(0, Uint8List.sublistView(pcm, 0, 12000), stamp);
+      final pieces = StreamIterator(stream.pieces(0, () => true));
+      addTearDown(pieces.cancel);
+      expect(await pieces.moveNext(), isTrue);
+      final first = await pieces.current.readAsBytes();
+      final whole = File('${directory.path}/whole.wav');
+      await whole.writeAsBytes([...libraWavHeader(pcm.length ~/ 2), ...pcm]);
+      stream.completed(0, whole);
+      expect(await pieces.moveNext(), isTrue);
+      final last = await pieces.current.readAsBytes();
+      expect([...first.skip(44), ...last.skip(44)], pcm);
+      expect(await pieces.moveNext(), isFalse);
+      expect(await whole.exists(), isFalse);
     },
   );
   test('switching reading engines keeps their own voice preferences', () async {

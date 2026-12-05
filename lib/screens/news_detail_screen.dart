@@ -1,4 +1,5 @@
 import '../tts/libra_text.dart';
+import '../tts/libra_reading.dart';
 import 'libra_download_dialog.dart';
 import '../services/accessible_reading_tts.dart';
 import 'dart:async';
@@ -209,11 +210,21 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
         if (mounted) {
           _status = null;
         }
+      } else if (engine == 'libra') {
+        await playLibraReading(
+          playlist: true,
+          sentences: chunks.indexed.map((entry) =>
+              (entry.$1, _voiceDictionary.applyToText(entry.$2, dictionaryEntries))),
+          tts: _tts, audio: _audio, voice: voice, title: widget.article.title,
+          active: () => mounted && _speaking && readingToken == _readingToken,
+          paused: () => _ttsPaused,
+          onStarted: (index) => _readyChunks = index + 1,
+        );
       } else {
         final controller = StreamController<File>();
         _edgeFileController = controller;
         Object? generationError;
-        final initialBufferChunks = engine == 'libra' ? 1 : 2;
+        const initialBufferChunks = 2;
 
         final generation = Future<void>(() async {
           for (var i = 0; i < chunks.length; i++) {

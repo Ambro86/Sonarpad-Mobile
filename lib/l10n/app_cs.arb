@@ -1,4 +1,6 @@
 {
+  "libraReadingTest": "Vyzkoušet čtení pomocí Libra TTS",
+  "libraReadingTestInfo": "Nina dvakrát přečte stejnou krátkou zprávu v italštině. Test můžete kdykoli zastavit. Časy se uloží do diagnostiky.",
   "libraTtsName": "Libra TTS",
   "libraCpuChoose": "Kolik vláken má Libra při čtení používat?",
   "libraCpuResult": "Počet vláken: {threads}, průměrná doba {seconds} s",

@@ -9,6 +9,13 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get libraReadingTest => 'Libra TTS ile okumayı test et';
+
+  @override
+  String get libraReadingTestInfo =>
+      'Nina aynı kısa haber bültenini İtalyanca olarak iki kez okuyacak. Testi istediğiniz zaman durdurabilirsiniz. Süreler tanılama günlüğüne kaydedilecek.';
+
+  @override
   String get libraTtsName => 'Libra TTS';
 
   @override

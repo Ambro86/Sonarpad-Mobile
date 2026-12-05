@@ -1,9 +1,8 @@
 import 'podcast_bookmarks_screen.dart';
 import '../tts/gemini_tts_bridge.dart';
 import '../tts/libra_model.dart';
-import '../tts/libra_native.dart';
 import 'libra_download_dialog.dart';
-import 'libra_cpu_result_dialog.dart';
+import 'libra_reading_test_dialog.dart';
 import 'gemini_tts_key_navigation.dart';
 import '../widgets/request_code_dialog.dart';
 import '../services/activation_link_service.dart';
@@ -74,8 +73,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _savedGeminiVoice = 'Kore';
   String _ttsEngine = 'edge';
   bool _libraInstalled = false;
-  LibraCpuTest? _libraCpuTest;
-  int? _libraTestThreads;
   String _systemTtsLanguage = 'it-IT';
   String? _systemTtsVoice;
   List<Map<String, String>> _systemVoices = [];
@@ -296,7 +293,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   void dispose() {
-    _libraCpuTest?.cancel();
     _previewBridge?.cancelGeminiSpeech();
     _edgeMultilingualVoiceFocusNode.dispose();
     _edgeLanguageFocusNode.dispose();
@@ -828,47 +824,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  String _libraCpuTestLabel(AppLocalizations l10n) => _libraCpuTest == null
-      ? l10n.libraCpuTest
-      : '${l10n.cancel} · ${l10n.libraCpuTest}${_libraTestThreads == null ? '' : ' ($_libraTestThreads)'}';
-
-  Future<void> _testLibraCpu() async {
-    final active = _libraCpuTest;
-    if (active != null) {
-      active.cancel();
-      return;
-    }
-    if (!await ensureLibraVoices(context) || !mounted || _libraCpuTest != null) return;
-    final l10n = AppLocalizations.of(context);
-    final test = LibraCpuTest();
-    setState(() {
-      _libraInstalled = true;
-      _libraCpuTest = test;
-    });
-    try {
-      final results = await test.run((await LibraModel.directory()).path, l10n.settingsVoiceTestText,
-          _libraVoice, _libraLanguage, (threads) {
-        if (mounted) setState(() => _libraTestThreads = threads);
-      });
-      if (!mounted || test.cancelled || results.isEmpty) return;
-      final current = await _settings.loadLibraThreads();
-      if (!mounted || test.cancelled) return;
-      final chosen = await showLibraCpuResults(context, results, current);
-      if (chosen == null || !mounted) return;
-      await _settings.saveLibraThreads(chosen);
-      await AppLogger.log('[Libra] cpu-test applied threads=$chosen previousThreads=$current '
-          'warmMeanMs=${results[chosen]}');
-      if (mounted) showStatusMessage(context, l10n.libraCpuApplied(chosen));
-    } catch (e) {
-      if (mounted) showStatusMessage(context, l10n.technicalErrorGeneric);
-    } finally {
-      if (mounted) {
-        setState(() {
-          _libraTestThreads = null;
-          _libraCpuTest = null;
-        });
-      }
-    }
+  Future<void> _testLibraReading() async {
+    if (_testingVoice) return;
+    await showDialog<void>(
+      context: context, barrierDismissible: false,
+      builder: (_) => const LibraReadingTestDialog(),
+    );
   }
 
   Future<void> _removeLibraModel() async {
@@ -1394,8 +1355,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               value: _libraVoice, valueLabel: _libraVoice,
               options: [for (final v in LibraModel.voices) AccessibleOption(value: v, label: v)]),
             if (_libraInstalled)
+              AccessibleListRow(id: 'libra_reading_test', title: l10n.libraReadingTest,
+                kind: 'button', enabled: !_testingVoice),
+            if (_libraInstalled)
               AccessibleListRow(id: 'libra_remove_model', title: l10n.libraRemoveModel, kind: 'button'),
-            AccessibleListRow(id: 'libra_cpu_test', title: _libraCpuTestLabel(l10n), kind: 'button'),
           ] else if (_ttsEngine == 'gemini') ...[
             _voiceChoiceSlider(
               id: 'gemini_language', title: l10n.ttsVoiceLanguage,
@@ -1665,7 +1628,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       // using the same native incremental updates as Create AI audio description.
       transientRowIds: const [
         'edge_multilingual_voices', 'edge_language', 'edge_voice',
-        'libra_language', 'libra_voice', 'libra_remove_model', 'libra_cpu_test', 'gemini_language', 'gemini_voice', 'system_language', 'system_voice',
+        'libra_language', 'libra_voice', 'libra_reading_test', 'libra_remove_model', 'gemini_language', 'gemini_voice', 'system_language', 'system_voice',
         'seek_step', 'tv_secret_code', 'paste_secret_code', 'request_secret_code',
       ],
       sections: sections,
@@ -1753,8 +1716,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               await _openMultilingualEdgeVoicePicker();
               break;
             case 'test_voice': await _testVoice(); break;
+            case 'libra_reading_test': await _testLibraReading(); break;
             case 'libra_remove_model': await _removeLibraModel(); break;
-            case 'libra_cpu_test': await _testLibraCpu(); break;
             case 'clear_podcast_cache': await _clearPodcastCache(); break;
             case 'sonartube_player_actions':
               await _openSonarTubePlayerActionsSettings();
@@ -1950,7 +1913,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         setState(() => _geminiVoice = value);
         break;
       case 'tts_engine':
-        if (value != 'libra') _libraCpuTest?.cancel();
         if (value == 'libra' && !await ensureLibraVoices(context)) return;
         if (!mounted) return;
         if (value == 'gemini' && !await ensureGeminiTtsKey(context)) return;
@@ -2249,8 +2211,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         items: [for(final v in LibraModel.voices) DropdownMenuItem(value:v,child:Text(v))],
                         onChanged: (v) { if(v!=null) setState(()=>_libraVoice=v); }),
                       if (_libraInstalled)
+                        TextButton(onPressed: _testingVoice ? null : _testLibraReading,
+                          child: Text(l10n.libraReadingTest)),
+                      if (_libraInstalled)
                         TextButton(onPressed: _removeLibraModel, child: Text(l10n.libraRemoveModel)),
-                      TextButton(onPressed: _testLibraCpu, child: Text(_libraCpuTestLabel(l10n))),
                     ] else ...[
                       Builder(
                         builder: (context) {

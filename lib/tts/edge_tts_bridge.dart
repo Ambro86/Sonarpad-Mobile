@@ -1,5 +1,8 @@
 import 'gemini_tts_bridge.dart';
 import 'libra_model.dart';
+import 'libra_pcm_playback.dart';
+import 'libra_native.dart' show LibraWorker;
+import 'edge_tts_retry.dart';
 import 'libra_tts_bridge.dart';
 import 'edge_tts_text.dart';
 import 'dart:async';
@@ -42,6 +45,130 @@ class EdgeTtsBridge {
 
   bool get isAvailable => true;
   String? get lastLibraryPath => "Puro Dart (Nessuna libreria C)";
+
+  /// Keep a bounded window of complete sentences, delivering in reading order
+  /// even when the next, shorter sentence finishes first.
+  Stream<File> libraReadingFiles(Iterable<String> text, String voice, {
+    required bool Function() active,
+    bool bufferForPlayback = false,
+    LibraPcmPlayback? progressive,
+    void Function(int)? onFirstPcm,
+    void Function(int)? onStartupWait,
+    String? language,
+    double? speed,
+    double? pitch,
+  }) async* {
+    final phrases = text.where(EdgeTtsRetry.isTextUsable).iterator;
+    final pending = <Future<File>>[];
+    final jobs = <LibraTtsBridge>{};
+    final limit = LibraWorker.readAheadLimit;
+    final startup = Stopwatch()..start();
+    final firstLengths = <int>[];
+    var first = true;
+    var submitted = 0, consumed = 0;
+    var exhausted = false;
+    var stopped = false;
+    // Leave room for short sentences that finish before a preceding long one.
+    // Backpressure still bounds both outstanding work and temporary files.
+    var window = math.min(2, limit);
+    void fill() {
+      while (!stopped && active() && !exhausted &&
+          jobs.length < limit && pending.length < window) {
+        if (!phrases.moveNext()) {
+          exhausted = true;
+          break;
+        }
+        if (firstLengths.length < 2) firstLengths.add(phrases.current.length);
+        final bridge = LibraTtsBridge();
+        jobs.add(bridge);
+        _libra.add(bridge);
+        final index = submitted++;
+        progressive?.add(index);
+        final ready = bridge.speakToFile(
+          phrases.current, voice, readingAhead: limit > 1,
+          onFirstPcm: index == 0 ? onFirstPcm : null,
+          onBlock: progressive == null ? null : (pcm, stamp) {
+            progressive.block(index, pcm, stamp);
+            if (index == 0 && window < limit * 2 && !stopped) {
+              window = limit * 2;
+              fill();
+            }
+          },
+          language: language, speed: speed, pitch: pitch,
+        ).then((file) {
+          progressive?.completed(index, file);
+          jobs.remove(bridge);
+          _libra.remove(bridge);
+          fill();
+          return file;
+        }, onError: (Object error, StackTrace stack) {
+          jobs.remove(bridge);
+          _libra.remove(bridge);
+          stopped = true;
+          progressive?.failed(error, stack);
+          Error.throwWithStackTrace(error, stack);
+        });
+        // A later sentence can fail before the reader reaches it.
+        ready.ignore();
+        pending.add(ready);
+      }
+    }
+    try {
+      fill();
+      await AppLogger.log('[Libra] live readAhead=$limit initial=${pending.length}');
+      while (pending.isNotEmpty && active()) {
+        if (progressive != null) {
+          if (first) {
+            await progressive.waitForStart(active);
+            onStartupWait?.call(progressive.startupHoldMs);
+          }
+          yield* progressive.pieces(consumed++, active);
+          if (!active()) break;
+          await pending.removeAt(0);
+          first = false;
+          window = limit * 2;
+          fill();
+          continue;
+        }
+        final file = await pending.first;
+        if (!active()) break;
+        pending.removeAt(0);
+        window = limit * 2;
+        fill();
+        if (first && bufferForPlayback && pending.isNotEmpty && firstLengths.length == 2) {
+          // A short headline can finish playing before a longer next sentence is
+          // ready. Use the actual first render and WAV duration to estimate the
+          // lead needed, capped so a slow phone can still start a long article.
+          final firstMs = startup.elapsedMilliseconds;
+          final audioMs = (await file.length() - 44) ~/ 48;
+          final leadMs = (firstMs * (firstLengths[1] / firstLengths[0] - 1) - audioMs)
+              .round().clamp(0, 6000);
+          if (firstMs > audioMs && leadMs > 0) {
+            final wait = Stopwatch()..start();
+            await Future.any<void>([
+              pending.first.then<void>((_) {}, onError: (Object _, StackTrace _) {}),
+              Future<void>.delayed(Duration(milliseconds: leadMs)),
+            ]);
+            onStartupWait?.call(wait.elapsedMilliseconds);
+            await AppLogger.log('[Libra] initial bufferMs=${wait.elapsedMilliseconds} firstAudioMs=$audioMs');
+          }
+        }
+        first = false;
+        if (!active()) {
+          if (await file.exists()) await file.delete();
+          break;
+        }
+        yield file;
+      }
+    } finally {
+      stopped = true;
+      for (final bridge in jobs) { bridge.cancel(); }
+      for (final ready in pending) {
+        await ready.then<void>((file) async { if (await file.exists()) await file.delete(); },
+            onError: (Object _, StackTrace _) {});
+      }
+    }
+  }
 
   Future<File> speakToFile({
     required String text,

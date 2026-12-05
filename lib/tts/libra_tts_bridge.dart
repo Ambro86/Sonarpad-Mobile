@@ -29,6 +29,9 @@ class LibraTtsBridge {
     double? speed,
     double? pitch,
     String? language,
+    bool readingAhead = false,
+    void Function(int)? onFirstPcm,
+    LibraPcmListener? onBlock,
   }) async {
     final id = const Uuid().v4();
     final watch = Stopwatch()..start();
@@ -37,7 +40,17 @@ class LibraTtsBridge {
       'voice=$voice chars=${text.length}',
     );
     try {
-      final file = await _generate(id, text, voice, speed, pitch, language);
+      final file = await _generate(
+        id,
+        text,
+        voice,
+        speed,
+        pitch,
+        language,
+        readingAhead,
+        onFirstPcm,
+        onBlock,
+      );
       await AppLogger.log(
         '[Libra] request=$id ready elapsedMs=${watch.elapsedMilliseconds} '
         'bytes=${(await file.stat()).size}',
@@ -63,6 +76,9 @@ class LibraTtsBridge {
     double? speed,
     double? pitch,
     String? language,
+    bool readingAhead,
+    void Function(int)? onFirstPcm,
+    LibraPcmListener? onBlock,
   ) async {
     if (!await LibraModel.ready()) {
       if (_cancelled ||
@@ -91,7 +107,9 @@ class LibraTtsBridge {
     try {
       if (_cancelled) throw StateError('AUDIO_DESCRIPTION_CANCELLED');
       _stage = 'synthesis';
-      final threads = await AppSettingsService().loadLibraThreads();
+      final threads = readingAhead
+          ? 1
+          : math.min(4, Platform.numberOfProcessors);
       await AppLogger.log(
         '[Libra] request=$id synthesis language=$selected speed=$tempo pitch=$tone threads=$threads',
       );
@@ -102,6 +120,9 @@ class LibraTtsBridge {
         selected,
         path,
         threads: threads,
+        ahead: readingAhead,
+        onFirstPcm: onFirstPcm,
+        onBlock: tempo == 1 && tone == 1 ? onBlock : null,
       );
       if (_cancelled) throw StateError('AUDIO_DESCRIPTION_CANCELLED');
       if (tempo == 1 && tone == 1) return result = wav;

@@ -1,4 +1,5 @@
 import '../tts/libra_text.dart';
+import '../tts/libra_reading.dart';
 import 'libra_download_dialog.dart';
 import 'gemini_tts_key_navigation.dart';
 import '../services/accessible_reading_tts.dart';
@@ -1690,12 +1691,35 @@ class _DocumentReaderScreenState extends State<DocumentReaderScreen> {
           await speaking;
         }
         await _flutterTts.stop();
+      } else if (engine == 'libra') {
+        Iterable<(int, String)> sentences() sync* {
+          for (var i = startIndex; i < _chunks.length; i++) {
+            final text = _voiceDictionary.applyToText(_chunks[i], dictionaryEntries);
+            for (final part in libraReadingUtterances(text, 14)) {
+              yield (i, part);
+            }
+          }
+        }
+        await playLibraReading(
+          playlist: true,
+          sentences: sentences(), voice: await _voice(), tts: _tts, audio: _audio,
+          title: _currentDoc.name,
+          active: () => mounted && _speaking && readingToken == _readingToken,
+          paused: () => _ttsPaused,
+          onStarted: (index) {
+            setState(() {
+              _focusedChunkIndex = index;
+              _playingChunkIndex = index;
+            });
+            _scrollToChunk(index);
+          },
+        );
       } else {
         final voice = await _voice();
         final controller = StreamController<File>();
         _edgeFileController = controller;
         Object? generationError;
-        final initialBufferChunks = engine == 'libra' ? 1 : 2;
+        const initialBufferChunks = 2;
         final queuedChunkIndices = <int>[];
 
         final generation = Future<void>(() async {
@@ -1710,31 +1734,28 @@ class _DocumentReaderScreenState extends State<DocumentReaderScreen> {
             }
             // Un retry rigenera esclusivamente _chunks[i]: i file gia'
             // consegnati al controller non vengono mai reinseriti.
-            final parts = engine == 'libra' ? libraReadingUtterances(textToSpeak, 14) : [textToSpeak];
-            for (final part in parts) {
-              final file = await EdgeTtsRetry.run(
-                retryUntilCancelled: true,
-                generate: () => _tts.speakToFile(
-                  text: part,
-                  voice: voice,
-                ),
-                isActive: () => mounted &&
-                    _speaking &&
-                    readingToken == _readingToken &&
-                    !controller.isClosed,
-                onRetry: (retry, delay, error) => dev.log(
-                  'DocumentReaderScreen: Edge TTS chunk ${i + 1} retry '
-                  '$retry/illimitati tra ${delay.inMilliseconds}ms: $error',
-                ),
-              );
-              if (file == null) break;
-              if (!controller.isClosed &&
-                  mounted &&
+            final file = await EdgeTtsRetry.run(
+              retryUntilCancelled: true,
+              generate: () => _tts.speakToFile(
+                text: textToSpeak,
+                voice: voice,
+              ),
+              isActive: () => mounted &&
                   _speaking &&
-                  readingToken == _readingToken) {
-                queuedChunkIndices.add(i);
-                controller.add(file);
-              }
+                  readingToken == _readingToken &&
+                  !controller.isClosed,
+              onRetry: (retry, delay, error) => dev.log(
+                'DocumentReaderScreen: Edge TTS chunk ${i + 1} retry '
+                '$retry/illimitati tra ${delay.inMilliseconds}ms: $error',
+              ),
+            );
+            if (file == null) break;
+            if (!controller.isClosed &&
+                mounted &&
+                _speaking &&
+                readingToken == _readingToken) {
+              queuedChunkIndices.add(i);
+              controller.add(file);
             }
           }
           if (!controller.isClosed) await controller.close();

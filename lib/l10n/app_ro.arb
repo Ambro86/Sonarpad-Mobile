@@ -1,4 +1,6 @@
 {
+  "libraReadingTest": "Testează lectura cu Libra TTS",
+  "libraReadingTestInfo": "Nina va citi de două ori același scurt buletin de știri în italiană. Poți opri testul oricând. Timpii vor fi salvați în jurnalul de diagnosticare.",
   "libraTtsName": "Libra TTS",
   "libraCpuChoose": "Câte fire de execuție să folosească Libra la citire?",
   "libraCpuResult": "{threads} fire de execuție, timp mediu {seconds} secunde",

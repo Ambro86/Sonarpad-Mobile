@@ -152,10 +152,18 @@ void main() {
             return directory;
           });
           await tester.pumpAndSettle();
+          expect(row('libra_reading_test').title, l10n.libraReadingTest);
+          currentList().onEvent!(const AccessibleListEvent(
+            id: 'libra_reading_test', type: 'activate',
+          ));
+          await tester.pumpAndSettle();
+          expect(find.text(l10n.libraReadingTestInfo), findsOneWidget);
+          await tester.tap(find.text(l10n.cancel).last);
+          await tester.pumpAndSettle();
           expect(row('libra_remove_model').title, l10n.libraRemoveModel);
           expect(row('libra_remove_model').kind, 'button');
-          expect(row('libra_cpu_test').title, l10n.libraCpuTest);
-          expect(row('libra_cpu_test').kind, 'button');
+          expect(currentList().sections.expand((section) => section.rows)
+              .any((row) => row.id == 'libra_cpu_test'), isFalse);
           for (final confirm in [false, true]) {
             currentList().onEvent!(const AccessibleListEvent(
               id: 'libra_remove_model', type: 'activate',

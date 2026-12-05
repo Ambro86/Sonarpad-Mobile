@@ -11,6 +11,7 @@ import 'package:onnxruntime_plus/onnxruntime_plus.dart';
 
 import '../utils/app_logger.dart';
 import 'libra_text.dart';
+import 'libra_pcm_playback.dart';
 
 @Native<
   Pointer<Void> Function(Pointer<Void>, Pointer<Utf8>, Int32, Pointer<Utf8>)
@@ -34,6 +35,8 @@ external void _close(Pointer<Void> model);
     Int32,
     Pointer<Utf8>,
     Pointer<Pointer<Int16>>,
+    Pointer<Int64>,
+    Pointer<NativeFunction<_PcmCallback>>,
     Pointer<Utf8>,
   )
 >(symbol: 'libra_render')
@@ -47,8 +50,13 @@ external int _render(
   int seed,
   Pointer<Utf8> cancel,
   Pointer<Pointer<Int16>> out,
+  Pointer<Int64> firstPcmUs,
+  Pointer<NativeFunction<_PcmCallback>> notify,
   Pointer<Utf8> error,
 );
+
+typedef _PcmCallback = Void Function(Pointer<Int16>, Int32, Int64);
+typedef LibraPcmListener = void Function(Uint8List pcm, int firstPcmUs);
 
 class _Session {
   _Session(String directory, this.threads)
@@ -73,157 +81,158 @@ class _Session {
   final LibraTokenizer tokenizer;
   final Map<String, dynamic> config;
 
-  int write(String text, String voice, String lang, String path) {
+  _Speech prepare(String text, String voice, String lang) {
     final language = config['languages'][lang] ?? config['languages']['en'];
     final speaker = (config['voices'] as List).firstWhere(
       (v) => v['display'] == voice,
     );
-    final file = File(path).openSync(mode: FileMode.write);
-    try {
-      file.writeFromSync(Uint8List(44));
-      final cps = (language['chars_per_second'] as num).toDouble();
-      var samples = 0, index = 0;
-      for (final part in libraUtterances(text, cps)) {
-        final ids = tokenizer.encode(part);
-        if (ids.isEmpty) continue;
-        using((arena) {
-          final input = arena<Int64>(ids.length);
-          input.asTypedList(ids.length).setAll(0, ids);
-          final out = arena<Pointer<Int16>>();
-          final error = arena<Uint8>(1024).cast<Utf8>();
-          final cap = math.min(
-            1200,
-            (part.runes.length / cps * 12.5 * 2.5).floor() + 75,
-          );
-          final count = _render(
-            handle,
-            input,
-            ids.length,
-            speaker['id'],
-            language['id'],
-            cap,
-            (index * 7919) & 0x7fffffff,
-            '$path.cancel'.toNativeUtf8(allocator: arena),
-            out,
-            error,
-          );
-          if (count < 1) throw StateError(error.toDartString());
+    final cps = (language['chars_per_second'] as num).toDouble();
+    final parts = <(List<int>, int)>[];
+    for (final part in libraUtterances(text, cps)) {
+      final tokens = tokenizer.encode(part);
+      if (tokens.isNotEmpty) {
+        parts.add((
+          tokens,
+          math.min(1200, (part.runes.length / cps * 12.5 * 2.5).floor() + 75),
+        ));
+      }
+    }
+    return (handle.address, speaker['id'] as int, language['id'] as int, parts);
+  }
+}
+
+typedef _Speech = (int, int, int, List<(List<int>, int)>);
+
+Future<(int, int)> _writeAhead(
+  _Speech speech,
+  String path,
+  SendPort? progress,
+  int id,
+) => Isolate.run(() => _writeSpeech(speech, path, progress, id));
+
+(int, int) _writeSpeech(
+  _Speech speech,
+  String path, [
+  SendPort? progress,
+  int id = 0,
+]) {
+  final (address, voice, language, parts) = speech;
+  final file = File(path).openSync(mode: FileMode.write);
+  final callback = progress == null
+      ? null
+      : NativeCallable<_PcmCallback>.isolateLocal((
+          Pointer<Int16> data,
+          int count,
+          int firstPcmUs,
+        ) {
+          final bytes = TransferableTypedData.fromList([
+            data.cast<Uint8>().asTypedList(count * 2),
+          ]);
+          progress.send((id, firstPcmUs, bytes));
+        });
+  try {
+    file.writeFromSync(Uint8List(44));
+    var samples = 0, index = 0, firstPcmUs = 0;
+    for (final (ids, cap) in parts) {
+      using((arena) {
+        final input = arena<Int64>(ids.length);
+        input.asTypedList(ids.length).setAll(0, ids);
+        final out = arena<Pointer<Int16>>();
+        final error = arena<Uint8>(1024).cast<Utf8>();
+        final firstBlock = arena<Int64>();
+        final count = _render(
+          Pointer<Void>.fromAddress(address),
+          input,
+          ids.length,
+          voice,
+          language,
+          cap,
+          (index * 7919) & 0x7fffffff,
+          '$path.cancel'.toNativeUtf8(allocator: arena),
+          out,
+          index == 0 ? firstBlock : nullptr,
+          index == 0 && callback != null ? callback.nativeFunction : nullptr,
+          error,
+        );
+        if (count < 1) throw StateError(error.toDartString());
+        if (index == 0) firstPcmUs = firstBlock.value;
+        try {
           if (index++ > 0) {
             file.writeFromSync(Uint8List(7200 * 2));
             samples += 7200;
           }
           file.writeFromSync(out.value.cast<Uint8>().asTypedList(count * 2));
           samples += count;
-        });
-      }
-      if (samples == 0) throw StateError('Libra: empty text');
-      final header = ByteData(44);
-      void tag(int pos, String s) =>
-          header.buffer.asUint8List().setAll(pos, ascii.encode(s));
-      tag(0, 'RIFF');
-      header.setUint32(4, 36 + samples * 2, Endian.little);
-      tag(8, 'WAVEfmt ');
-      header.setUint32(16, 16, Endian.little);
-      header.setUint16(20, 1, Endian.little);
-      header.setUint16(22, 1, Endian.little);
-      header.setUint32(24, 24000, Endian.little);
-      header.setUint32(28, 48000, Endian.little);
-      header.setUint16(32, 2, Endian.little);
-      header.setUint16(34, 16, Endian.little);
-      tag(36, 'data');
-      header.setUint32(40, samples * 2, Endian.little);
-      file.setPositionSync(0);
-      file.writeFromSync(header.buffer.asUint8List());
-      return samples;
-    } finally {
-      file.closeSync();
+        } finally {
+          malloc.free(out.value);
+        }
+      });
     }
-  }
-}
-
-int _cpuTrial(
-  SendPort replies,
-  String dir,
-  String text,
-  String voice,
-  String lang,
-  String path,
-  int threads,
-) {
-  final label = 'cpu-test threads=$threads';
-  final watch = Stopwatch()..start();
-  final session = _Session(dir, threads);
-  try {
-    replies.send('$label openMs=${watch.elapsedMilliseconds}');
-    var warmTotalMs = 0;
-    // Measure the first render separately from two steady-state renders.
-    for (var pass = 0; pass < 3; pass++) {
-      if (File('$path.cancel').existsSync()) {
-        throw StateError('AUDIO_DESCRIPTION_CANCELLED');
-      }
-      watch.reset();
-      final samples = session.write(text, voice, lang, path);
-      final ms = watch.elapsedMilliseconds;
-      if (pass > 0) warmTotalMs += ms;
-      final audioMs = samples / 24;
-      replies.send(
-        '$label pass=${pass + 1} warm=${pass > 0} '
-        'synthesisMs=$ms audioMs=${audioMs.round()} '
-        'realTimeFactor=${(ms / audioMs).toStringAsFixed(3)}',
-      );
-    }
-    return (warmTotalMs / 2).round();
+    if (samples == 0) throw StateError('Libra: empty text');
+    file.setPositionSync(0);
+    file.writeFromSync(libraWavHeader(samples));
+    return (samples, firstPcmUs);
   } finally {
-    _close(session.handle);
+    callback?.close();
+    file.closeSync();
   }
 }
 
-void _serve(SendPort replies) {
+void _serve(SendPort replies) async {
   final requests = ReceivePort();
   replies.send(requests.sendPort);
   _Session? session;
-  requests.listen((request) {
-    if (request == null) {
-      if (session != null) _close(session!.handle);
-      requests.close();
-      return;
-    }
-    final (id, dir, text, voice, lang, path, threads, benchmark) =
-        request as (int, String, String, String, String, String, int, bool);
-    var stage = 'model-open';
+  final running = <Future<void>>{};
+  await for (final request in requests) {
+    if (request == null) break;
+    final (id, dir, text, voice, lang, path, threads, ahead, partial) =
+        request
+            as (int, String, String, String, String, String, int, bool, bool);
     try {
+      if (session?.threads != threads || !ahead) await Future.wait(running);
+      if (running.length >= LibraWorker.readAheadLimit) {
+        await Future.any(running);
+      }
       if (File('$path.cancel').existsSync()) {
         throw StateError('AUDIO_DESCRIPTION_CANCELLED');
       }
-      int? meanMs;
-      if (benchmark) {
-        if (session != null) _close(session!.handle);
+      if (session?.threads != threads) {
+        if (session != null) _close(session.handle);
         session = null;
-        stage = 'cpu-test threads=$threads';
-        meanMs = _cpuTrial(replies, dir, text, voice, lang, path, threads);
-      } else {
-        if (session?.threads != threads) {
-          if (session != null) _close(session!.handle);
-          session = null;
-          replies.send('opening ONNX sessions threads=$threads');
-          session = _Session(dir, threads);
-          replies.send('ONNX sessions ready');
-        }
-        stage = 'render';
-        session!.write(text, voice, lang, path);
+        replies.send('opening ONNX sessions threads=$threads');
+        session = _Session(dir, threads);
       }
-      replies.send((id, null, meanMs));
+      final speech = session!.prepare(text, voice, lang);
+      if (ahead) {
+        late final Future<void> job;
+        job = _writeAhead(speech, path, partial ? replies : null, id)
+            .then<void>(
+              (samples) => replies.send((id, null, samples)),
+              onError: (Object error) =>
+                  replies.send((id, 'render: $error', null)),
+            )
+            .whenComplete(() => running.remove(job));
+        running.add(job);
+      } else {
+        replies.send((id, null, _writeSpeech(speech, path)));
+      }
     } catch (e) {
-      replies.send((id, '$stage: $e', null));
+      replies.send((id, e.toString(), null));
     }
-  });
+  }
+  await Future.wait(running);
+  if (session != null) _close(session.handle);
+  requests.close();
 }
 
-/// All reading surfaces share one serial inference worker and one set of weights.
+/// Reading jobs share one set of ONNX weights and have independent audio and KV caches.
 class LibraWorker {
+  static int get readAheadLimit => math.min(4, Platform.numberOfProcessors);
   static LibraWorker? _current;
   final _ready = Completer<SendPort>();
-  final _jobs = <int, Completer<int?>>{};
+  final _jobs = <int, Completer<(int, int)>>{};
+  final _progress = <int, LibraPcmListener>{};
+  final _closed = Completer<void>();
   int _next = 0;
   Timer? _idle;
   LibraWorker._() {
@@ -234,9 +243,11 @@ class LibraWorker {
         job.completeError(error);
       }
       _jobs.clear();
+      _progress.clear();
       if (identical(_current, this)) _current = null;
       _idle?.cancel();
       receive.close();
+      if (!_closed.isCompleted) _closed.complete();
     }
 
     receive.listen((msg) {
@@ -248,10 +259,15 @@ class LibraWorker {
         _ready.complete(msg);
         return;
       }
-      if (msg case (int id, final String? error, final int? meanMs)) {
+      if (msg case (int id, int firstPcmUs, TransferableTypedData payload)) {
+        _progress[id]?.call(payload.materialize().asUint8List(), firstPcmUs);
+        return;
+      }
+      if (msg case (int id, final String? error, final (int, int)? result)) {
+        _progress.remove(id);
         final job = _jobs.remove(id)!;
         if (error == null) {
-          job.complete(meanMs);
+          job.complete(result!);
         } else {
           job.completeError(StateError(error));
         }
@@ -286,6 +302,13 @@ class LibraWorker {
     return true;
   }
 
+  static Future<bool> unloadForReadingTest() async {
+    final worker = _current;
+    if (!releaseIfIdle()) return false;
+    if (worker != null) await worker._closed.future;
+    return true;
+  }
+
   static Future<int?> synthesize(
     String directory,
     String text,
@@ -293,82 +316,42 @@ class LibraWorker {
     String language,
     String path, {
     required int threads,
-    bool benchmark = false,
+    bool ahead = false,
+    void Function(int)? onFirstPcm,
+    LibraPcmListener? onBlock,
   }) async {
     if (!File('$directory/complete').existsSync()) {
       throw StateError('AUDIO_DESCRIPTION_CANCELLED');
     }
     final worker = _current ??= LibraWorker._();
     worker._idle?.cancel();
-    final port = await worker._ready.future;
     final id = worker._next++;
-    final job = worker._jobs[id] = Completer<int?>();
-    port.send((id, directory, text, voice, language, path, threads, benchmark));
-    return job.future;
-  }
-}
-
-class LibraCpuTest {
-  String? _path;
-  bool _cancelled = false;
-  bool get cancelled => _cancelled;
-
-  void cancel() {
-    _cancelled = true;
-    final path = _path;
-    if (path != null) File('$path.cancel').createSync();
-  }
-
-  static List<int> threadCounts(int processors) =>
-      {math.min(4, processors), 4, 6, 8, processors}.toList()..sort();
-
-  Future<Map<int, int>> run(
-    String directory,
-    String text,
-    String voice,
-    String language,
-    void Function(int threads) onTrial,
-  ) async {
-    final processors = Platform.numberOfProcessors;
-    final counts = threadCounts(processors);
-    final meanMsByThreads = <int, int>{};
-    final temp = await Directory.systemTemp.createTemp('libra-cpu-');
-    final path = _path = '${temp.path}/trial.wav';
-    try {
-      await AppLogger.log(
-        '[Libra] cpu-test start abi=${Abi.current()} '
-        'reportedProcessors=$processors defaultThreads=${math.min(4, processors)} '
-        'trials=${counts.join(",")} voice=$voice language=$language chars=${text.length}',
-      );
-      for (final threads in counts) {
-        if (_cancelled) break;
-        onTrial(threads);
-        await AppLogger.log('[Libra] cpu-test starting threads=$threads');
-        final meanMs = await LibraWorker.synthesize(
+    if (onBlock != null) {
+      // The shared worker can outlive a reader. Schedule any further sentences
+      // in this request's zone, including its cancellation/error handlers.
+      worker._progress[id] = Zone.current.bindBinaryCallback(onBlock);
+    }
+    final job = worker._jobs[id] = Completer<(int, int)>();
+    worker._ready.future.then<void>(
+      (port) {
+        port.send((
+          id,
           directory,
           text,
           voice,
           language,
           path,
-          threads: threads,
-          benchmark: true,
-        );
-        meanMsByThreads[threads] = meanMs!;
-        await AppLogger.log(
-          '[Libra] cpu-test threads=$threads warmMeanMs=$meanMs',
-        );
-      }
-      if (!_cancelled) await AppLogger.log('[Libra] cpu-test complete');
-    } catch (e) {
-      if (!_cancelled) {
-        await AppLogger.log('[Libra] cpu-test failed: $e');
-        rethrow;
-      }
-    } finally {
-      _path = null;
-      if (_cancelled) await AppLogger.log('[Libra] cpu-test cancelled');
-      await temp.delete(recursive: true);
-    }
-    return _cancelled ? {} : meanMsByThreads;
+          threads,
+          ahead,
+          onBlock != null,
+        ));
+      },
+      onError: (Object _, StackTrace _) {
+        // The worker's startup error handler has already completed all jobs.
+      },
+    );
+    final (samples, firstPcmUs) = await job.future;
+    onFirstPcm?.call(firstPcmUs);
+    return samples;
   }
 }
