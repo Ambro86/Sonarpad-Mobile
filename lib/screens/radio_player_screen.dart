@@ -134,6 +134,8 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   Future<void> _searchRecognizedSong() async {
     final title = _recognizedTitle;
     if (title.isEmpty || ModalRoute.of(context)?.isCurrent != true) return;
+    await _stop();
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
       settings: const RouteSettings(name: '/sonarmusic/search'),
       builder: (_) => SonarMusicScreen(searchQuery: title, searchType: 'song'),

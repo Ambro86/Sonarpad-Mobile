@@ -11,9 +11,13 @@ import MetalPerformanceShaders
 final class LibraMetalProbe: NSObject, FlutterPlugin {
     private let queue = DispatchQueue(label: "sonarpad.libra.metal-probe", qos: .userInitiated)
 
+    private let channel: FlutterMethodChannel
+
+    private init(channel: FlutterMethodChannel) { self.channel = channel }
+
     static func register(with registrar: FlutterPluginRegistrar) {
         let channel = FlutterMethodChannel(name: "sonarpad/libra_metal_probe", binaryMessenger: registrar.messenger())
-        registrar.addMethodCallDelegate(LibraMetalProbe(), channel: channel)
+        registrar.addMethodCallDelegate(LibraMetalProbe(channel: channel), channel: channel)
     }
 
     func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -28,8 +32,8 @@ final class LibraMetalProbe: NSObject, FlutterPlugin {
                 autoreleasepool {
                     let block = Unmanaged<Block>.fromOpaque(handle).takeUnretainedValue()
                     if !block.gpuFailed {
-                        do { try block.gpu(input, output); return 1 }
-                        catch { block.gpuFailed = true }
+                        if block.gpu(input, output) == nil { return 1 }
+                        block.gpuFailed = true
                     }
                     block.cpu(input, output)
                     return 0
@@ -47,14 +51,11 @@ final class LibraMetalProbe: NSObject, FlutterPlugin {
             return
         }
         queue.async {
-            do {
-                let metrics = try Self.compare(URL(fileURLWithPath: path))
-                DispatchQueue.main.async { result(metrics) }
-            } catch {
-                DispatchQueue.main.async {
-                    result(FlutterError(code: "libra_metal_probe", message: error.localizedDescription, details: nil))
-                }
+            let response = Self.compare(URL(fileURLWithPath: path)) { stage in
+                DispatchQueue.main.async { self.channel.invokeMethod("stage", arguments: stage) }
             }
+            // Only plain channel values cross queues, including on failure.
+            DispatchQueue.main.async { result(response) }
         }
     }
 
@@ -66,12 +67,12 @@ final class LibraMetalProbe: NSObject, FlutterPlugin {
 
     private final class Block {
         let device: String
-        let gpu: (UnsafePointer<Float>, UnsafeMutablePointer<Float>) throws -> Void
+        let gpu: (UnsafePointer<Float>, UnsafeMutablePointer<Float>) -> String?
         let cpu: (UnsafePointer<Float>, UnsafeMutablePointer<Float>) -> Void
         // The native Predictor serializes access to this block and its scratch vectors.
         var gpuFailed = false
 
-        init(device: String, gpu: @escaping (UnsafePointer<Float>, UnsafeMutablePointer<Float>) throws -> Void,
+        init(device: String, gpu: @escaping (UnsafePointer<Float>, UnsafeMutablePointer<Float>) -> String?,
              cpu: @escaping (UnsafePointer<Float>, UnsafeMutablePointer<Float>) -> Void) {
             self.device = device
             self.gpu = gpu
@@ -145,15 +146,15 @@ final class LibraMetalProbe: NSObject, FlutterPlugin {
             }
             linearCPU(4, 5, 6); linearCPU(5, 6, 7)
         }
-        func runGPU() throws {
-            guard let command = queue.makeCommandBuffer() else { throw Failure("Metal command unavailable") }
+        func runGPU() -> String? {
+            guard let command = queue.makeCommandBuffer() else { return "Metal command unavailable" }
             func linear(_ op: Int, _ input: Int, _ output: Int) {
                 operators[op].encode(commandBuffer: command, inputMatrix: matrices[op],
                                      inputVector: vectors[input], resultVector: vectors[output])
             }
             linear(0, 0, 1); linear(1, 1, 2)
             linear(2, 0, 3); linear(3, 3, 4)
-            guard let encoder = command.makeComputeCommandEncoder() else { throw Failure("Metal encoder unavailable") }
+            guard let encoder = command.makeComputeCommandEncoder() else { return "Metal encoder unavailable" }
             encoder.setComputePipelineState(pipeline)
             for (slot, vector) in [2, 4, 5].enumerated() {
                 encoder.setBuffer(vectors[vector].data, offset: 0, index: slot)
@@ -165,12 +166,14 @@ final class LibraMetalProbe: NSObject, FlutterPlugin {
             linear(4, 5, 6); linear(5, 6, 7)
             command.commit()
             command.waitUntilCompleted()
-            guard command.status == .completed else { throw Failure(command.error?.localizedDescription ?? "Metal command failed") }
+            guard command.status == .completed else { return command.error?.localizedDescription ?? "Metal command failed" }
+            return nil
         }
         return Block(device: device.name, gpu: { input, output in
             memcpy(vectors[0].data.contents(), input, 1024 * 4)
-            try runGPU()
+            if let reason = runGPU() { return reason }
             memcpy(output, vectors[7].data.contents(), 1024 * 4)
+            return nil
         }, cpu: { input, output in
             withExtendedLifetime(storage) {
                 cpu[0].update(from: input, count: 1024)
@@ -180,18 +183,27 @@ final class LibraMetalProbe: NSObject, FlutterPlugin {
         })
     }
 
-    private static func compare(_ url: URL) throws -> [String: Any] {
-        let block = try makeBlock(url)
+    private static func compare(_ url: URL, stage: (String) -> Void) -> [String: Any] {
+        stage("prepare FP32 weights and Metal pipeline")
+        let block: Block
+        do {
+            block = try makeBlock(url)
+        } catch {
+            return ["failure": "setup: " + error.localizedDescription]
+        }
         let input = UnsafeMutablePointer<Float>.allocate(capacity: 1024)
         let cpuOutput = UnsafeMutablePointer<Float>.allocate(capacity: 1024)
         let gpuOutput = UnsafeMutablePointer<Float>.allocate(capacity: 1024)
         defer { input.deallocate(); cpuOutput.deallocate(); gpuOutput.deallocate() }
-        func runCPU() { block.cpu(UnsafePointer(input), cpuOutput) }
-        func runGPU() throws { try block.gpu(UnsafePointer(input), gpuOutput) }
-        func milliseconds(_ work: () throws -> Void) rethrows -> Double {
+        func measureCPU() -> Double {
             let start = DispatchTime.now().uptimeNanoseconds
-            try work()
+            block.cpu(UnsafePointer(input), cpuOutput)
             return Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
+        }
+        func measureGPU() -> (Double, String?) {
+            let start = DispatchTime.now().uptimeNanoseconds
+            let reason = block.gpu(UnsafePointer(input), gpuOutput)
+            return (Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6, reason)
         }
         var cpuTimes = [Double](), gpuTimes = [Double](), maxError: Float = 0
         for iteration in 0..<18 {
@@ -199,20 +211,28 @@ final class LibraMetalProbe: NSObject, FlutterPlugin {
                 let x = sinf(Float(i + iteration * 37) * 0.173)
                 input[i] = x
             }
-            let a: Double, b: Double
+            let a: Double, gpu: (Double, String?)
             if iteration.isMultiple(of: 2) {
-                a = milliseconds(runCPU); b = try milliseconds(runGPU)
+                if iteration == 0 { stage("CPU warm-up") }
+                a = measureCPU()
+                if iteration == 0 { stage("Metal warm-up") }
+                gpu = measureGPU()
             } else {
-                b = try milliseconds(runGPU); a = milliseconds(runCPU)
+                if iteration == 1 { stage("timed CPU/Metal comparisons") }
+                gpu = measureGPU()
+                a = measureCPU()
+            }
+            if let reason = gpu.1 {
+                return ["failure": "Metal iteration \(iteration): \(reason)"]
             }
             for i in 0..<1024 {
                 let ref = cpuOutput[i], actual = gpuOutput[i], delta = abs(ref - actual)
                 guard ref.isFinite, actual.isFinite, delta <= 1e-4 + 1e-4 * abs(ref) else {
-                    throw Failure("FP32 mismatch at iteration \(iteration), output \(i): CPU \(ref), Metal \(actual)")
+                    return ["failure": "FP32 mismatch at iteration \(iteration), output \(i): CPU \(ref), Metal \(actual)"]
                 }
                 maxError = max(maxError, delta)
             }
-            if iteration > 0 { cpuTimes.append(a); gpuTimes.append(b) }
+            if iteration > 0 { cpuTimes.append(a); gpuTimes.append(gpu.0) }
         }
         return ["device": block.device, "cpuMs": cpuTimes.sorted()[cpuTimes.count / 2],
                 "gpuMs": gpuTimes.sorted()[gpuTimes.count / 2], "rounds": cpuTimes.count,

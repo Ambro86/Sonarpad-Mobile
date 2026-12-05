@@ -10,6 +10,22 @@ class LibraMetalReading {
   static const testedKey = 'libra_metal_fp32_v1_tested';
   static const enabledKey = 'libra_metal_fp32_v1_enabled';
 
+  static Future<Map<String, dynamic>> compare(String path) async {
+    channel.setMethodCallHandler((call) async {
+      if (call.method == 'stage') {
+        await AppLogger.log('[Libra] Metal comparison: ${call.arguments}');
+      }
+    });
+    await AppLogger.log('[Libra] Starting CPU/Metal comparison');
+    final response = await channel.invokeMapMethod<String, dynamic>(
+      'compare',
+      path,
+    );
+    if (response == null) throw StateError('Missing Metal comparison result');
+    if (response['failure'] case final String reason) throw StateError(reason);
+    return response;
+  }
+
   // One snapshot per reading. Function addresses only live in this process.
   static Future<List<int>?> callbacks() async {
     if (!Platform.isIOS) return null;

@@ -163,12 +163,29 @@ void main() {
           if (platform == TargetPlatform.iOS) {
             const channel = MethodChannel('sonarpad/libra_metal_probe');
             final messenger = tester.binding.defaultBinaryMessenger;
+            var failProbe = true;
             messenger.setMockMethodCallHandler(channel, (call) async {
               expect(call.method, 'compare');
               expect(call.arguments, '${model!.path}/predictor.weights');
+              if (failProbe) return {'failure': 'Metal command unavailable'};
               return {'cpuMs': 1.3, 'gpuMs': 0.6};
             });
             try {
+              await tester.tap(gpuButton);
+              final failed = find.text(l10n.technicalErrorGeneric);
+              for (var i = 0; i < 100 && failed.evaluate().isEmpty; i++) {
+                await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+                await tester.pump(const Duration(milliseconds: 20));
+              }
+              expect(failed, findsOneWidget);
+              expect(find.text(l10n.libraUseGpuReading), findsNothing);
+              await tester.tap(find.text(l10n.ok).last);
+              await tester.pumpAndSettle();
+              failProbe = false;
+              currentList().onEvent!(const AccessibleListEvent(
+                id: 'libra_reading_test', type: 'activate',
+              ));
+              await tester.pumpAndSettle();
               await tester.tap(gpuButton);
               final result = find.textContaining('CPU 1.300 ms\nGPU 0.600 ms');
               for (var i = 0; i < 100 && result.evaluate().isEmpty; i++) {

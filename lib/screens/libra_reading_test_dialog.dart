@@ -85,12 +85,10 @@ class _LibraReadingTestDialogState extends State<LibraReadingTestDialog> {
       }
       final directory = await LibraModel.directory();
       if (!mounted || !_active) return;
-      final metrics = await LibraMetalReading.channel
-          .invokeMapMethod<String, dynamic>(
-            'compare',
-            '${directory.path}/predictor.weights',
-          );
-      final cpu = (metrics!['cpuMs'] as num).toStringAsFixed(3);
+      final metrics = await LibraMetalReading.compare(
+        '${directory.path}/predictor.weights',
+      );
+      final cpu = (metrics['cpuMs'] as num).toStringAsFixed(3);
       final gpu = (metrics['gpuMs'] as num).toStringAsFixed(3);
       await AppLogger.log(
         '[Libra] Predictor FFN FP32 Accelerate/Metal: $metrics',
