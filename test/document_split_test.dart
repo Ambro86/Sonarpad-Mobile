@@ -41,6 +41,18 @@ Future<MediaJoinItemInfo> _probeMedia(String path) async {
     rotationDegrees: 0, frameRate: types.contains('video') ? 25 : null);
 }
 
+Future<void> waitFor(WidgetTester tester, bool Function() ready) async {
+  for (var i = 0; i < 150 && !ready(); i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pump(const Duration(milliseconds: 30));
+  }
+  expect(ready(), isTrue);
+}
+
+Iterable<AccessibleListRow> rows(WidgetTester tester) => tester
+    .widgetList<UniversalAccessibleList>(find.byType(UniversalAccessibleList))
+    .expand((list) => list.sections).expand((section) => section.rows);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final originalPaths = PathProviderPlatform.instance;
@@ -75,8 +87,8 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: DocumentsScreen(folderId: source.parentId),
         ));
-        await Future<void>.delayed(const Duration(milliseconds: 60));
       });
+      await waitFor(tester, () => rows(tester).any((row) => row.id == source.id));
       await tester.pumpAndSettle();
       final list = tester.widget<UniversalAccessibleList>(find.byType(UniversalAccessibleList));
       final row = list.sections.expand((s) => s.rows).singleWhere((r) => r.id == source.id);
@@ -92,8 +104,8 @@ void main() {
           unawaited(Future<void>.value(list.onEvent!(AccessibleListEvent(
             type: 'customAction', id: source.id, action: 'split_document'))));
         }
-        await Future<void>.delayed(const Duration(milliseconds: 80));
       });
+      await waitFor(tester, () => find.byType(DocumentSplitScreen).evaluate().isNotEmpty);
       await tester.pumpAndSettle();
       expect(tester.widget<DocumentSplitScreen>(find.byType(DocumentSplitScreen)).text, text);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -123,29 +135,19 @@ void main() {
           home: DocumentsScreen(folderId: source.parentId),
         ));
       });
-      Future<void> waitFor(bool Function() ready) async {
-        for (var i = 0; i < 150 && !ready(); i++) {
-          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-          await tester.pump(const Duration(milliseconds: 30));
-        }
-        expect(ready(), isTrue);
-      }
-      Iterable<AccessibleListRow> rows() => tester
-          .widgetList<UniversalAccessibleList>(find.byType(UniversalAccessibleList))
-          .expand((list) => list.sections).expand((section) => section.rows);
-      await waitFor(() => rows().any((row) => row.id == input.id));
-      final row = rows().singleWhere((row) => row.id == input.id);
+      await waitFor(tester, () => rows(tester).any((row) => row.id == input.id));
+      final row = rows(tester).singleWhere((row) => row.id == input.id);
       final action = row.actions.singleWhere((action) => action.label == 'Dividi documento');
       final list = tester.widget<UniversalAccessibleList>(find.byType(UniversalAccessibleList));
       await tester.runAsync(() async {
         unawaited(Future<void>.value(list.onEvent!(AccessibleListEvent(
           type: 'customAction', id: input.id, action: action.id))));
       });
-      await waitFor(() => find.byType(DocumentSplitScreen).evaluate().isNotEmpty);
+      await waitFor(tester, () => find.byType(DocumentSplitScreen).evaluate().isNotEmpty);
       await tester.pumpAndSettle();
       expect(tester.widget<DocumentSplitScreen>(find.byType(DocumentSplitScreen)).text, expected);
       await tester.runAsync(() => tester.tap(find.widgetWithText(ListTile, 'Dividi documento')));
-      await waitFor(() => rows().any((row) => row.title.startsWith('Libro - 2')));
+      await waitFor(tester, () => rows(tester).any((row) => row.title.startsWith('Libro - 2')));
       await tester.runAsync(() async {
         final reopened = DocumentLibraryService();
         await reopened.load();
@@ -237,8 +239,8 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: DocumentsScreen(folderId: source.parentId)));
-      await Future<void>.delayed(const Duration(milliseconds: 80));
     });
+    await waitFor(tester, () => rows(tester).any((row) => row.id == doc.id));
     await tester.pumpAndSettle();
     final list = tester.widget<UniversalAccessibleList>(find.byType(UniversalAccessibleList));
     final row = list.sections.expand((s) => s.rows).singleWhere((r) => r.id == doc.id);
