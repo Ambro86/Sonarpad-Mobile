@@ -30,6 +30,7 @@ class LibraTtsBridge {
     double? pitch,
     String? language,
     bool readingAhead = false,
+    List<int>? metal,
     void Function(int)? onFirstPcm,
     LibraPcmListener? onBlock,
   }) async {
@@ -48,6 +49,7 @@ class LibraTtsBridge {
         pitch,
         language,
         readingAhead,
+        metal,
         onFirstPcm,
         onBlock,
       );
@@ -77,6 +79,7 @@ class LibraTtsBridge {
     double? pitch,
     String? language,
     bool readingAhead,
+    List<int>? metal,
     void Function(int)? onFirstPcm,
     LibraPcmListener? onBlock,
   ) async {
@@ -121,6 +124,7 @@ class LibraTtsBridge {
         path,
         threads: threads,
         ahead: readingAhead,
+        metal: metal,
         onFirstPcm: onFirstPcm,
         onBlock: tempo == 1 && tone == 1 ? onBlock : null,
       );

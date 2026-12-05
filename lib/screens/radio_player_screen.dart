@@ -2,6 +2,7 @@ import '../widgets/landscape_video_player.dart';
 import '../models/chromecast_media.dart';
 import '../models/podcast.dart';
 import 'chromecast_screen.dart';
+import 'sonarmusic_screen.dart';
 import '../services/tv_native_stream.dart';
 import '../services/radio_song_recognition.dart';
 import '../services/rai_android_player_service.dart';
@@ -88,12 +89,14 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
 
   RadioSongRecognition? _songRequest;
   String? _songResult;
+  String _recognizedTitle = '';
   bool get _showSongRecognition => (Platform.isIOS || Platform.isAndroid) && widget.tvChannel == null && !widget.isVideoSupported;
 
   void _cancelSongRecognition() {
     final request = _songRequest;
     _songRequest = null;
     _songResult = null;
+    _recognizedTitle = '';
     if (request != null) unawaited(request.cancel());
   }
 
@@ -104,10 +107,13 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     setState(() {
       _songRequest = request;
       _songResult = null;
+      _recognizedTitle = '';
     });
     String message;
+    RecognizedRadioSong? match;
     try {
-      message = await request.recognize(widget.station.streamUrl) ?? l10n.radioSongNoMatch;
+      match = await request.recognize(widget.station.streamUrl);
+      message = match?.label ?? l10n.radioSongNoMatch;
     } catch (error) {
       final details = error is PlatformException ? error.details : null;
       final native = details is Map ? details['native'] : null;
@@ -120,8 +126,18 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     setState(() {
       _songRequest = null;
       _songResult = message;
+      _recognizedTitle = match?.title ?? '';
     });
     showStatusMessage(context, message);
+  }
+
+  Future<void> _searchRecognizedSong() async {
+    final title = _recognizedTitle;
+    if (title.isEmpty || ModalRoute.of(context)?.isCurrent != true) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      settings: const RouteSettings(name: '/sonarmusic/search'),
+      builder: (_) => SonarMusicScreen(searchQuery: title, searchType: 'song'),
+    ));
   }
 
   bool _showCast = true;
@@ -3306,6 +3322,8 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
             enabled: audioPlaying && _songRequest == null),
         if (_showSongRecognition && _songResult != null)
           AccessibleListRow(id: 'recognized_song', kind: 'text', title: _songResult!),
+        if (_showSongRecognition && _recognizedTitle.isNotEmpty)
+          AccessibleListRow(id: 'search_recognized_song', kind: 'button', title: l10n.radioSearchSongWithSonarMusic),
         if (_showCastButton) AccessibleListRow(id: 'chromecast',
           title: l10n.castToDevice, kind: 'button', enabled: !_loading && !_castRouteOpen),
         if (_hasTvSeek)
@@ -3374,6 +3392,8 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
             if (event.id == 'accessible_volume') _setMediaKitVolume(value.toDouble());
           } else if (event.id == 'recognize_song' && event.type == 'activate') {
             await _recognizeSong();
+          } else if (event.id == 'search_recognized_song' && event.type == 'activate') {
+            await _searchRecognizedSong();
           } else if (event.id == 'chromecast' && event.type == 'activate') {
             await _openChromecast();
           } else if (event.id == 'retry_stream' && event.type == 'activate') {
@@ -3494,6 +3514,9 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
               ),
             ),
           if (_showSongRecognition && _songResult != null) Text(_songResult!),
+          if (_showSongRecognition && _recognizedTitle.isNotEmpty)
+            OutlinedButton.icon(onPressed: _searchRecognizedSong, icon: const Icon(Icons.search),
+              label: Text(l10n.radioSearchSongWithSonarMusic)),
           if (_showCastButton) OutlinedButton.icon(
             onPressed: _loading || _castRouteOpen ? null : _openChromecast,
             icon: const Icon(Icons.cast), label: Text(l10n.castToDevice)),

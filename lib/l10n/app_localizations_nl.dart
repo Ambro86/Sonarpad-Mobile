@@ -9,6 +9,13 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get libraUseGpuReading =>
+      'Libra TTS met de GPU gebruiken om documenten en nieuws voor te lezen';
+
+  @override
+  String get libraGpuProbe => 'CPU en GPU vergelijken bij een Libra-berekening';
+
+  @override
   String get libraReadingTest => 'Lezen met Libra TTS testen';
 
   @override
@@ -5753,6 +5760,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get selectAudioTrack => 'Audiotrack selecteren';
+
+  @override
+  String get radioSearchSongWithSonarMusic => 'Zoek het nummer met SonarMusic';
 
   @override
   String get radioRecognizeSong => 'Nummer herkennen';

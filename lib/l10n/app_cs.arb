@@ -1,4 +1,6 @@
 {
+  "libraUseGpuReading": "Používat GPU s Libra TTS ke čtení dokumentů a zpráv",
+  "libraGpuProbe": "Porovnat CPU a GPU při výpočtu modelu Libra",
   "libraReadingTest": "Vyzkoušet čtení pomocí Libra TTS",
   "libraReadingTestInfo": "Nina dvakrát přečte stejnou krátkou zprávu v italštině. Test můžete kdykoli zastavit. Časy se uloží do diagnostiky.",
   "libraTtsName": "Libra TTS",
@@ -4925,6 +4927,7 @@
   "convertMediaDestination": "Cíl převedených souborů",
   "exportAskEveryTime": "Vždy se zeptat",
   "selectAudioTrack": "Vybrat zvukovou stopu",
+  "radioSearchSongWithSonarMusic": "Vyhledat skladbu v SonarMusic",
   "radioRecognizeSong": "Rozpoznat skladbu",
   "radioSongListening": "Rozpoznávání skladby…",
   "radioSongNoMatch": "Skladba nebyla rozpoznána.",

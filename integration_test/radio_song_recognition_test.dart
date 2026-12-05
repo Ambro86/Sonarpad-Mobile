@@ -13,6 +13,6 @@ void main() {
     final recognition = RadioSongRecognition();
     addTearDown(recognition.cancel);
     final match = await recognition.recognize(url);
-    expect(match?.toLowerCase(), contains(artist.toLowerCase()));
+    expect(match?.artist.toLowerCase(), contains(artist.toLowerCase()));
   }, skip: url.isEmpty || artist.isEmpty);
 }

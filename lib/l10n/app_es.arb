@@ -1,4 +1,6 @@
 {
+  "libraUseGpuReading": "Usar Libra TTS con la GPU para leer documentos y noticias",
+  "libraGpuProbe": "Comparar la CPU y la GPU en un cálculo de Libra",
   "libraReadingTest": "Probar la lectura con Libra TTS",
   "libraReadingTestInfo": "Nina leerá dos veces el mismo boletín breve en italiano. Puedes detener la prueba en cualquier momento. Los tiempos se guardarán en el diagnóstico.",
   "libraTtsName": "Libra TTS",
@@ -4928,6 +4930,7 @@
   "convertMediaDestination": "Destino de los archivos convertidos",
   "exportAskEveryTime": "Preguntar cada vez",
   "selectAudioTrack": "Seleccionar pista de audio",
+  "radioSearchSongWithSonarMusic": "Buscar la canción con SonarMusic",
   "radioRecognizeSong": "Reconocer canción",
   "radioSongListening": "Reconociendo la canción…",
   "radioSongNoMatch": "Canción no reconocida.",

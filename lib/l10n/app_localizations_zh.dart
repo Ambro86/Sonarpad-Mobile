@@ -9,6 +9,12 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get libraUseGpuReading => '使用 GPU 通过 Libra TTS 朗读文档和新闻';
+
+  @override
+  String get libraGpuProbe => '比较 CPU 和 GPU 在 Libra 计算中的性能';
+
+  @override
   String get libraReadingTest => '测试 Libra TTS 朗读';
 
   @override
@@ -5515,6 +5521,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get selectAudioTrack => '选择音轨';
+
+  @override
+  String get radioSearchSongWithSonarMusic => '用 SonarMusic 搜索这首歌';
 
   @override
   String get radioRecognizeSong => '识别歌曲';
@@ -6063,6 +6072,12 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   AppLocalizationsZhCn() : super('zh_CN');
 
   @override
+  String get libraUseGpuReading => '使用 GPU 通过 Libra TTS 朗读文档和新闻';
+
+  @override
+  String get libraGpuProbe => '比较 CPU 和 GPU 在 Libra 计算中的性能';
+
+  @override
   String get libraReadingTest => '测试 Libra TTS 朗读';
 
   @override
@@ -11569,6 +11584,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get selectAudioTrack => '选择音轨';
+
+  @override
+  String get radioSearchSongWithSonarMusic => '用 SonarMusic 搜索这首歌';
 
   @override
   String get radioRecognizeSong => '识别歌曲';

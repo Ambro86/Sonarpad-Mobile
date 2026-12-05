@@ -7,6 +7,19 @@ import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 import 'package:flutter/services.dart';
 import 'radio_recording_service.dart';
 
+class RecognizedRadioSong {
+  const RecognizedRadioSong._(this.title, this.artist);
+  final String title;
+  final String artist;
+  String get label => [title, artist].where((s) => s.isNotEmpty).join(' — ');
+
+  static RecognizedRadioSong? fromMatch(Map<String, String?>? match) {
+    final title = match?['title']?.trim() ?? '';
+    final artist = match?['artist']?.trim() ?? '';
+    return title.isEmpty && artist.isEmpty ? null : RecognizedRadioSong._(title, artist);
+  }
+}
+
 class RadioSongRecognition {
   static const _channel = MethodChannel('sonarpad/radio_song');
   static String? _token;
@@ -64,7 +77,7 @@ class RadioSongRecognition {
     path,
   ];
 
-  Future<String?> recognize(String url) async {
+  Future<RecognizedRadioSong?> recognize(String url) async {
     final directory = await Directory.systemTemp.createTemp('sonarpad-song-');
     try {
       if (_cancelled) return null;
@@ -90,15 +103,18 @@ class RadioSongRecognition {
       if (!success || await sample.length() <= 44) {
         throw StateError('radio_sample_failed');
       }
+      Object arguments = sample.path;
       if (Platform.isAndroid) {
         final token = await _developerToken();
         if (_cancelled) return null;
-        return await _channel.invokeMethod<String>('match', {
+        arguments = {
           'path': sample.path,
           'token': token,
-        });
+        };
       }
-      return await _channel.invokeMethod<String>('match', sample.path);
+      return RecognizedRadioSong.fromMatch(
+        await _channel.invokeMapMethod<String, String?>('match', arguments),
+      );
     } finally {
       try {
         await cancel();

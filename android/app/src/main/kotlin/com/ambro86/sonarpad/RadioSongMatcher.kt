@@ -23,10 +23,10 @@ class RadioSongMatcher {
             }
             scope.launch {
                 try {
-                    val label = withTimeout(20_000) {
+                    val song = withTimeout(20_000) {
                         withContext(Dispatchers.IO) { identify(File(path), token) }
                     }
-                    result.success(label)
+                    result.success(song)
                 } catch (e: ShazamKitMatchException) {
                     result.error("shazam_" + e.matchError.name.lowercase(), null, null)
                 } catch (_: Exception) {
@@ -36,7 +36,7 @@ class RadioSongMatcher {
         }
     }
 
-    private suspend fun identify(file: File, token: String): String? {
+    private suspend fun identify(file: File, token: String): Map<String, String?>? {
         require(file.length() in 2L..384000L)
         val pcm = file.readBytes()
         val signature = when (val generator = ShazamKit.createSignatureGenerator(AudioSampleRateInHz.SAMPLE_RATE_16000)) {
@@ -58,7 +58,7 @@ class RadioSongMatcher {
         }
         return when (match) {
             is MatchResult.Match -> match.matchedMediaItems.firstOrNull()?.let { item ->
-                listOfNotNull(item.title, item.artist).filter { it.isNotBlank() }.joinToString(" — ").ifBlank { null }
+                mapOf("title" to item.title, "artist" to item.artist)
             }
             is MatchResult.NoMatch -> null
             is MatchResult.Error -> throw match.exception

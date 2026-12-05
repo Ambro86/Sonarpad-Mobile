@@ -61,8 +61,8 @@ private final class RadioSongMatcher: NSObject, FlutterPlugin, SHSessionDelegate
 
   func session(_ session: SHSession, didFind match: SHMatch) {
     let item = match.mediaItems.first
-    let label = [item?.title, item?.artist].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " — ")
-    DispatchQueue.main.async { self.finish(session, label.isEmpty ? nil : label) }
+    let song = item.map { ["title": $0.title ?? "", "artist": $0.artist ?? ""] }
+    DispatchQueue.main.async { self.finish(session, song) }
   }
 
   func session(_ session: SHSession, didNotFindMatchFor signature: SHSignature, error: Error?) {
@@ -535,6 +535,9 @@ class SonarpadPhotoLibraryImportPlugin: NSObject, FlutterPlugin, PHPickerViewCon
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LibraMetalProbe") {
+      LibraMetalProbe.register(with: registrar)
+    }
     engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadAirPlay")?.register(AirPlayPickerFactory(), withId: "sonarpad/airplay")
     if #available(iOS 15.0, *), let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RadioSongMatcher") {
       RadioSongMatcher.register(with: registrar)

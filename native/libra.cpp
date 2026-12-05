@@ -4,6 +4,8 @@
 #include "onnxruntime_cxx_api.h"
 #include <algorithm>
 #include <array>
+#include <atomic>
+#include <memory>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -110,6 +112,59 @@ int sample(const Ort::Value &logits, uint32_t seed, int frame, int group,
 }
 
 using PcmCallback = void (*)(const int16_t *, int, int64_t);
+// The iOS plugin supplies these process-local function pointers to the worker.
+using MetalCreate = void *(*)(const char *);
+using MetalRun = int (*)(void *, const float *, float *);
+using MetalRelease = void (*)(void *);
+struct MetalState {
+  std::unique_ptr<void, MetalRelease> block;
+  MetalRun run;
+  std::mutex scratch;
+  std::atomic<int> status{0}; // 0 unused, 1 completed on Metal, 2 CPU fallback
+  MetalState(const std::string &dir, MetalCreate create, MetalRun compute, MetalRelease release)
+      : block(create((dir + "/predictor.weights").c_str()), release), run(compute) {
+    if (!block) throw std::runtime_error("Metal Predictor initialization failed");
+  }
+};
+
+struct MetalKernel {
+  MetalState &state;
+  void Compute(OrtKernelContext *context) {
+    Ort::KernelContext kernel(context);
+    const auto input = kernel.GetInput(0);
+    const auto info = input.GetTensorTypeAndShapeInfo();
+    const auto shape = info.GetShape();
+    if (shape.empty() || shape.back() != 1024)
+      throw std::runtime_error("Unexpected Metal Predictor input shape");
+    auto output = kernel.GetOutput(0, shape);
+    const auto *src = input.GetTensorData<float>();
+    auto *dst = output.GetTensorMutableData<float>();
+    const auto count = info.GetElementCount();
+    std::lock_guard<std::mutex> lock(state.scratch);
+    for (size_t i = 0; i < count; i += 1024)
+      state.status = state.run(state.block.get(), src + i, dst + i) ? 1 : 2;
+  }
+};
+
+struct MetalOp : Ort::CustomOpBase<MetalOp, MetalKernel> {
+  MetalState &state;
+  explicit MetalOp(MetalState &state) : state(state) {}
+  const char *GetName() const { return "FirstFeedForward"; }
+  size_t GetInputTypeCount() const { return 1; }
+  size_t GetOutputTypeCount() const { return 1; }
+  ONNXTensorElementDataType GetInputType(size_t) const { return ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT; }
+  ONNXTensorElementDataType GetOutputType(size_t) const { return ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT; }
+  void *CreateKernel(const OrtApi &, const OrtKernelInfo *) const { return new MetalKernel{state}; }
+};
+
+struct MetalPredictor {
+  MetalState state;
+  MetalOp op{state};
+  Ort::CustomOpDomain domain{"com.sonarpad.libra"};
+  MetalPredictor(const std::string &dir, MetalCreate create, MetalRun run, MetalRelease release)
+      : state(dir, create, run, release) { domain.Add(&op); }
+};
+
 struct Model {
   Ort::Env env{ORT_LOGGING_LEVEL_WARNING, "Libra"};
   enum class Stage { Talker, Predictor, Decoder };
@@ -132,11 +187,17 @@ struct Model {
     o.SetGraphOptimizationLevel(ORT_ENABLE_BASIC);
     return o;
   }
+  std::unique_ptr<MetalPredictor> metal;
+  Ort::SessionOptions predictorOptions(int threads) {
+    auto o = options(threads, Stage::Predictor);
+    if (metal) o.Add(metal->domain);
+    return o;
+  }
   Graph talker, predictor, decoder;
-  Model(const std::string &dir, int threads)
-      : talker(env, dir + "/talker.onnx", options(threads, Stage::Talker)),
-        predictor(env, dir + "/predictor.onnx",
-                  options(threads, Stage::Predictor)),
+  Model(const std::string &dir, int threads, std::unique_ptr<MetalPredictor> gpu = {})
+      : metal(std::move(gpu)), talker(env, dir + "/talker.onnx", options(threads, Stage::Talker)),
+        predictor(env, dir + (metal ? "/predictor-metal-v1.onnx" : "/predictor.onnx"),
+                  predictorOptions(threads)),
         decoder(env, dir + "/decoder.onnx", options(threads, Stage::Decoder)) {}
 
   std::vector<int16_t> render(const int64_t *text, int length, int voice, int language,
@@ -269,16 +330,34 @@ struct Model {
 };
 } // namespace
 #define EXPORT extern "C" __attribute__((visibility("default"), used))
+static void initOrt(const OrtApi *api) {
+  static std::once_flag initialized;
+  std::call_once(initialized, [api] { Ort::InitApi(api); });
+}
 EXPORT Model *libra_open(const OrtApi *api, const char *dir, int threads,
                          char *error) {
   try {
-    static std::once_flag initialized;
-    std::call_once(initialized, [api] { Ort::InitApi(api); });
+    initOrt(api);
     return new Model(dir, threads);
   } catch (const std::exception &e) {
     std::snprintf(error, 1024, "%s", e.what());
     return nullptr;
   }
+}
+EXPORT Model *libra_open_metal(const OrtApi *api, const char *dir, int threads,
+                               MetalCreate create, MetalRun run, MetalRelease release,
+                               char *error) {
+  try {
+    initOrt(api);
+    auto metal = std::make_unique<MetalPredictor>(dir, create, run, release);
+    return new Model(dir, threads, std::move(metal));
+  } catch (const std::exception &e) {
+    std::snprintf(error, 1024, "%s", e.what());
+    return nullptr;
+  }
+}
+EXPORT int libra_metal_status(Model *model) {
+  return model->metal ? model->metal->state.status.load() : 0;
 }
 EXPORT void libra_close(Model *model) { delete model; }
 EXPORT int libra_render(Model *model, const int64_t *ids, int count, int voice,

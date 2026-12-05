@@ -9,6 +9,14 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get libraUseGpuReading =>
+      'Belgeleri ve haberleri okurken Libra TTS ile GPU kullan';
+
+  @override
+  String get libraGpuProbe =>
+      'Bir Libra hesaplamasında CPU ve GPU’yu karşılaştır';
+
+  @override
   String get libraReadingTest => 'Libra TTS ile okumayı test et';
 
   @override
@@ -5746,6 +5754,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get selectAudioTrack => 'Ses parçası seç';
+
+  @override
+  String get radioSearchSongWithSonarMusic => 'Şarkıyı SonarMusic ile ara';
 
   @override
   String get radioRecognizeSong => 'Şarkıyı tanı';

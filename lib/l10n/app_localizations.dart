@@ -122,6 +122,18 @@ abstract class AppLocalizations {
     Locale('zh', 'CN'),
   ];
 
+  /// No description provided for @libraUseGpuReading.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa Libra TTS con la GPU per leggere documenti e notizie'**
+  String get libraUseGpuReading;
+
+  /// No description provided for @libraGpuProbe.
+  ///
+  /// In it, this message translates to:
+  /// **'Confronta CPU e GPU su un calcolo di Libra'**
+  String get libraGpuProbe;
+
   /// No description provided for @libraReadingTest.
   ///
   /// In it, this message translates to:
@@ -10341,6 +10353,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Seleziona traccia audio'**
   String get selectAudioTrack;
+
+  /// No description provided for @radioSearchSongWithSonarMusic.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca il brano con SonarMusic'**
+  String get radioSearchSongWithSonarMusic;
 
   /// No description provided for @radioRecognizeSong.
   ///

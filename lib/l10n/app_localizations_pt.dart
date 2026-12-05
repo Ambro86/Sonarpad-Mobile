@@ -9,6 +9,13 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get libraUseGpuReading =>
+      'Usar a GPU com o Libra TTS para ler documentos e notícias';
+
+  @override
+  String get libraGpuProbe => 'Comparar CPU e GPU num cálculo do Libra';
+
+  @override
   String get libraReadingTest => 'Testar a leitura com Libra TTS';
 
   @override
@@ -5768,6 +5775,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get selectAudioTrack => 'Selecionar faixa de áudio';
 
   @override
+  String get radioSearchSongWithSonarMusic =>
+      'Pesquisar a música com o SonarMusic';
+
+  @override
   String get radioRecognizeSong => 'Reconhecer música';
 
   @override
@@ -6340,6 +6351,13 @@ class AppLocalizationsPt extends AppLocalizations {
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
 class AppLocalizationsPtBr extends AppLocalizationsPt {
   AppLocalizationsPtBr() : super('pt_BR');
+
+  @override
+  String get libraUseGpuReading =>
+      'Usar a GPU com o Libra TTS para ler documentos e notícias';
+
+  @override
+  String get libraGpuProbe => 'Comparar CPU e GPU em um cálculo do Libra';
 
   @override
   String get libraReadingTest => 'Testar a leitura com Libra TTS';
@@ -12090,6 +12108,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get selectAudioTrack => 'Selecionar faixa de áudio';
+
+  @override
+  String get radioSearchSongWithSonarMusic =>
+      'Buscar a música com o SonarMusic';
 
   @override
   String get radioRecognizeSong => 'Reconhecer música';

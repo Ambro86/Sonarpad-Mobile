@@ -1,4 +1,6 @@
 {
+  "libraUseGpuReading": "Belgeleri ve haberleri okurken Libra TTS ile GPU kullan",
+  "libraGpuProbe": "Bir Libra hesaplamasında CPU ve GPU’yu karşılaştır",
   "libraReadingTest": "Libra TTS ile okumayı test et",
   "libraReadingTestInfo": "Nina aynı kısa haber bültenini İtalyanca olarak iki kez okuyacak. Testi istediğiniz zaman durdurabilirsiniz. Süreler tanılama günlüğüne kaydedilecek.",
   "libraTtsName": "Libra TTS",
@@ -4922,6 +4924,7 @@
   "convertMediaDestination": "Dönüştürülen dosyaların hedefi",
   "exportAskEveryTime": "Her seferinde sor",
   "selectAudioTrack": "Ses parçası seç",
+  "radioSearchSongWithSonarMusic": "Şarkıyı SonarMusic ile ara",
   "radioRecognizeSong": "Şarkıyı tanı",
   "radioSongListening": "Şarkı tanınıyor…",
   "radioSongNoMatch": "Şarkı tanınmadı.",

@@ -22,6 +22,28 @@ external Pointer<Void> _open(
   int threads,
   Pointer<Utf8> error,
 );
+@Native<
+  Pointer<Void> Function(
+    Pointer<Void>,
+    Pointer<Utf8>,
+    Int32,
+    Pointer<Void>,
+    Pointer<Void>,
+    Pointer<Void>,
+    Pointer<Utf8>,
+  )
+>(symbol: 'libra_open_metal')
+external Pointer<Void> _openMetal(
+  Pointer<Void> api,
+  Pointer<Utf8> dir,
+  int threads,
+  Pointer<Void> create,
+  Pointer<Void> run,
+  Pointer<Void> release,
+  Pointer<Utf8> error,
+);
+@Native<Int32 Function(Pointer<Void>)>(symbol: 'libra_metal_status')
+external int _metalStatus(Pointer<Void> model);
 @Native<Void Function(Pointer<Void>)>(symbol: 'libra_close')
 external void _close(Pointer<Void> model);
 @Native<
@@ -59,25 +81,52 @@ typedef _PcmCallback = Void Function(Pointer<Int16>, Int32, Int64);
 typedef LibraPcmListener = void Function(Uint8List pcm, int firstPcmUs);
 
 class _Session {
-  _Session(String directory, this.threads)
-    : config = jsonDecode(File('$directory/config.json').readAsStringSync()),
+  _Session(String directory, this.threads, List<int>? metal, SendPort log)
+    : requestedMetal = metal != null,
+      config = jsonDecode(File('$directory/config.json').readAsStringSync()),
       tokenizer = LibraTokenizer(
         jsonDecode(File('$directory/tokenizer.json').readAsStringSync()),
       ) {
     handle = using((arena) {
       final error = arena<Uint8>(1024).cast<Utf8>();
-      final result = _open(
-        OrtEnv.instance.ortApiPtr.cast(),
-        directory.toNativeUtf8(allocator: arena),
-        threads,
-        error,
-      );
+      final api = OrtEnv.instance.ortApiPtr.cast<Void>();
+      final dir = directory.toNativeUtf8(allocator: arena);
+      if (metal != null) {
+        final gpu = _openMetal(
+          api,
+          dir,
+          threads,
+          Pointer.fromAddress(metal[0]),
+          Pointer.fromAddress(metal[1]),
+          Pointer.fromAddress(metal[2]),
+          error,
+        );
+        if (gpu != nullptr) return gpu;
+        log.send(
+          'Metal initialization failed, using CPU: ${error.toDartString()}',
+        );
+      }
+      final result = _open(api, dir, threads, error);
       if (result == nullptr) throw StateError(error.toDartString());
       return result;
     });
   }
   late final Pointer<Void> handle;
   final int threads;
+  final bool requestedMetal;
+  int _lastStatus = 0;
+  void logBackend(SendPort replies) {
+    if (!requestedMetal) return;
+    final status = _metalStatus(handle);
+    if (status == _lastStatus) return;
+    _lastStatus = status;
+    replies.send(
+      status == 1
+          ? 'Predictor first feed-forward block executed on Metal FP32'
+          : 'Metal command failed, Predictor continuing on CPU',
+    );
+  }
+
   final LibraTokenizer tokenizer;
   final Map<String, dynamic> config;
 
@@ -185,36 +234,56 @@ void _serve(SendPort replies) async {
   final running = <Future<void>>{};
   await for (final request in requests) {
     if (request == null) break;
-    final (id, dir, text, voice, lang, path, threads, ahead, partial) =
+    final (id, dir, text, voice, lang, path, threads, ahead, partial, metal) =
         request
-            as (int, String, String, String, String, String, int, bool, bool);
+            as (
+              int,
+              String,
+              String,
+              String,
+              String,
+              String,
+              int,
+              bool,
+              bool,
+              List<int>?,
+            );
     try {
-      if (session?.threads != threads || !ahead) await Future.wait(running);
+      final reopen =
+          session?.threads != threads ||
+          session?.requestedMetal != (metal != null);
+      if (reopen || !ahead) await Future.wait(running);
       if (running.length >= LibraWorker.readAheadLimit) {
         await Future.any(running);
       }
       if (File('$path.cancel').existsSync()) {
         throw StateError('AUDIO_DESCRIPTION_CANCELLED');
       }
-      if (session?.threads != threads) {
+      if (reopen) {
         if (session != null) _close(session.handle);
         session = null;
         replies.send('opening ONNX sessions threads=$threads');
-        session = _Session(dir, threads);
+        session = _Session(dir, threads, metal, replies);
       }
-      final speech = session!.prepare(text, voice, lang);
+      final current = session!;
+      final speech = current.prepare(text, voice, lang);
       if (ahead) {
         late final Future<void> job;
         job = _writeAhead(speech, path, partial ? replies : null, id)
             .then<void>(
-              (samples) => replies.send((id, null, samples)),
+              (samples) {
+                current.logBackend(replies);
+                replies.send((id, null, samples));
+              },
               onError: (Object error) =>
                   replies.send((id, 'render: $error', null)),
             )
             .whenComplete(() => running.remove(job));
         running.add(job);
       } else {
-        replies.send((id, null, _writeSpeech(speech, path)));
+        final result = _writeSpeech(speech, path);
+        current.logBackend(replies);
+        replies.send((id, null, result));
       }
     } catch (e) {
       replies.send((id, e.toString(), null));
@@ -317,6 +386,7 @@ class LibraWorker {
     String path, {
     required int threads,
     bool ahead = false,
+    List<int>? metal,
     void Function(int)? onFirstPcm,
     LibraPcmListener? onBlock,
   }) async {
@@ -344,6 +414,7 @@ class LibraWorker {
           threads,
           ahead,
           onBlock != null,
+          metal,
         ));
       },
       onError: (Object _, StackTrace _) {

@@ -2,6 +2,7 @@ import 'gemini_tts_bridge.dart';
 import 'libra_model.dart';
 import 'libra_pcm_playback.dart';
 import 'libra_native.dart' show LibraWorker;
+import 'libra_metal_reading.dart';
 import 'edge_tts_retry.dart';
 import 'libra_tts_bridge.dart';
 import 'edge_tts_text.dart';
@@ -58,6 +59,7 @@ class EdgeTtsBridge {
     double? speed,
     double? pitch,
   }) async* {
+    final metal = await LibraMetalReading.callbacks();
     final phrases = text.where(EdgeTtsRetry.isTextUsable).iterator;
     final pending = <Future<File>>[];
     final jobs = <LibraTtsBridge>{};
@@ -85,7 +87,7 @@ class EdgeTtsBridge {
         final index = submitted++;
         progressive?.add(index);
         final ready = bridge.speakToFile(
-          phrases.current, voice, readingAhead: limit > 1,
+          phrases.current, voice, readingAhead: limit > 1, metal: metal,
           onFirstPcm: index == 0 ? onFirstPcm : null,
           onBlock: progressive == null ? null : (pcm, stamp) {
             progressive.block(index, pcm, stamp);

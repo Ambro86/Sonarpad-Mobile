@@ -9,6 +9,13 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get libraUseGpuReading =>
+      'Používat GPU s Libra TTS ke čtení dokumentů a zpráv';
+
+  @override
+  String get libraGpuProbe => 'Porovnat CPU a GPU při výpočtu modelu Libra';
+
+  @override
   String get libraReadingTest => 'Vyzkoušet čtení pomocí Libra TTS';
 
   @override
@@ -5736,6 +5743,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get selectAudioTrack => 'Vybrat zvukovou stopu';
+
+  @override
+  String get radioSearchSongWithSonarMusic => 'Vyhledat skladbu v SonarMusic';
 
   @override
   String get radioRecognizeSong => 'Rozpoznat skladbu';

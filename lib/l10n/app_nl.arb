@@ -1,4 +1,6 @@
 {
+  "libraUseGpuReading": "Libra TTS met de GPU gebruiken om documenten en nieuws voor te lezen",
+  "libraGpuProbe": "CPU en GPU vergelijken bij een Libra-berekening",
   "libraReadingTest": "Lezen met Libra TTS testen",
   "libraReadingTestInfo": "Nina leest twee keer hetzelfde korte nieuwsbericht in het Italiaans voor. Je kunt de test op elk moment stoppen. De tijden worden opgeslagen in het diagnoselogboek.",
   "libraTtsName": "Libra TTS",
@@ -6500,6 +6502,7 @@
   "convertMediaDestination": "Bestemming voor geconverteerd bestand",
   "exportAskEveryTime": "Elke keer vragen",
   "selectAudioTrack": "Audiotrack selecteren",
+  "radioSearchSongWithSonarMusic": "Zoek het nummer met SonarMusic",
   "radioRecognizeSong": "Nummer herkennen",
   "radioSongListening": "Nummer wordt herkend…",
   "radioSongNoMatch": "Nummer niet herkend.",

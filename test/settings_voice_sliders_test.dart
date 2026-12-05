@@ -14,6 +14,7 @@ import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
 import 'package:sonarpad_mobile_starter/screens/settings_screen.dart';
 import 'package:sonarpad_mobile_starter/services/app_settings_service.dart';
 import 'package:sonarpad_mobile_starter/tts/libra_model.dart';
+import 'package:sonarpad_mobile_starter/tts/libra_metal_reading.dart';
 import 'package:sonarpad_mobile_starter/widgets/universal_accessible_view.dart';
 
 class _Paths extends PathProviderPlatform {
@@ -158,7 +159,49 @@ void main() {
           ));
           await tester.pumpAndSettle();
           expect(find.text(l10n.libraReadingTestInfo), findsOneWidget);
-          await tester.tap(find.text(l10n.cancel).last);
+          final gpuButton = find.widgetWithText(TextButton, l10n.libraGpuProbe);
+          if (platform == TargetPlatform.iOS) {
+            const channel = MethodChannel('sonarpad/libra_metal_probe');
+            final messenger = tester.binding.defaultBinaryMessenger;
+            messenger.setMockMethodCallHandler(channel, (call) async {
+              expect(call.method, 'compare');
+              expect(call.arguments, '${model!.path}/predictor.weights');
+              return {'cpuMs': 1.3, 'gpuMs': 0.6};
+            });
+            try {
+              await tester.tap(gpuButton);
+              final result = find.textContaining('CPU 1.300 ms\nGPU 0.600 ms');
+              for (var i = 0; i < 100 && result.evaluate().isEmpty; i++) {
+                await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+                await tester.pump(const Duration(milliseconds: 20));
+              }
+              await tester.pumpAndSettle();
+              expect(result, findsOneWidget);
+              final choice = find.widgetWithText(SwitchListTile, l10n.libraUseGpuReading);
+              expect(tester.widget<SwitchListTile>(choice).value, isFalse);
+              await tester.ensureVisible(choice);
+              await tester.tap(choice);
+              await tester.pumpAndSettle();
+              final prefs = await SharedPreferences.getInstance();
+              expect(prefs.getBool(LibraMetalReading.enabledKey), isTrue);
+              await tester.tap(find.text(l10n.ok).last);
+              await tester.pumpAndSettle();
+              currentList().onEvent!(const AccessibleListEvent(
+                id: 'libra_reading_test', type: 'activate',
+              ));
+              await tester.pumpAndSettle();
+              expect(tester.widget<SwitchListTile>(choice).value, isTrue);
+              await tester.tap(choice);
+              await tester.pumpAndSettle();
+              expect(prefs.getBool(LibraMetalReading.enabledKey), isFalse);
+              await tester.tap(find.text(l10n.cancel).last);
+            } finally {
+              messenger.setMockMethodCallHandler(channel, null);
+            }
+          } else {
+            expect(gpuButton, findsNothing);
+            await tester.tap(find.text(l10n.cancel).last);
+          }
           await tester.pumpAndSettle();
           expect(row('libra_remove_model').title, l10n.libraRemoveModel);
           expect(row('libra_remove_model').kind, 'button');

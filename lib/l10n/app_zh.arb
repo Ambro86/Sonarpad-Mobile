@@ -1,4 +1,6 @@
 {
+  "libraUseGpuReading": "使用 GPU 通过 Libra TTS 朗读文档和新闻",
+  "libraGpuProbe": "比较 CPU 和 GPU 在 Libra 计算中的性能",
   "libraReadingTest": "测试 Libra TTS 朗读",
   "libraReadingTestInfo": "Nina 会用意大利语朗读同一则简短新闻两遍。你可以随时停止测试。耗时将保存到诊断日志中。",
   "libraTtsName": "Libra TTS",
@@ -4922,6 +4924,7 @@
   "convertMediaDestination": "转换文件的保存位置",
   "exportAskEveryTime": "每次询问",
   "selectAudioTrack": "选择音轨",
+  "radioSearchSongWithSonarMusic": "用 SonarMusic 搜索这首歌",
   "radioRecognizeSong": "识别歌曲",
   "radioSongListening": "正在识别歌曲…",
   "radioSongNoMatch": "未识别出歌曲。",

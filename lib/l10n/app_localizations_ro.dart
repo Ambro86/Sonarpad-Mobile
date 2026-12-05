@@ -9,6 +9,13 @@ class AppLocalizationsRo extends AppLocalizations {
   AppLocalizationsRo([String locale = 'ro']) : super(locale);
 
   @override
+  String get libraUseGpuReading =>
+      'Folosește Libra TTS cu GPU pentru a citi documente și știri';
+
+  @override
+  String get libraGpuProbe => 'Compară CPU și GPU pentru un calcul Libra';
+
+  @override
   String get libraReadingTest => 'Testează lectura cu Libra TTS';
 
   @override
@@ -5764,6 +5771,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get selectAudioTrack => 'Selectează pista audio';
+
+  @override
+  String get radioSearchSongWithSonarMusic => 'Caută melodia cu SonarMusic';
 
   @override
   String get radioRecognizeSong => 'Recunoaște melodia';

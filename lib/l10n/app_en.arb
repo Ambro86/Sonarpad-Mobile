@@ -1,4 +1,6 @@
 {
+  "libraUseGpuReading": "Use Libra TTS with the GPU to read documents and news",
+  "libraGpuProbe": "Compare CPU and GPU on a Libra calculation",
   "libraReadingTest": "Test Libra TTS reading",
   "libraReadingTestInfo": "Nina will read the same short news bulletin twice in Italian. You can stop the test at any time. Timings will be saved in diagnostics.",
   "libraTtsName": "Libra TTS",
@@ -4922,6 +4924,7 @@
   "convertMediaDestination": "Converted file destination",
   "exportAskEveryTime": "Ask every time",
   "selectAudioTrack": "Select audio track",
+  "radioSearchSongWithSonarMusic": "Search for this song with SonarMusic",
   "radioRecognizeSong": "Recognize song",
   "radioSongListening": "Recognizing song…",
   "radioSongNoMatch": "Song not recognized.",
