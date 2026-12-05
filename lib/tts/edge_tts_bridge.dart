@@ -156,13 +156,14 @@ class EdgeTtsBridge {
     double? pitch,
     String? geminiLanguage,
     String? libraLanguage,
+    bool audiobook = false,
   }) async {
     _checkCancelled();
     if (LibraModel.isVoice(voice)) {
       final bridge = LibraTtsBridge();
       _libra.add(bridge);
       try {
-        return await bridge.speakToFile(text, voice, speed: speed, pitch: pitch, language: libraLanguage);
+        return await bridge.speakToFile(text, voice, speed: speed, pitch: pitch, language: libraLanguage, audiobook: audiobook);
       } finally {
         _libra.remove(bridge);
       }
@@ -302,10 +303,19 @@ class EdgeTtsBridge {
               chunks.add(sentence.substring(start).trim());
               break;
             }
-            final cut = sentence.lastIndexOf(' ', end);
-            if (cut > start + 80) end = cut;
+            final window = sentence.substring(start, end);
+            var cut = window.lastIndexOf(RegExp('[;；]'));
+            if (cut < 0) cut = window.lastIndexOf(RegExp('[:：]'));
+            if (cut < 0) cut = window.lastIndexOf(RegExp('[,，、]'));
+            if (cut >= 0) {
+              end = start + cut + 1;
+            } else if (sentence[end] != ' ') {
+              final space = window.lastIndexOf(' ');
+              if (space > 0) end = start + space;
+            }
             chunks.add(sentence.substring(start, end).trim());
             start = end;
+            if (start < sentence.length && sentence[start] == ' ') start++;
           }
         } else {
           if (buffer.length + sentence.length > maxChunkChars) {

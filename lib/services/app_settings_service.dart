@@ -484,7 +484,6 @@ class AppSettingsService {
 
   Future<String> loadTtsVoice({String? fallbackLanguageCode}) async {
     final engine = await loadTtsEngine();
-    if (engine == 'libra') return 'libra:${await loadLibraVoice()}';
     if (engine == 'gemini') return loadGeminiTtsVoice();
     return loadEdgeTtsVoice(fallbackLanguageCode: fallbackLanguageCode);
   }
@@ -639,7 +638,7 @@ class AppSettingsService {
   Future<String> loadTtsEngine() async {
     final prefs = await SharedPreferences.getInstance();
     final engine = prefs.getString(_ttsEngineKey);
-    return engine == 'system' || engine == 'gemini' || engine == 'libra' ? engine! : 'edge';
+    return engine == 'system' || engine == 'gemini' ? engine! : 'edge';
   }
 
   Future<void> saveTtsEngine(String engine) => CollectionStorage.run(() async {

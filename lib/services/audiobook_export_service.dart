@@ -277,6 +277,7 @@ class AudiobookExportService {
             speed: speed,
             geminiLanguage: selected.language,
             libraLanguage: selected.language,
+            audiobook: selected.engine == 'libra',
           );
           try {
             await file.copy(target.path);
@@ -741,6 +742,7 @@ class AudiobookExportService {
     var voicePart = '$engine|$voice';
     if (engine == 'system') voicePart = 'system|$language|${voice.isEmpty ? 'default' : voice}';
     if (engine == 'libra' || engine == 'gemini') voicePart += '|$language';
+    voicePart += '|shared-chunks-v3';
     final dictionaryPart = dictionaryEntries
         .map((entry) => '${entry.original}\t${entry.replacement}\t${entry.matchCase}')
         .join('\n');

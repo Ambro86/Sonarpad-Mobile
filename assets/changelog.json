@@ -14,7 +14,7 @@
       "In «Converti file» puoi mantenere la qualità video originale oppure scegliere 1080p, 720p, 480p o 360p per ottenere un video più leggero, anche mantenendo il formato MP4.",
       "Nel player, «Trasmetti a un dispositivo» cerca i Chromecast sulla stessa rete Wi-Fi. Su Android trovi nello stesso elenco anche le casse Wi-Fi compatibili con DLNA. Su iPhone puoi scegliere una cassa AirPlay.",
       "Mentre ascolti la radio, premi «Riconosci brano» per scoprire con Shazam il titolo e l’artista della canzone in onda. La radio continua a suonare e la funzione è disponibile anche in cuffia. Dopo il titolo trovi il pulsante «Cerca il brano con SonarMusic», che apre direttamente i risultati.",
-      "Puoi scegliere le voci offline di Libra TTS nelle impostazioni per leggere documenti e notizie e usarle per creare audiolibri e audiodescrizioni. Quando esporti un audiolibro in MP3 o M4B puoi scegliere e provare la voce, regolare tono e volume e ritrovare la tua scelta alla prossima esportazione."
+      "Le voci offline di Libra TTS sono disponibili per creare audiolibri e audiodescrizioni. Quando esporti un audiolibro in MP3 o M4B puoi scegliere e provare la voce, regolare tono e volume e ritrovare la tua scelta alla prossima esportazione."
     ],
     "it_extra": [
       "Sui canali Rai e Mediaset puoi tornare indietro di 15 secondi, avanzare di 15 secondi o usare il cursore di posizione per spostarti nell’intervallo disponibile per il canale. I controlli seguono lo stesso ordine di SonarTube anche con VoiceOver. Quando raggiungi la diretta, il pulsante «Avanti» si disattiva."
@@ -31,7 +31,7 @@
       "When converting files, you can keep the original video quality or choose 1080p, 720p, 480p or 360p for a smaller video, even when keeping the MP4 format.",
       "In the player, “Cast to a device” finds Chromecast devices on the same Wi-Fi network. On Android, the list also includes DLNA-compatible Wi-Fi speakers. On iPhone, you can choose an AirPlay speaker.",
       "While listening to the radio, tap “Recognize song” to use Shazam to find the title and artist of the song on air. The radio keeps playing, and recognition also works with headphones. After the title, select “Search for this song with SonarMusic” to open the results.",
-      "You can select offline Libra TTS voices in Settings to read documents and news and use them to create audiobooks and audio descriptions. When exporting an MP3 or M4B audiobook, you can choose and preview a voice and adjust its pitch and volume. Your choices are remembered for the next export."
+      "Offline Libra TTS voices are available for creating audiobooks and audio descriptions. When exporting an MP3 or M4B audiobook, you can choose and preview a voice and adjust its pitch and volume. Your choices are remembered for the next export."
     ],
     "fr": [
       "Le dictionnaire en ligne recherche désormais en minuscules les mots saisis avec une majuscule initiale ou entièrement en majuscules. Par exemple, « Maison » et « MAISON » sont recherchés sous la forme « maison ».",
@@ -45,7 +45,7 @@
       "Lors de la conversion, vous pouvez conserver la qualité vidéo originale ou choisir 1080p, 720p, 480p ou 360p pour réduire la taille du fichier, même en gardant le format MP4.",
       "Dans le lecteur, « Diffuser sur un appareil » recherche les Chromecast sur le même réseau Wi-Fi. Sur Android, la liste comprend aussi les enceintes Wi-Fi compatibles DLNA. Sur iPhone, vous pouvez choisir une enceinte AirPlay.",
       "Pendant que vous écoutez la radio, touchez « Reconnaître le morceau » pour connaître le titre et l’artiste grâce à Shazam. La radio continue de jouer et la reconnaissance fonctionne aussi au casque. Après le titre, le bouton « Rechercher ce morceau avec SonarMusic » ouvre directement les résultats.",
-      "Vous pouvez sélectionner les voix hors ligne de Libra TTS dans les réglages pour lire les documents et les actualités et les utiliser pour créer des livres audio et des audiodescriptions. À l’exportation en MP3 ou M4B, vous pouvez choisir et tester la voix, puis régler sa hauteur et son volume. Vos choix sont mémorisés."
+      "Les voix hors ligne de Libra TTS sont disponibles pour créer des livres audio et des audiodescriptions. À l’exportation en MP3 ou M4B, vous pouvez choisir et tester la voix, puis régler sa hauteur et son volume. Vos choix sont mémorisés."
     ],
     "es": [
       "El diccionario en línea ahora busca en minúsculas las palabras escritas con mayúscula inicial o enteramente en mayúsculas. Por ejemplo, tanto «Casa» como «CASA» se buscan como «casa».",
@@ -59,7 +59,7 @@
       "Al convertir archivos puedes mantener la calidad de vídeo original o elegir 1080p, 720p, 480p o 360p para reducir el tamaño, incluso si mantienes el formato MP4.",
       "En el reproductor, «Transmitir a un dispositivo» busca dispositivos Chromecast en la misma red Wi-Fi. En Android, la lista también incluye altavoces Wi-Fi compatibles con DLNA. En iPhone, puedes elegir un altavoz AirPlay.",
       "Mientras escuchas la radio, pulsa «Reconocer canción» para descubrir con Shazam el título y el artista de la canción que está sonando. La radio sigue sonando y la función también funciona con auriculares. Después del título, el botón «Buscar la canción con SonarMusic» abre directamente los resultados.",
-      "Puedes elegir las voces sin conexión de Libra TTS en los ajustes para leer documentos y noticias y usarlas para crear audiolibros y audiodescripciones. Al exportar un audiolibro en MP3 o M4B puedes elegir y probar la voz, ajustar el tono y el volumen y conservar los ajustes para la siguiente exportación."
+      "Las voces sin conexión de Libra TTS están disponibles para crear audiolibros y audiodescripciones. Al exportar un audiolibro en MP3 o M4B puedes elegir y probar la voz, ajustar el tono y el volumen y conservar los ajustes para la siguiente exportación."
     ],
     "pt": [
       "O dicionário online passa a pesquisar em minúsculas as palavras escritas com inicial maiúscula ou só com maiúsculas. Por exemplo, «Casa» e «CASA» são pesquisadas como «casa».",
@@ -73,7 +73,7 @@
       "Ao converter ficheiros, pode manter a qualidade original do vídeo ou escolher 1080p, 720p, 480p ou 360p para reduzir o tamanho, mesmo mantendo o formato MP4.",
       "No leitor, «Transmitir para um dispositivo» procura dispositivos Chromecast na mesma rede Wi-Fi. No Android, a lista também inclui colunas Wi-Fi compatíveis com DLNA. No iPhone, pode escolher uma coluna AirPlay.",
       "Enquanto ouve rádio, toque em «Reconhecer música» para descobrir com o Shazam o título e o artista da música que está a tocar. A emissão continua e a função também está disponível com auscultadores. Depois do título, o botão «Pesquisar a música com o SonarMusic» abre diretamente os resultados.",
-      "Nas definições, pode escolher as vozes offline Libra TTS para ler documentos e notícias e usá-las para criar audiolivros e audiodescrições. Ao exportar um audiolivro em MP3 ou M4B, pode escolher e testar a voz e ajustar o tom e o volume. As opções ficam guardadas para a próxima exportação."
+      "As vozes offline Libra TTS estão disponíveis para criar audiolivros e audiodescrições. Ao exportar um audiolivro em MP3 ou M4B, pode escolher e testar a voz e ajustar o tom e o volume. As opções ficam guardadas para a próxima exportação."
     ],
     "pt_BR": [
       "O dicionário on-line agora busca em minúsculas as palavras digitadas com inicial maiúscula ou inteiramente em maiúsculas. Por exemplo, tanto “Casa” quanto “CASA” são buscadas como “casa”.",
@@ -87,7 +87,7 @@
       "Ao converter arquivos, você pode manter a qualidade original do vídeo ou escolher 1080p, 720p, 480p ou 360p para reduzir o tamanho, mesmo mantendo o formato MP4.",
       "No player, “Transmitir para um dispositivo” busca dispositivos Chromecast na mesma rede Wi-Fi. No Android, a lista também inclui caixas de som Wi-Fi compatíveis com DLNA. No iPhone, você pode escolher uma caixa de som AirPlay.",
       "Enquanto ouve rádio, toque em “Reconhecer música” para descobrir com o Shazam o título e o artista da música que está tocando. A rádio continua tocando, e você também pode usar o recurso com fones de ouvido. Após o título, toque em “Buscar a música com o SonarMusic” para abrir os resultados.",
-      "Nas configurações, você pode escolher as vozes offline do Libra TTS para ler documentos e notícias e usá-las para criar audiolivros e audiodescrições. Ao exportar um audiolivro em MP3 ou M4B, você pode escolher e testar a voz e ajustar o tom e o volume. Suas escolhas ficam salvas para a próxima exportação."
+      "As vozes offline do Libra TTS estão disponíveis para criar audiolivros e audiodescrições. Ao exportar um audiolivro em MP3 ou M4B, você pode escolher e testar a voz e ajustar o tom e o volume. Suas escolhas ficam salvas para a próxima exportação."
     ],
     "pl": [
       "Słownik online wyszukuje teraz małymi literami słowa wpisane wielką literą lub samymi wielkimi literami. Na przykład „Dom” i „DOM” są wyszukiwane jako „dom”.",
@@ -101,7 +101,7 @@
       "Podczas konwersji plików możesz zachować oryginalną jakość wideo lub wybrać 1080p, 720p, 480p albo 360p, aby zmniejszyć rozmiar pliku, również przy zachowaniu formatu MP4.",
       "W odtwarzaczu przycisk „Przesyłaj na urządzenie” wyszukuje urządzenia Chromecast w tej samej sieci Wi-Fi. Na Androidzie lista obejmuje również głośniki Wi-Fi zgodne z DLNA. Na iPhonie możesz wybrać głośnik AirPlay.",
       "Podczas słuchania radia wybierz „Rozpoznaj utwór”, aby za pomocą Shazam poznać tytuł i wykonawcę nadawanej piosenki. Radio gra dalej, a rozpoznawanie działa także w słuchawkach. Za tytułem znajduje się przycisk „Wyszukaj utwór w SonarMusic”, który otwiera wyniki wyszukiwania.",
-      "W ustawieniach można wybrać głosy offline Libra TTS do czytania dokumentów i wiadomości. Można ich również używać do tworzenia audiobooków i audiodeskrypcji. Przy eksporcie audiobooka do MP3 lub M4B można wybrać i przetestować głos oraz ustawić jego wysokość i głośność. Ustawienia są zapamiętywane."
+      "Głosy offline Libra TTS są dostępne do tworzenia audiobooków i audiodeskrypcji. Przy eksporcie audiobooka do MP3 lub M4B można wybrać i przetestować głos oraz ustawić jego wysokość i głośność. Ustawienia są zapamiętywane."
     ],
     "cs": [
       "Online slovník nyní hledá slova zadaná s velkým počátečním písmenem nebo samými velkými písmeny v podobě s malými písmeny. Například „Dům“ i „DŮM“ vyhledá jako „dům“.",
@@ -115,7 +115,7 @@
       "Při převodu souborů můžete zachovat původní kvalitu videa nebo zvolit 1080p, 720p, 480p či 360p a zmenšit soubor i při zachování formátu MP4.",
       "V přehrávači najdeš pomocí tlačítka „Odeslat do zařízení“ zařízení Chromecast ve stejné síti Wi-Fi. Na Androidu seznam obsahuje také Wi-Fi reproduktory s podporou DLNA. Na iPhonu si můžeš vybrat reproduktor AirPlay.",
       "Při poslechu rádia zvolte „Rozpoznat skladbu“ a Shazam zjistí název právě hrané skladby a jejího interpreta. Rádio hraje dál a rozpoznávání funguje i se sluchátky. Za názvem skladby najdete tlačítko „Vyhledat skladbu v SonarMusic“, které otevře výsledky hledání.",
-      "V nastavení můžete vybrat offline hlasy Libra TTS pro čtení dokumentů a zpráv a použít je také k tvorbě audioknih a audiopopisů. Při exportu audioknihy do MP3 nebo M4B si můžete hlas vybrat a vyzkoušet a nastavit jeho výšku i hlasitost. Nastavení se uloží pro příští export."
+      "Offline hlasy Libra TTS jsou k dispozici pro tvorbu audioknih a audiopopisů. Při exportu audioknihy do MP3 nebo M4B si můžete hlas vybrat a vyzkoušet a nastavit jeho výšku i hlasitost. Nastavení se uloží pro příští export."
     ],
     "de": [
       "Das Online-Wörterbuch sucht Wörter jetzt in Kleinschreibung, wenn sie mit einem Großbuchstaben beginnen oder ganz in Großbuchstaben eingegeben werden. So wird bei „Lesen“ und „LESEN“ nach „lesen“ gesucht.",
@@ -129,7 +129,7 @@
       "Beim Konvertieren kannst du die ursprüngliche Videoqualität beibehalten oder 1080p, 720p, 480p oder 360p wählen, um die Dateigröße zu verringern. Das ist auch möglich, wenn das Format MP4 bleibt.",
       "Im Player findet „Auf ein Gerät übertragen“ Chromecast-Geräte im selben WLAN. Unter Android erscheinen in der Liste auch WLAN-Lautsprecher mit DLNA-Unterstützung. Auf dem iPhone kannst du einen AirPlay-Lautsprecher auswählen.",
       "Tippe beim Radiohören auf „Titel erkennen“, um mit Shazam herauszufinden, wie das Lied heißt und wer es singt oder spielt. Das Radio läuft weiter und die Erkennung funktioniert auch mit Kopfhörern. Direkt nach dem erkannten Titel öffnet die Schaltfläche „Titel mit SonarMusic suchen“ die Suchergebnisse.",
-      "In den Einstellungen kannst du die Offline-Stimmen von Libra TTS zum Vorlesen von Dokumenten und Nachrichten auswählen. Du kannst sie auch für Hörbücher und Audiodeskriptionen verwenden. Beim Hörbuchexport als MP3 oder M4B lassen sich Stimme, Tonhöhe und Lautstärke wählen und vorab anhören. Die Auswahl wird für den nächsten Export gespeichert."
+      "Die Offline-Stimmen von Libra TTS stehen zum Erstellen von Hörbüchern und Audiodeskriptionen zur Verfügung. Beim Hörbuchexport als MP3 oder M4B lassen sich Stimme, Tonhöhe und Lautstärke wählen und vorab anhören. Die Auswahl wird für den nächsten Export gespeichert."
     ],
     "zh_CN": [
       "在线词典现在会将首字母大写或全部大写的单词转换为小写后再查询。例如，输入“House”或“HOUSE”都会查询“house”。",
@@ -143,7 +143,7 @@
       "转换文件时，可以保留原始视频质量，也可以选择 1080p、720p、480p 或 360p 来减小文件，即使仍使用 MP4 格式。",
       "在播放器中点按“投放到设备”，即可查找同一 Wi-Fi 网络上的 Chromecast 设备。在 Android 上，列表还会显示支持 DLNA 的 Wi-Fi 音箱。在 iPhone 上，你可以选择隔空播放音箱。",
       "收听电台时，轻点“识别歌曲”即可通过 Shazam 查询正在播放的歌曲名称和艺人。识别时电台会继续播放，戴着耳机也能使用。识别成功后，选择歌名后的“用 SonarMusic 搜索这首歌”按钮即可打开搜索结果。",
-      "可在设置中选择 Libra TTS 离线语音朗读文档和新闻，也可使用这些语音制作有声书和口述影像。将有声书导出为 MP3 或 M4B 时，可以选择和试听声音，调节音调和音量。下次导出时会保留这些设置。"
+      "可使用 Libra TTS 离线语音制作有声书和口述影像。将有声书导出为 MP3 或 M4B 时，可以选择和试听声音，调节音调和音量。下次导出时会保留这些设置。"
     ],
     "uk": [
       "Онлайн-словник тепер шукає слова з малої літери, якщо їх введено з великої літери або повністю великими літерами. Наприклад, «Дім» і «ДІМ» шукаються як «дім».",
@@ -157,7 +157,7 @@
       "Під час перетворення файлів можна зберегти початкову якість відео або вибрати 1080p, 720p, 480p чи 360p, щоб зменшити розмір файлу, навіть якщо формат залишається MP4.",
       "У програвачі кнопка «Транслювати на пристрій» знаходить пристрої Chromecast у тій самій мережі Wi-Fi. На Android у списку також з’являються Wi-Fi-колонки з підтримкою DLNA. На iPhone можна вибрати колонку AirPlay.",
       "Під час прослуховування радіо натисніть «Розпізнати пісню», щоб за допомогою Shazam дізнатися назву пісні та ім’я виконавця. Радіо продовжує грати, а розпізнавання працює й у навушниках. Після назви кнопка «Знайти пісню в SonarMusic» відкриває результати пошуку.",
-      "У налаштуваннях можна вибрати офлайн-голоси Libra TTS для читання документів і новин. Їх також можна використовувати для створення аудіокниг та аудіодискрипцій. Під час експорту аудіокниги у MP3 або M4B можна вибрати й прослухати голос, налаштувати його висоту та гучність. Налаштування зберігаються для наступного експорту."
+      "Офлайн-голоси Libra TTS доступні для створення аудіокниг та аудіодискрипцій. Під час експорту аудіокниги у MP3 або M4B можна вибрати й прослухати голос, налаштувати його висоту та гучність. Налаштування зберігаються для наступного експорту."
     ],
     "ro": [
       "Dicționarul online caută acum cu litere mici cuvintele introduse cu inițială majusculă sau scrise integral cu majuscule. De exemplu, „Casă” și „CASĂ” sunt căutate ca „casă”.",
@@ -171,7 +171,7 @@
       "La conversia fișierelor poți păstra calitatea video originală sau poți alege 1080p, 720p, 480p ori 360p pentru a reduce dimensiunea fișierului, inclusiv atunci când păstrezi formatul MP4.",
       "În player, „Transmite pe un dispozitiv” caută dispozitive Chromecast în aceeași rețea Wi-Fi. Pe Android, lista include și boxele Wi-Fi compatibile cu DLNA. Pe iPhone poți alege o boxă AirPlay.",
       "În timp ce asculți radioul, apasă „Recunoaște melodia” pentru a afla cu Shazam titlul și interpretul piesei difuzate. Radioul continuă să cânte, iar recunoașterea funcționează și cu căști. După titlu, butonul „Caută melodia cu SonarMusic” deschide direct rezultatele căutării.",
-      "În setări poți alege vocile offline Libra TTS pentru citirea documentelor și a știrilor. Le poți folosi și pentru a crea cărți audio și descrieri audio. La exportul unei cărți audio în MP3 sau M4B poți alege și testa vocea și îi poți regla tonalitatea și volumul. Opțiunile sunt memorate pentru exportul următor."
+      "Vocile offline Libra TTS sunt disponibile pentru crearea de cărți audio și descrieri audio. La exportul unei cărți audio în MP3 sau M4B poți alege și testa vocea și îi poți regla tonalitatea și volumul. Opțiunile sunt memorate pentru exportul următor."
     ],
     "tr": [
       "Çevrimiçi sözlük, baş harfi büyük veya tamamı büyük harfle yazılan sözcükleri artık küçük harfe çevirerek arıyor. Örneğin “Işık” ve “IŞIK” yazıldığında “ışık” aranır.",
@@ -185,7 +185,7 @@
       "Dosya dönüştürürken özgün video kalitesini koruyabilir veya MP4 biçimini korurken bile dosya boyutunu küçültmek için 1080p, 720p, 480p ya da 360p seçebilirsiniz.",
       "Oynatıcıdaki “Bir cihaza yayınla” düğmesi aynı Wi-Fi ağındaki Chromecast cihazlarını bulur. Android’de DLNA uyumlu Wi-Fi hoparlörler de listelenir. iPhone’da bir AirPlay hoparlörü seçebilirsiniz.",
       "Radyo dinlerken çalan şarkının adını ve sanatçısını Shazam ile öğrenmek için “Şarkıyı tanı” düğmesine dokunun. Radyo çalmaya devam eder ve bu özellik kulaklıkla da çalışır. Başlıktan sonra gelen “Şarkıyı SonarMusic ile ara” düğmesi arama sonuçlarını açar.",
-      "Ayarlarda belge ve haberleri okumak için çevrimdışı Libra TTS seslerini seçebilir, bu sesleri sesli kitap ve sesli betimleme oluşturmak için de kullanabilirsiniz. Sesli kitabı MP3 veya M4B olarak dışa aktarırken sesi seçip deneyebilir, ses perdesini ve düzeyini ayarlayabilirsiniz. Seçimleriniz sonraki dışa aktarma için kaydedilir."
+      "Sesli kitap ve sesli betimleme oluşturmak için çevrimdışı Libra TTS seslerini kullanabilirsiniz. Sesli kitabı MP3 veya M4B olarak dışa aktarırken sesi seçip deneyebilir, ses perdesini ve düzeyini ayarlayabilirsiniz. Seçimleriniz sonraki dışa aktarma için kaydedilir."
     ],
     "nl": [
       "Het online woordenboek zoekt woorden nu in kleine letters op als je ze met een beginhoofdletter of helemaal in hoofdletters invoert. Zo worden ‘Huis’ en ‘HUIS’ beide opgezocht als ‘huis’.",
@@ -199,7 +199,7 @@
       "Bij het converteren kun je de oorspronkelijke videokwaliteit behouden of 1080p, 720p, 480p of 360p kiezen om het bestand kleiner te maken, ook als je het MP4-formaat behoudt.",
       "Met ‘Casten naar een apparaat’ vind je in de speler Chromecast-apparaten op hetzelfde wifinetwerk. Op Android staan ook wifi-speakers met DLNA in de lijst. Op de iPhone kun je een AirPlay-speaker kiezen.",
       "Tik tijdens het luisteren naar de radio op ‘Nummer herkennen’ om met Shazam de titel en artiest van het nummer te achterhalen. De radio blijft spelen en de herkenning werkt ook met een koptelefoon. Na de titel opent de knop ‘Zoek het nummer met SonarMusic’ direct de zoekresultaten.",
-      "In de instellingen kun je de offline stemmen van Libra TTS kiezen om documenten en nieuws te laten voorlezen. Je kunt ze ook gebruiken voor luisterboeken en audiodescripties. Bij het exporteren naar MP3 of M4B kun je een stem kiezen en testen en de toonhoogte en het volume instellen. Je keuzes worden onthouden."
+      "De offline stemmen van Libra TTS zijn beschikbaar voor het maken van luisterboeken en audiodescripties. Bij het exporteren naar MP3 of M4B kun je een stem kiezen en testen en de toonhoogte en het volume instellen. Je keuzes worden onthouden."
     ]
   },
   {

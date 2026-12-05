@@ -1,8 +1,6 @@
 import 'podcast_bookmarks_screen.dart';
 import '../tts/gemini_tts_bridge.dart';
 import '../tts/libra_model.dart';
-import 'libra_download_dialog.dart';
-import 'libra_reading_test_dialog.dart';
 import 'gemini_tts_key_navigation.dart';
 import '../widgets/request_code_dialog.dart';
 import '../services/activation_link_service.dart';
@@ -65,8 +63,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   List<TtsVoiceLanguage> _edgeLanguages = AppSettingsService.ttsLanguages;
   List<TtsVoiceOption> _edgeVoices = AppSettingsService.ttsVoices;
   EdgeTtsBridge? _previewBridge;
-  String _libraVoice = 'Nina', _savedLibraVoice = 'Nina';
-  String _libraLanguage = 'it', _savedLibraLanguage = 'it';
   String _geminiLanguage = '';
   String _savedGeminiLanguage = '';
   String _geminiVoice = 'Kore';
@@ -318,8 +314,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final weatherTemperatureUnit = await _settings.loadWeatherTemperatureUnit();
     final language = await _settings.loadTtsLanguage();
     final voice = await _settings.loadEdgeTtsVoice();
-    final libraVoice = await _settings.loadLibraVoice();
-    final libraLanguage = await _settings.loadLibraLanguage();
     final geminiVoice = await _settings.loadGeminiTtsVoice();
     final geminiLanguage = await _settings.loadGeminiTtsLanguage();
     final speed = await _settings.loadTtsSpeed();
@@ -393,8 +387,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _savedTvSecretCode = tvSecretCode;
       _geminiLanguage = geminiLanguage;
       _savedGeminiLanguage = geminiLanguage;
-      _libraVoice = _savedLibraVoice = libraVoice;
-      _libraLanguage = _savedLibraLanguage = libraLanguage;
       _geminiVoice = geminiVoice;
       _savedGeminiVoice = geminiVoice;
       _ttsEngine = ttsEngine;
@@ -489,7 +481,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final ttsSettingsChanged = ttsEngineChanged ||
         _languageCode != _savedLanguageCode ||
         _voice != _savedVoice ||
-        _libraVoice != _savedLibraVoice || _libraLanguage != _savedLibraLanguage ||
         _geminiVoice != _savedGeminiVoice ||
         _geminiLanguage != _savedGeminiLanguage ||
         _systemTtsLanguage != _savedSystemTtsLanguage ||
@@ -672,8 +663,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _savedWeatherTemperatureUnit = _weatherTemperatureUnit;
     _savedLanguageCode = _languageCode;
     _savedVoice = _voice;
-    _savedLibraVoice = _libraVoice;
-    _savedLibraLanguage = _libraLanguage;
     _savedGeminiVoice = _geminiVoice;
     _savedGeminiLanguage = _geminiLanguage;
     _savedTtsEngine = _ttsEngine;
@@ -704,7 +693,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _weatherTemperatureUnit != _savedWeatherTemperatureUnit ||
         _languageCode != _savedLanguageCode ||
         _voice != _savedVoice ||
-        _libraVoice != _savedLibraVoice || _libraLanguage != _savedLibraLanguage ||
         _geminiVoice != _savedGeminiVoice ||
         _geminiLanguage != _savedGeminiLanguage ||
         _ttsEngine != _savedTtsEngine ||
@@ -824,14 +812,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<void> _testLibraReading() async {
-    if (_testingVoice) return;
-    await showDialog<void>(
-      context: context, barrierDismissible: false,
-      builder: (_) => const LibraReadingTestDialog(),
-    );
-  }
-
   Future<void> _removeLibraModel() async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
@@ -860,14 +840,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _testVoice() async {
     if (_testingVoice) return;
-    if (_ttsEngine == 'libra' && !await ensureLibraVoices(context)) return;
     if (!mounted) return;
     if (_ttsEngine == 'gemini' && !await ensureGeminiTtsKey(context)) return;
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     setState(() {
       _testingVoice = true;
-      if (_ttsEngine == 'libra') _libraInstalled = true;
     });
     try {
       await _audio.stop();
@@ -895,8 +873,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final file = await EdgeTtsRetry.run(
           generate: () => tts.speakToFile(
             text: l10n.settingsVoiceTestText,
-            voice: _ttsEngine == 'libra' ? 'libra:$_libraVoice' : _ttsEngine == 'gemini' ? _geminiVoice : _voice,
-            libraLanguage: _libraLanguage,
+            voice: _ttsEngine == 'gemini' ? _geminiVoice : _voice,
             geminiLanguage: _geminiLanguage,
             speed: previewSpeed,
             pitch: previewPitch,
@@ -925,20 +902,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _ => l10n.languageLabel(code),
   };
 
-  String _libraLanguageLabel(AppLocalizations l10n, String code) => switch (code) {
-    'ja' => '日本語',
-    'ko' => '한국어',
-    'pa' => 'ਪੰਜਾਬੀ',
-    'ar' => 'العربية',
-    'id' => 'Bahasa Indonesia',
-    'bn' => 'বাংলা',
-    'ur' => 'اردو',
-    _ => l10n.languageLabel(code),
-  };
-
   Future<void> _saveTtsSelection() async {
     await _settings.saveTtsEngine(_ttsEngine);
-    await _settings.saveLibraSettings(_libraVoice, _libraLanguage);
     await _settings.saveGeminiTtsVoice(_geminiVoice);
     await _settings.saveGeminiTtsLanguage(_geminiLanguage);
     await _settings.saveTtsSettings(
@@ -1302,14 +1267,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: l10n.settingsReadingEngine,
 
             value: _ttsEngine,
-            valueLabel: _ttsEngine == 'libra' ? l10n.libraTtsName : _ttsEngine == 'gemini' ? 'Gemini' : _ttsEngine == 'edge'
+            valueLabel: _ttsEngine == 'gemini' ? 'Gemini' : _ttsEngine == 'edge'
                 ? l10n.settingsEdgeTtsQuality
                 : l10n.settingsSystemVoices,
             options: [
               AccessibleOption(value: 'edge', label: l10n.settingsEdgeTtsQuality),
               AccessibleOption(value: 'system', label: l10n.settingsSystemVoices),
               const AccessibleOption(value: 'gemini', label: 'Gemini'),
-              AccessibleOption(value: 'libra', label: l10n.libraTtsName),
             ],
           ),
           if (_ttsEngine == 'edge') ...[
@@ -1346,17 +1310,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ))
                   .toList(),
             ),
-          ] else if (_ttsEngine == 'libra') ...[
-            _voiceChoiceSlider(id: 'libra_language', title: l10n.ttsVoiceLanguage,
-              value: _libraLanguage, valueLabel: _libraLanguageLabel(l10n, _libraLanguage),
-              options: [for (final code in LibraModel.languages)
-                AccessibleOption(value: code, label: _libraLanguageLabel(l10n, code))]),
-            _voiceChoiceSlider(id: 'libra_voice', title: l10n.ttsVoice,
-              value: _libraVoice, valueLabel: _libraVoice,
-              options: [for (final v in LibraModel.voices) AccessibleOption(value: v, label: v)]),
-            if (_libraInstalled)
-              AccessibleListRow(id: 'libra_reading_test', title: l10n.libraReadingTest,
-                kind: 'button', enabled: !_testingVoice),
           ] else if (_ttsEngine == 'gemini') ...[
             _voiceChoiceSlider(
               id: 'gemini_language', title: l10n.ttsVoiceLanguage,
@@ -1628,7 +1581,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       // using the same native incremental updates as Create AI audio description.
       transientRowIds: const [
         'edge_multilingual_voices', 'edge_language', 'edge_voice',
-        'libra_language', 'libra_voice', 'libra_reading_test', 'libra_remove_model', 'gemini_language', 'gemini_voice', 'system_language', 'system_voice',
+        'libra_remove_model', 'gemini_language', 'gemini_voice', 'system_language', 'system_voice',
         'seek_step', 'tv_secret_code', 'paste_secret_code', 'request_secret_code',
       ],
       sections: sections,
@@ -1646,8 +1599,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             case 'temperature_unit':
               setState(() => _weatherTemperatureUnit = WeatherTemperatureUnit.values.firstWhere((e) => e.value == value, orElse: () => WeatherTemperatureUnit.celsius));
               break;
-            case 'libra_language':
-            case 'libra_voice':
             case 'gemini_language':
             case 'gemini_voice':
             case 'tts_engine':
@@ -1716,7 +1667,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               await _openMultilingualEdgeVoicePicker();
               break;
             case 'test_voice': await _testVoice(); break;
-            case 'libra_reading_test': await _testLibraReading(); break;
             case 'libra_remove_model': await _removeLibraModel(); break;
             case 'clear_podcast_cache': await _clearPodcastCache(); break;
             case 'sonartube_player_actions':
@@ -1900,12 +1850,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       case 'app_language':
         if (value.isNotEmpty) setState(() => _appLanguage = value);
         break;
-      case 'libra_language':
-        setState(() => _libraLanguage = value);
-        break;
-      case 'libra_voice':
-        setState(() => _libraVoice = value);
-        break;
       case 'gemini_language':
         setState(() => _geminiLanguage = value);
         break;
@@ -1913,13 +1857,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         setState(() => _geminiVoice = value);
         break;
       case 'tts_engine':
-        if (value == 'libra' && !await ensureLibraVoices(context)) return;
         if (!mounted) return;
         if (value == 'gemini' && !await ensureGeminiTtsKey(context)) return;
         if (!mounted) return;
         setState(() {
           _ttsEngine = value;
-          if (value == 'libra') _libraInstalled = true;
         });
         break;
       case 'edge_language':
@@ -2149,7 +2091,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             value: 'system',
                             child: Text(l10n.settingsSystemVoices)),
                         const DropdownMenuItem(value: 'gemini', child: Text('Gemini')),
-                        DropdownMenuItem(value: 'libra', child: Text(l10n.libraTtsName)),
                       ],
                       onChanged: (value) {
                         if (value == null) return;
@@ -2201,19 +2142,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         trailing: const Icon(Icons.chevron_right),
                         onTap: _openEdgeVoicePicker,
                       ),
-                    ] else if (_ttsEngine == 'libra') ...[
-                      DropdownButtonFormField<String>(initialValue: _libraLanguage,
-                        decoration: InputDecoration(labelText: l10n.ttsVoiceLanguage),
-                        items: [for(final code in LibraModel.languages)
-                          DropdownMenuItem(value: code,child: Text(_libraLanguageLabel(l10n, code)))],
-                        onChanged: (v) { if(v!=null) setState(()=>_libraLanguage=v); }),
-                      DropdownButtonFormField<String>(initialValue: _libraVoice,
-                        decoration: InputDecoration(labelText: l10n.ttsVoice),
-                        items: [for(final v in LibraModel.voices) DropdownMenuItem(value:v,child:Text(v))],
-                        onChanged: (v) { if(v!=null) setState(()=>_libraVoice=v); }),
-                      if (_libraInstalled)
-                        TextButton(onPressed: _testingVoice ? null : _testLibraReading,
-                          child: Text(l10n.libraReadingTest)),
                     ] else if (_ttsEngine == 'gemini') ...[
                       DropdownButtonFormField<String>(
                         initialValue: _geminiLanguage,

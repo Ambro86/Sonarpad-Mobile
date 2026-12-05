@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 
 import '../l10n/app_localizations.dart';
 import '../l10n/localized_dynamic_labels.dart';
@@ -147,7 +148,10 @@ class _AudiobookVoiceDialogState extends State<AudiobookVoiceDialog> {
     if (_busy || engine == _engine) return;
     setState(() => _busy = true);
     try {
-      if (!await _available(engine) || !mounted) return;
+      // The adjustable selector passes through Gemini on the way to Libra.
+      // Ask for a Gemini key only when the chosen voice is actually used.
+      if (engine == 'libra' && !await _available(engine)) return;
+      if (!mounted) return;
       final defaults = await AudiobookVoice.defaults(_settings, engine);
       if (mounted) setState(() => _apply(defaults));
     } catch (e) {
@@ -178,7 +182,8 @@ class _AudiobookVoiceDialogState extends State<AudiobookVoiceDialog> {
   Future<void> _submit({required bool preview}) async {
     if (_busy) return;
     final selection = _selection;
-    final sample = AppLocalizations.of(context).settingsVoiceTestText;
+    final l10n = AppLocalizations.of(context);
+    final sample = l10n.settingsVoiceTestText;
     setState(() {
       _busy = true;
       _testing = preview;
@@ -201,8 +206,18 @@ class _AudiobookVoiceDialogState extends State<AudiobookVoiceDialog> {
       final player = _player ??= AudioPlayer();
       await player.setVolume(selection.volume);
       if (!mounted) return;
-      await player.setFilePath(file.path);
-      if (mounted) await player.play();
+      await player.setFilePath(
+        file.path,
+        tag: MediaItem(id: file.path, title: l10n.settingsTestVoice),
+      );
+      if (mounted) {
+        await player.play();
+        if (mounted && player.processingState == ProcessingState.completed) {
+          await AppLogger.log(
+            'Audiobook voice preview completed engine=${selection.engine}',
+          );
+        }
+      }
     } catch (e) {
       if (mounted) await _error(e);
     } finally {
@@ -231,29 +246,39 @@ class _AudiobookVoiceDialogState extends State<AudiobookVoiceDialog> {
     T value,
     Map<T, String> values,
     ValueChanged<T> change,
-  ) => InputDecorator(
-    decoration: InputDecoration(labelText: label),
-    child: DropdownButtonHideUnderline(
-      child: Semantics(
-        label: label,
-        child: DropdownButton<T>(
-          isExpanded: true,
-          isDense: false,
-          itemHeight: null,
-          value: value,
-          items: [
-            for (final item in values.entries)
-              DropdownMenuItem(value: item.key, child: Text(item.value)),
+  ) {
+    final keys = values.keys.toList();
+    final index = keys.indexOf(value);
+    final enabled = !_busy && keys.length > 1;
+    return Semantics(
+      container: true,
+      slider: true,
+      enabled: enabled,
+      label: label,
+      value: values[value],
+      increasedValue: index + 1 < keys.length ? values[keys[index + 1]] : null,
+      decreasedValue: index > 0 ? values[keys[index - 1]] : null,
+      onIncrease: enabled && index + 1 < keys.length
+          ? () => change(keys[index + 1])
+          : null,
+      onDecrease: enabled && index > 0 ? () => change(keys[index - 1]) : null,
+      child: ExcludeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(label),
+            Text(values[value]!),
+            Slider(
+              value: index.toDouble(),
+              max: (keys.length - 1).toDouble(),
+              divisions: keys.length > 1 ? keys.length - 1 : null,
+              onChanged: enabled ? (v) => change(keys[v.round()]) : null,
+            ),
           ],
-          onChanged: _busy
-              ? null
-              : (v) {
-                  if (v != null) change(v);
-                },
         ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

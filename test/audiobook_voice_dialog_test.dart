@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // ignore: depend_on_referenced_packages
@@ -23,7 +24,9 @@ void main() {
     'audiobook confirmation remembers the voice, pitch and volume independently of reading',
     (tester) async {
       SharedPreferences.setMockInitialValues({'sonarpad_tts_engine': 'system'});
-      final cache = Directory.systemTemp.createTempSync('sonarpad-book-voices-');
+      final cache = Directory.systemTemp.createTempSync(
+        'sonarpad-book-voices-',
+      );
       final paths = PathProviderPlatform.instance;
       PathProviderPlatform.instance = _BookPaths(cache);
       addTearDown(() {
@@ -68,11 +71,7 @@ void main() {
       );
       Future<void> open() async {
         await tester.tap(find.text('Apri'));
-        for (
-          var i = 0;
-          i < 80 && find.byType(DropdownButton<String>).evaluate().isEmpty;
-          i++
-        ) {
+        for (var i = 0; i < 80 && find.byType(Slider).evaluate().isEmpty; i++) {
           await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 25)),
           );
@@ -81,44 +80,56 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      Future<void> select<T>(int index, String label) async {
-        final field = find.byType(DropdownButton<T>).at(index);
-        await tester.ensureVisible(field);
-        await tester.tap(field);
-        await tester.pumpAndSettle();
-        final option = find.text(label).last;
-        await tester.ensureVisible(option);
-        await tester.tap(option);
+      Future<void> select(int field, int index) async {
+        tester.widget<Slider>(find.byType(Slider).at(field)).onChanged!(
+          index.toDouble(),
+        );
         await tester.pumpAndSettle();
       }
 
+      final semantics = tester.ensureSemantics();
       await open();
       final l = AppLocalizations.of(
         tester.element(find.byType(AudiobookVoiceDialog)),
       );
       expect(find.text(l.settingsTestVoice), findsOneWidget);
-      await select<String>(0, l.libraExportEngine);
-      for (var i = 0; i < 80 && find.text(l.libraDownloadPrompt).evaluate().isEmpty; i++) {
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+      final engine = find.bySemanticsLabel(l.settingsReadingEngine);
+      expect(engine, findsOneWidget);
+      final node = tester.getSemantics(engine);
+      expect(node.value, l.settingsSystemVoices);
+      node.owner!.performAction(node.id, SemanticsAction.decrease);
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(engine).value, l.settingsEdgeTtsQuality);
+      final edgeNode = tester.getSemantics(engine);
+      edgeNode.owner!.performAction(edgeNode.id, SemanticsAction.increase);
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(engine).value, l.settingsSystemVoices);
+      final systemNode = tester.getSemantics(engine);
+      systemNode.owner!.performAction(systemNode.id, SemanticsAction.increase);
+      await tester.pumpAndSettle();
+      final geminiNode = tester.getSemantics(engine);
+      expect(geminiNode.value, 'Gemini');
+      geminiNode.owner!.performAction(geminiNode.id, SemanticsAction.increase);
+      await tester.pumpAndSettle();
+      for (
+        var i = 0;
+        i < 80 && find.text(l.libraDownloadPrompt).evaluate().isEmpty;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
         await tester.pump(const Duration(milliseconds: 25));
       }
       expect(find.text(l.libraDownloadPrompt), findsOneWidget);
       expect(find.text(l.download), findsOneWidget);
       await tester.tap(find.widgetWithText(TextButton, l.cancel).last);
       await tester.pumpAndSettle();
-      expect(tester.widget<DropdownButton<String>>(find.byType(DropdownButton<String>).first).value, 'system');
-      expect(
-        tester
-            .widget<DropdownButton<String>>(
-              find.byType(DropdownButton<String>).first,
-            )
-            .items!
-            .map((i) => i.value),
-        containsAll(['edge', 'system', 'gemini', 'libra']),
-      );
-      await select<String>(2, 'Test Due');
-      await select<double>(0, '1.2×');
-      await select<double>(1, '70%');
+      expect(tester.getSemantics(engine).value, 'Gemini');
+      await select(0, 1);
+      await select(2, 2);
+      await select(3, 7);
+      await select(4, 7);
       await tester.tap(find.text(l.ok));
       await tester.pumpAndSettle();
       expect(
@@ -127,23 +138,9 @@ void main() {
       );
       expect(await settings.loadSystemTtsVoice(), 'Test Uno');
       await open();
-      expect(
-        tester
-            .widget<DropdownButton<String>>(
-              find.byType(DropdownButton<String>).at(2),
-            )
-            .value,
-        'Test Due',
-      );
-      expect(
-        tester
-            .widget<DropdownButton<double>>(
-              find.byType(DropdownButton<double>).last,
-            )
-            .value,
-        .7,
-      );
-      await select<double>(1, '30%');
+      expect(find.text('Test Due'), findsOneWidget);
+      expect(find.text('70%'), findsOneWidget);
+      await select(4, 3);
       await tester.tap(find.text(l.cancel));
       await tester.pumpAndSettle();
       expect(result, isNull);
@@ -157,21 +154,15 @@ void main() {
         volume: 0.8,
       ).save();
       await open();
-      final pickers = tester.widgetList<DropdownButton<String>>(
-        find.byType(DropdownButton<String>),
-      );
-      expect(pickers.map((field) => field.value), [
-        'libra',
-        'it',
-        'libra:Sofia',
-      ]);
-      expect(find.text(l.libraExportEngine), findsOneWidget);
-      expect(pickers.last.items, hasLength(8));
-      await select<String>(2, 'Omar');
+      expect(tester.getSemantics(engine).value, l.libraExportEngine);
+      expect(find.text('Sofia'), findsOneWidget);
+      expect(tester.widget<Slider>(find.byType(Slider).at(2)).divisions, 7);
+      await select(2, 3);
       await tester.tap(find.text(l.cancel));
       await tester.pumpAndSettle();
       expect((await AudiobookVoice.load(settings)).voice, 'libra:Sofia');
       expect(await settings.loadTtsEngine(), 'system');
+      semantics.dispose();
     },
   );
 }

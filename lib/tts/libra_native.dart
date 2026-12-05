@@ -33,6 +33,7 @@ external void _close(Pointer<Void> model);
     Int32,
     Int32,
     Int32,
+    Int32,
     Pointer<Utf8>,
     Pointer<Pointer<Int16>>,
     Pointer<Int64>,
@@ -48,6 +49,7 @@ external int _render(
   int language,
   int limit,
   int seed,
+  int requireEnd,
   Pointer<Utf8> cancel,
   Pointer<Pointer<Int16>> out,
   Pointer<Int64> firstPcmUs,
@@ -81,27 +83,41 @@ class _Session {
   final LibraTokenizer tokenizer;
   final Map<String, dynamic> config;
 
-  _Speech prepare(String text, String voice, String lang) {
+  _Speech prepare(String text, String voice, String lang, bool audiobook) {
     final language = config['languages'][lang] ?? config['languages']['en'];
     final speaker = (config['voices'] as List).firstWhere(
       (v) => v['display'] == voice,
     );
     final cps = (language['chars_per_second'] as num).toDouble();
     final parts = <(List<int>, int)>[];
-    for (final part in libraUtterances(text, cps)) {
+    final utterances = audiobook
+        ? [text]
+        : libraUtterances(text, cps);
+    for (final part in utterances) {
       final tokens = tokenizer.encode(part);
       if (tokens.isNotEmpty) {
         parts.add((
           tokens,
-          math.min(1200, (part.runes.length / cps * 12.5 * 2.5).floor() + 75),
+          audiobook
+              ? 1200
+              : math.min(
+                  1200,
+                  (part.runes.length / cps * 12.5 * 2.5).floor() + 75,
+                ),
         ));
       }
     }
-    return (handle.address, speaker['id'] as int, language['id'] as int, parts);
+    return (
+      handle.address,
+      speaker['id'] as int,
+      language['id'] as int,
+      parts,
+      audiobook,
+    );
   }
 }
 
-typedef _Speech = (int, int, int, List<(List<int>, int)>);
+typedef _Speech = (int, int, int, List<(List<int>, int)>, bool);
 
 Future<(int, int)> _writeAhead(
   _Speech speech,
@@ -116,7 +132,7 @@ Future<(int, int)> _writeAhead(
   SendPort? progress,
   int id = 0,
 ]) {
-  final (address, voice, language, parts) = speech;
+  final (address, voice, language, parts, audiobook) = speech;
   final file = File(path).openSync(mode: FileMode.write);
   final callback = progress == null
       ? null
@@ -148,6 +164,7 @@ Future<(int, int)> _writeAhead(
           language,
           cap,
           (index * 7919) & 0x7fffffff,
+          audiobook ? 1 : 0,
           '$path.cancel'.toNativeUtf8(allocator: arena),
           out,
           index == 0 ? firstBlock : nullptr,
@@ -185,9 +202,19 @@ void _serve(SendPort replies) async {
   final running = <Future<void>>{};
   await for (final request in requests) {
     if (request == null) break;
-    final (id, dir, text, voice, lang, path, threads, ahead, partial) =
-        request
-            as (int, String, String, String, String, String, int, bool, bool);
+    final (
+      id,
+      dir,
+      text,
+      voice,
+      lang,
+      path,
+      threads,
+      ahead,
+      partial,
+      audiobook,
+    ) = request
+        as (int, String, String, String, String, String, int, bool, bool, bool);
     try {
       if (session?.threads != threads || !ahead) await Future.wait(running);
       if (running.length >= LibraWorker.readAheadLimit) {
@@ -202,7 +229,8 @@ void _serve(SendPort replies) async {
         replies.send('opening ONNX sessions threads=$threads');
         session = _Session(dir, threads);
       }
-      final speech = session!.prepare(text, voice, lang);
+      final speech = session!.prepare(text, voice, lang, audiobook);
+      if (audiobook) replies.send('audiobook utterances=${speech.$4.length}');
       if (ahead) {
         late final Future<void> job;
         job = _writeAhead(speech, path, partial ? replies : null, id)
@@ -234,6 +262,7 @@ class LibraWorker {
     }
     return math.min(6, Platform.numberOfProcessors);
   }
+
   static LibraWorker? _current;
   final _ready = Completer<SendPort>();
   final _jobs = <int, Completer<(int, int)>>{};
@@ -323,6 +352,7 @@ class LibraWorker {
     String path, {
     required int threads,
     bool ahead = false,
+    bool audiobook = false,
     void Function(int)? onFirstPcm,
     LibraPcmListener? onBlock,
   }) async {
@@ -350,6 +380,7 @@ class LibraWorker {
           threads,
           ahead,
           onBlock != null,
+          audiobook,
         ));
       },
       onError: (Object _, StackTrace _) {

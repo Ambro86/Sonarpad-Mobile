@@ -140,7 +140,7 @@ struct Model {
         decoder(env, dir + "/decoder.onnx", options(threads, Stage::Decoder)) {}
 
   std::vector<int16_t> render(const int64_t *text, int length, int voice, int language,
-              int limit, uint32_t seed, const char *cancel, int64_t *firstPcmUs, PcmCallback notify) {
+              int limit, uint32_t seed, bool requireEnd, const char *cancel, int64_t *firstPcmUs, PcmCallback notify) {
     std::vector<int16_t> pcm;
     if (firstPcmUs) *firstPcmUs = 0;
     // <im_start> assistant newline + control slots + user text + two end slots.
@@ -221,6 +221,8 @@ struct Model {
       int64_t code = sample(last[1], seed, f, 0, seen);
       if (code == eos)
         break;
+      if (requireEnd && f + 1 == limit)
+        throw std::runtime_error("LIBRA_AUDIOBOOK_SENTENCE_TOO_LONG");
       seen[code] = true;
       std::array<int64_t, groups> codes{code};
       Values pred;
@@ -282,10 +284,10 @@ EXPORT Model *libra_open(const OrtApi *api, const char *dir, int threads,
 }
 EXPORT void libra_close(Model *model) { delete model; }
 EXPORT int libra_render(Model *model, const int64_t *ids, int count, int voice,
-                        int language, int limit, int seed, const char *cancel,
+                        int language, int limit, int seed, int requireEnd, const char *cancel,
                         const int16_t **out, int64_t *firstPcmUs, PcmCallback notify, char *error) {
   try {
-    const auto pcm = model->render(ids, count, voice, language, limit, seed, cancel, firstPcmUs, notify);
+    const auto pcm = model->render(ids, count, voice, language, limit, seed, requireEnd != 0, cancel, firstPcmUs, notify);
     // Each concurrent caller owns its returned PCM and frees it after writing.
     auto *audio = static_cast<int16_t *>(std::malloc(pcm.size() * sizeof(int16_t)));
     if (!audio) throw std::bad_alloc();
