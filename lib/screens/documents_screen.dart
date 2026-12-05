@@ -1403,6 +1403,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     final l10n = AppLocalizations.of(context);
     final selection = await showDialog<AudiobookVoice>(
       context: context,
+      barrierDismissible: false,
       builder: (_) => const AudiobookVoiceDialog(),
     );
     if (selection == null || !mounted) return null;

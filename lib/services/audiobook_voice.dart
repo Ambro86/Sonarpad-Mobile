@@ -90,7 +90,7 @@ class AudiobookVoice {
         'volume': volume,
       }),
     )) {
-      throw StateError('Could not save audiobook voice');
+      throw StateError('audiobook_voice_save_failed');
     }
   });
 }
