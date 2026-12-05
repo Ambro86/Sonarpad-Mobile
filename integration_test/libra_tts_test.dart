@@ -318,6 +318,55 @@ void main() {
     timeout: const Timeout(Duration(minutes: 25)),
   );
   testWidgets(
+    'iPhone queues one complete synthesized WAV per utterance',
+    (_) async {
+      if (!await LibraModel.ready()) await LibraInstall().run((_) {});
+      final settings = AppSettingsService();
+      await settings.saveLibraSettings('Nina', 'it');
+      await settings.saveTtsSpeed(1);
+      await settings.saveTtsPitch(1);
+      final player = AudioPlayerService();
+      addTearDown(player.dispose);
+      final marker =
+          'Libra whole utterance test ${DateTime.now().microsecondsSinceEpoch}';
+      await AppLogger.log(marker);
+      final spoken = <int>[];
+      await playLibraReading(
+        sentences: libraTestArticle.indexed,
+        tts: EdgeTtsBridge(),
+        audio: player,
+        voice: 'libra:Nina',
+        title: 'Notizie',
+        playlist: true,
+        active: () => true,
+        paused: () => false,
+        onStarted: spoken.add,
+      );
+      final log = (await AppLogger.readLogs()).split(marker).last;
+      final ready = {
+        for (final m in RegExp(
+          r'request=([\w-]+) ready elapsedMs=\d+ bytes=(\d+)',
+        ).allMatches(log))
+          m[1]!: m[2]!,
+      };
+      final chunks = RegExp(
+        r'stream chunk \d+ path=(.+?) exists=true size=(\d+)',
+      ).allMatches(log);
+      expect(spoken, List.generate(libraTestArticle.length, (i) => i));
+      expect(chunks.length, libraTestArticle.length);
+      for (final chunk in chunks) {
+        final name = Uri.file(chunk[1]!).pathSegments.last;
+        final request = RegExp(r'^libra-([\w-]+)\.wav$').firstMatch(name);
+        expect(request, isNotNull, reason: 'Unexpected partial WAV: $name');
+        expect(ready.remove(request![1]), chunk[2]);
+      }
+      expect(ready, isEmpty);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    skip: !const bool.fromEnvironment('LIBRA_DEVICE_TEST'),
+    timeout: const Timeout(Duration(minutes: 8)),
+  );
+  testWidgets(
     'reading diagnosis logs both passes and preserves voice settings',
     (tester) async {
       final settings = AppSettingsService();

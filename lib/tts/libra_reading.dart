@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import '../services/audio_player_service.dart';
 import '../utils/app_logger.dart';
 import 'edge_tts_bridge.dart';
@@ -25,8 +27,12 @@ Future<void> playLibraReading({
   AudioSessionType sessionType = AudioSessionType.playback,
 }) async {
   final settings = AppSettingsService();
+  // A slow render can drain the iPhone's queue in the middle of a word.
+  // Queue complete utterances there, and append the next one during playback.
+  final wholeUtterances = defaultTargetPlatform == TargetPlatform.iOS;
   final canStream =
       playlist &&
+      !wholeUtterances &&
       LibraWorker.readAheadLimit > 1 &&
       (probe != null ||
           (await settings.loadTtsSpeed() == 1 &&
@@ -71,7 +77,7 @@ Future<void> playLibraReading({
           title: title,
           sessionType: sessionType,
           isPaused: paused,
-          appendWhilePlaying: progressive != null,
+          appendWhilePlaying: wholeUtterances || progressive != null,
           onChunkStarted: (index, _) {
             if (active()) {
               probe?.selected(index);
