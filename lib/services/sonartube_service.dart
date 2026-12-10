@@ -1,3 +1,4 @@
+import '../utils/media_resolution_diagnostics.dart';
 import '../models/media_audio_track.dart';
 import 'dart:convert';
 import 'dart:async';
@@ -124,6 +125,7 @@ class SonarTubeResolvedMedia {
     this.isLive = false,
     this.audioTracks = const [],
     this.selectedAudioTrackId,
+    this.resolutionDiagnostic,
   });
 
   final String title;
@@ -133,6 +135,22 @@ class SonarTubeResolvedMedia {
   final bool isLive;
   final List<MediaAudioTrack> audioTracks;
   final String? selectedAudioTrackId;
+  final MediaResolutionDiagnostic? resolutionDiagnostic;
+
+  static Future<SonarTubeResolvedMedia> diagnose(
+    String source, String input, Future<SonarTubeResolvedMedia> Function() action,
+  ) {
+    final attempt = MediaResolveAttempt(source, input);
+    return attempt.run(() async {
+      final media = await action();
+      return SonarTubeResolvedMedia(
+        title: media.title, audioUrl: media.audioUrl, videoUrl: media.videoUrl,
+        channel: media.channel, isLive: media.isLive, audioTracks: media.audioTracks,
+        selectedAudioTrackId: media.selectedAudioTrackId,
+        resolutionDiagnostic: attempt.issue(media.audioUrl, media.videoUrl),
+      );
+    });
+  }
 }
 
 
@@ -706,6 +724,19 @@ class SonarTubeService {
     String? fallbackChannel,
     bool fallbackLive = false,
     bool preferHls = false,
+  }) => SonarTubeResolvedMedia.diagnose(
+    preferHls ? 'hls_refresh' : endpoint.path.contains('youtube_music') ? 'php_music' : 'php_video',
+    _youtubeVideoIdFromInput(url) ?? 'unknown',
+    () => _resolveUrlServerUntraced(url, fallbackTitle: fallbackTitle,
+      fallbackChannel: fallbackChannel, fallbackLive: fallbackLive, preferHls: preferHls),
+  );
+
+  Future<SonarTubeResolvedMedia> _resolveUrlServerUntraced(
+    String url, {
+    required String fallbackTitle,
+    String? fallbackChannel,
+    bool fallbackLive = false,
+    bool preferHls = false,
   }) async {
     final data = await _request({
       'url': url,
@@ -760,7 +791,29 @@ class SonarTubeService {
     required String fallbackTitle,
     String? fallbackChannel,
   }) async {
-    final data = await _playerDataDirect(videoId);
+    try {
+      return await SonarTubeResolvedMedia.diagnose('direct_visionos', videoId,
+        () => _resolveDirectPlayerUntraced(videoId, alternativeAudio: true,
+          fallbackTitle: fallbackTitle, fallbackChannel: fallbackChannel));
+    } on SonarTubeScheduledVideo {
+      rethrow;
+    } catch (error) {
+      if (error is SonarTubePlaybackUnavailable && error.regionBlocked) rethrow;
+      await AppLogger.log('SonarTube VISIONOS player failed id=$videoId '
+          'error=$error; fallback=ANDROID');
+      return SonarTubeResolvedMedia.diagnose('direct_android', videoId,
+        () => _resolveDirectPlayerUntraced(videoId,
+          fallbackTitle: fallbackTitle, fallbackChannel: fallbackChannel));
+    }
+  }
+
+  Future<SonarTubeResolvedMedia> _resolveDirectPlayerUntraced(
+    String videoId, {
+    required String fallbackTitle,
+    String? fallbackChannel,
+    bool alternativeAudio = false,
+  }) async {
+    final data = await _playerDataDirect(videoId, alternativeAudio: alternativeAudio);
     final playability = _asMap(data['playabilityStatus']);
     final status = _string(playability?['status']);
     if (status != 'OK') {
@@ -799,7 +852,8 @@ class SonarTubeService {
         // Android adaptive URLs can be listed but reject playback (HTTP 403).
         // Keep the main stream and obtain the same track IDs with a media
         // profile that supports them, retaining YouTube's visitor context.
-        final alternative = await _playerDataDirect(videoId,
+        final alternative = alternativeAudio && audioTracks.isNotEmpty
+            ? data : await _playerDataDirect(videoId,
           alternativeAudio: true,
           visitorData: _string(_asMap(data['responseContext'])?['visitorData']));
         final alternativeStreaming = _asMap(alternative['streamingData']);
@@ -2111,10 +2165,7 @@ class SonarTubeService {
   }) async {
     final client = _asMap(_asMap(payload['context'])?['client']);
     final visitor = _string(client?['visitorData']);
-    final response = await _client
-        .post(
-          uri,
-          headers: {
+    final requestHeaders = <String, String>{
             'Content-Type': 'application/json',
             'Accept': 'application/json',
             'Accept-Language': _youtubeLanguage,
@@ -2126,10 +2177,18 @@ class SonarTubeService {
                 webClient ? _webClientVersion :
                     (client?['clientVersion']
                         ?.toString() ?? _androidClientVersion),
-          },
+          };
+    final diagnostic = uri.path.endsWith('/player') ? MediaResolveAttempt.current : null;
+    diagnostic?.request(payload, requestHeaders);
+    final requestClock = Stopwatch()..start();
+    final response = await _client
+        .post(
+          uri,
+          headers: requestHeaders,
           body: jsonEncode(payload),
         )
         .timeout(const Duration(seconds: 10));
+    diagnostic?.envelope(response, requestClock.elapsedMilliseconds);
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw _InnerTubeHttpFailure(response.statusCode);
     }
@@ -2138,6 +2197,7 @@ class SonarTubeService {
       throw FormatException(_strings.sonarTubeServiceInvalidInnerTubeResponse);
     }
     final data = Map<String, dynamic>.from(decoded);
+    diagnostic?.response(data);
     if (data['error'] != null) {
       throw FormatException(_strings.sonarTubeServiceInnerTubeError);
     }
@@ -2762,13 +2822,23 @@ class SonarTubeService {
         'gl': _youtubeRegion,
       },
     );
+    final diagnostic = query.containsKey('url') ? MediaResolveAttempt.current : null;
+    diagnostic?.record('resolver_request', {
+      'endpoint_host': endpoint.host, 'endpoint_path': endpoint.path,
+      'query': {for (final key in ['quality', 'prefer', 'hl', 'gl'])
+        key: uri.queryParameters[key]},
+      'outbound_php_fingerprint': 'awaiting_server_response',
+    });
+    final requestClock = Stopwatch()..start();
     final response = await _client.get(
       uri,
       headers: {
         'Accept': 'application/json',
+        'X-Sonarpad-Resolve-Attempt': ?diagnostic?.id,
         if (_clientToken.isNotEmpty) 'X-Sonarpad-Route-Token': _clientToken,
       },
     );
+    diagnostic?.envelope(response, requestClock.elapsedMilliseconds);
     Never failHttp() => throw Exception('HTTP ${response.statusCode}');
     final httpError = response.statusCode < 200 || response.statusCode >= 300;
     final resolving = query.containsKey('url') && query['format'] == 'json';
@@ -2781,6 +2851,7 @@ class SonarTubeService {
     } on FormatException {
       if (!httpError) rethrow;
     }
+    if (decoded is Map) diagnostic?.response(Map<String, dynamic>.from(decoded));
     if (resolving && decoded is Map && decoded['ok'] == false) {
       final detail = _string(decoded['detail']) ?? '';
       if (decoded['error'] == 'not_playable' && decoded['playability'] == 'UNPLAYABLE' && detail.isNotEmpty) {

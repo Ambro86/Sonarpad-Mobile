@@ -40,8 +40,11 @@ void main() {
     });
     final current = await LibraModel.directory();
     final old = Directory('${current.parent.path}/fp32-4a7835ad-v1');
-    await old.create();
-    await File('${old.path}/complete').writeAsString('previous-model');
+    final previous = Directory('${current.parent.path}/fast-4a7835ad-v2');
+    for (final legacy in [old, previous]) {
+      await legacy.create();
+      await File('${legacy.path}/complete').writeAsString('previous-model');
+    }
     expect(await LibraModel.hasLegacyModel(), isTrue);
     expect(await LibraModel.ready(), isFalse);
     await HttpOverrides.runWithHttpOverrides(() async {
@@ -51,10 +54,12 @@ void main() {
       }), throwsA(anything));
       expect(await LibraModel.ready(), isFalse);
       expect(await old.exists(), isTrue);
+      expect(await previous.exists(), isTrue);
       await LibraInstall().run((_) {});
     }, _LiveHttp());
     expect(await LibraModel.ready(), isTrue);
     expect(await old.exists(), isFalse);
+    expect(await previous.exists(), isFalse);
   }, skip: !const bool.fromEnvironment('LIBRA_LIVE_UPGRADE'),
       timeout: const Timeout(Duration(minutes: 15)));
 

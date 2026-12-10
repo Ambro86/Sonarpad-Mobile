@@ -55,7 +55,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get libraDownloadPrompt =>
-      '要下载 Libra TTS 语音以离线朗读吗？下载大小为 778 MB，安装需要 3 GB 可用空间。';
+      '要下载 Libra TTS 语音以离线朗读吗？下载大小为 285 MB，安装需要 800 MB 可用空间。';
 
   @override
   String get cinemaTrailerRegion => '此预告片在你所在的国家或地区不可用。';
@@ -6115,7 +6115,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get libraDownloadPrompt =>
-      '要下载 Libra TTS 语音以离线朗读吗？下载大小为 778 MB，安装需要 3 GB 可用空间。';
+      '要下载 Libra TTS 语音以离线朗读吗？下载大小为 285 MB，安装需要 800 MB 可用空间。';
 
   @override
   String get cinemaTrailerRegion => '此预告片在你所在的国家或地区不可用。';

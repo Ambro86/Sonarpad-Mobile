@@ -117,6 +117,10 @@ void main() {
       final body = jsonDecode(request.body) as Map;
       final context = body['context']['client'] as Map;
       if (calls == 1) {
+        expect(context['clientName'], 'VISIONOS');
+        return http.Response('unavailable', 503);
+      }
+      if (calls == 2) {
         expect(context['clientName'], 'ANDROID');
         return http.Response(jsonEncode({
           ...player([audio('it.3'), audio('en-US.10')]),
@@ -134,7 +138,7 @@ void main() {
       ])), 200);
     }));
     final media = await service.resolveUrl('RE3_PGwDwhw', fallbackTitle: 'Video');
-    expect(calls, 2);
+    expect(calls, 3);
     expect(media.audioUrl, 'https://example.org/video');
     expect(media.audioTracks.singleWhere((t) => t.id == 'en-US.10').url,
         'https://example.org/working-en');
@@ -223,7 +227,7 @@ void main() {
       'RE3_PGwDwhw',
       fallbackTitle: 'Video',
     );
-    expect(versions, ['21.29.366', '1.02']);
+    expect(versions, ['1.02', '1.02']);
     expect(media.audioTracks, hasLength(2));
     expect(media.selectedAudioTrackId, isNull);
     expect(media.audioUrl, 'https://example.org/video');

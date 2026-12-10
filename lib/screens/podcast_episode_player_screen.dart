@@ -203,6 +203,12 @@ class _PodcastEpisodePlayerScreenState
     }
     final video = _videoController?.value;
     final position = video?.position ?? _audio.position;
+    if (failed || (video?.hasError ?? false)) {
+      _episode.resolutionDiagnostic?.delivery('runtime_failure',
+        phase: video == null ? 'audio' : 'video',
+        url: video == null ? _episode.audioUrl : _episode.videoUrl ?? _episode.audioUrl,
+        error: video?.errorDescription ?? 'audio_player_error');
+    }
     final reason = _temporaryRecovery.observe(now: DateTime.now(),
       position: position, duration: video?.duration ?? _accessibleAudioDuration,
       playing: video?.isPlaying ?? _audio.isPlaying,
@@ -232,7 +238,8 @@ class _PodcastEpisodePlayerScreenState
 
   String get _logSubject =>
       'episodeTitle="${_episode.title}", url=${_episode.audioUrl}, '
-      'stableId=${_getStableId()}';
+      'stableId=${_getStableId()}, '
+      'resolveAttemptId=${_episode.resolutionDiagnostic?.attempt.id ?? 'unavailable'}';
 
   String _getStableId() {
     if (widget.speedCategory == MediaPlaybackSpeedCategory.podcasts &&
@@ -330,6 +337,10 @@ class _PodcastEpisodePlayerScreenState
     if (_changingPlaybackSpeed || !mounted) {
       return;
     }
+    final deliveryDiagnostic = _episode.resolutionDiagnostic;
+    final deliveryPhase = '${_switchingVideoMode ? 'mode_transition' : 'play'}_${widget.isVideoSupported && _isVideoEnabled ? 'video' : 'audio'}';
+    final deliveryUrl = widget.isVideoSupported && _isVideoEnabled
+        ? _episode.videoUrl ?? _episode.audioUrl : _episode.audioUrl;
     AppLogger.log(
       'PodcastPlayer: _play start mounted=$mounted loaded=$_loaded '
       'loading=$_loading videoEnabled=$_isVideoEnabled '
@@ -390,6 +401,7 @@ class _PodcastEpisodePlayerScreenState
             ),
           );
         }
+        deliveryDiagnostic?.delivery('initialize_start', phase: deliveryPhase, url: playbackUrl);
         AppLogger.log('PodcastPlayer: video initialize start, $_logSubject');
         final initializedVideo = _videoController!;
         if (_isTemporaryYoutubeStream) {
@@ -398,6 +410,7 @@ class _PodcastEpisodePlayerScreenState
           await initializedVideo.initialize();
         }
         if (!mounted || _videoController != initializedVideo) return;
+        deliveryDiagnostic?.delivery('initialize_success', phase: deliveryPhase, url: playbackUrl);
         AppLogger.log('PodcastPlayer: video initialize completed, $_logSubject');
         _lastConfirmedVideoSpeed = 1.0;
         if (useExternalAudio) {
@@ -480,6 +493,7 @@ class _PodcastEpisodePlayerScreenState
         _loaded = true;
         if (useExternalAudio && shouldPlay && _androidVideoBackground.playbackRequested) {
           unawaited(_audio.play().catchError((Object e, StackTrace stackTrace) {
+            deliveryDiagnostic?.delivery('failure', phase: 'video_external_audio', url: _episode.audioUrl, error: e);
             AppLogger.log(
               'PodcastPlayer: external audio play async error: $e, $_logSubject',
             );
@@ -545,6 +559,7 @@ class _PodcastEpisodePlayerScreenState
         if (shouldPlay && (!Platform.isAndroid ||
             pauseGeneration == _androidPauseGeneration)) {
           unawaited(_audio.play().catchError((Object e, StackTrace stackTrace) {
+            deliveryDiagnostic?.delivery('failure', phase: deliveryPhase, url: deliveryUrl, error: e);
             AppLogger.log(
               'PodcastPlayer: audio play async error: $e, $_logSubject',
             );
@@ -554,6 +569,7 @@ class _PodcastEpisodePlayerScreenState
       }
       if (!mounted) return;
     } catch (e) {
+      deliveryDiagnostic?.delivery('failure', phase: deliveryPhase, url: deliveryUrl, error: e);
       if (!mounted) return;
       final retryHlsTimeout = _isTemporaryYoutubeStream && !allowMediaRefresh &&
           e is TimeoutException && !_temporaryHlsTimeoutRetried;
@@ -718,10 +734,13 @@ class _PodcastEpisodePlayerScreenState
       if (tracks.isNotEmpty && episode.audioUrl != episode.videoUrl)
         ...tracks.first.fallbackUrls,
     }.toList();
+    final phase = '${_switchingVideoMode ? 'mode_transition' : 'play'}_${_videoUsesExternalAudio ? 'video_external_audio' : 'audio'}';
     for (var index = 0; index < urls.length; index++) {
+      episode.resolutionDiagnostic?.delivery('initialize_start', phase: phase, url: urls[index]);
       try {
         await _audio.setUrl(urls[index], isLive: episode.isLive,
           title: l10n.nowPlayingTitle(episode.title), mediaId: _getStableId());
+        episode.resolutionDiagnostic?.delivery('initialize_success', phase: phase, url: urls[index]);
         if (!_initialPlaybackPositionApplied && !episode.isLive && widget.initialPlaybackPosition != null) {
           await _audio.seek(widget.initialPlaybackPosition!);
           _initialPlaybackPositionApplied = true;
@@ -732,6 +751,7 @@ class _PodcastEpisodePlayerScreenState
         }
         return;
       } catch (error) {
+        episode.resolutionDiagnostic?.delivery('source_failure', phase: phase, url: urls[index], error: error);
         if (!mounted || index == urls.length - 1) rethrow;
         await AppLogger.log('Player: audio track=${episode.selectedAudioTrackId} '
             'encoding failed: $error; trying alternate encoding ${index + 1}');
@@ -829,11 +849,17 @@ class _PodcastEpisodePlayerScreenState
     final refresh = widget.refreshEpisode;
     if (refresh == null || _refreshingEpisode) return false;
     _refreshingEpisode = true;
+    final rejected = _episode;
+    final rejectedUrl = _videoController != null || _isVideoEnabled
+        ? rejected.videoUrl ?? rejected.audioUrl : rejected.audioUrl;
+    rejected.resolutionDiagnostic?.delivery('recovery_requested',
+      phase: _videoController != null || _isVideoEnabled ? 'video' : 'audio',
+      url: rejectedUrl, error: error);
     AppLogger.log(
       'PodcastPlayer: refreshing temporary media after playback failure: $error, $_logSubject',
     );
     try {
-      final refreshed = await refresh();
+      final refreshed = await (rejected.resolutionDiagnostic?.attempt.follow(refresh) ?? refresh());
       if (!mounted || refreshed == null) return false;
       await _saveVideoBookmark();
       _videoController?.pause();
@@ -847,9 +873,17 @@ class _PodcastEpisodePlayerScreenState
       _refreshedEpisode = _episode.selectedAudioTrackId == null
           ? refreshed
           : refreshed.withAudioTrack(_episode.selectedAudioTrackId!);
+      final replacementDiagnostic = _episode.resolutionDiagnostic;
+      if (replacementDiagnostic != null) {
+        rejected.resolutionDiagnostic?.compare(replacementDiagnostic,
+          rejectedUrl: rejectedUrl, replacementUrl: _isVideoEnabled
+              ? _episode.videoUrl ?? _episode.audioUrl : _episode.audioUrl);
+      }
       AppLogger.log('PodcastPlayer: temporary media refreshed, $_logSubject');
       return true;
     } catch (refreshError) {
+      rejected.resolutionDiagnostic?.delivery('recovery_failed',
+        phase: 'resolver_refresh', url: rejectedUrl, error: refreshError);
       if (mounted && refreshError is SonarTubePlaybackUnavailable &&
           (_episode.id ?? '').startsWith('cinema_trailer:')) {
         setState(() => _error = refreshError.message);

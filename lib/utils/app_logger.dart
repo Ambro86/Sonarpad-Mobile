@@ -1,3 +1,4 @@
+import 'media_log_redaction.dart';
 import 'dart:io';
 import 'dart:developer' as dev;
 import 'package:path_provider/path_provider.dart';
@@ -65,7 +66,7 @@ class AppLogger {
 
   static Future<void> log(String message) async {
     final timestamp = DateTime.now().toIso8601String();
-    final logMessage = '[$timestamp] $message\n';
+    final logMessage = '[$timestamp] ${redactMediaLogMessage(message)}\n';
     dev.log(logMessage.trim());
 
     await _enqueue(() => _append(logMessage));

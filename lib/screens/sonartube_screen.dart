@@ -1175,6 +1175,7 @@ class _SonarTubeScreenState extends State<SonarTubeScreen> {
       videoUrl: media.videoUrl,
       audioTracks: media.audioTracks,
       selectedAudioTrackId: media.selectedAudioTrackId,
+      resolutionDiagnostic: media.resolutionDiagnostic,
       isLive: media.isLive,
     );
   }

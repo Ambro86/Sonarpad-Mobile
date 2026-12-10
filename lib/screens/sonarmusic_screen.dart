@@ -385,7 +385,8 @@ class _SonarMusicScreenState extends State<SonarMusicScreen> {
       title: media.title, description: media.channel ?? item.artist ?? '',
       audioUrl: media.audioUrl, videoUrl: media.videoUrl,
       audioTracks: media.audioTracks,
-      selectedAudioTrackId: media.selectedAudioTrackId, isLive: media.isLive);
+      selectedAudioTrackId: media.selectedAudioTrackId, isLive: media.isLive,
+      resolutionDiagnostic: media.resolutionDiagnostic);
   }
   Future<void> _play(SonarMusicItem item, {bool shuffle = false, bool forceAutoplay = false}) async {
     if (_busy || !item.playable) return;

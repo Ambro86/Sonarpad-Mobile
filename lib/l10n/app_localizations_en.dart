@@ -59,7 +59,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraDownloadPrompt =>
-      'Download the Libra TTS voices for offline reading? The download is 778 MB. Allow 3 GB of free space for installation.';
+      'Download the Libra TTS voices for offline reading? The download is 285 MB. Allow 800 MB of free space for installation.';
 
   @override
   String get cinemaTrailerRegion =>

@@ -1,3 +1,4 @@
+import '../utils/media_resolution_diagnostics.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -139,8 +140,15 @@ class SonarMusicService {
   };
   Future<Map<String, dynamic>> _server(Map<String, String> params) async {
     final uri = endpoint.replace(queryParameters: {...params, 'format': 'json', 'hl': _hl, 'gl': _gl});
-    final response = await _client.get(uri, headers: _headers)
+    final diagnostic = params.containsKey('url') ? MediaResolveAttempt.current : null;
+    diagnostic?.record('resolver_request', {'endpoint_host': endpoint.host,
+      'endpoint_path': endpoint.path, 'quality': params['quality'], 'hl': _hl, 'gl': _gl,
+      'outbound_php_fingerprint': 'awaiting_server_response'});
+    final requestClock = Stopwatch()..start();
+    final response = await _client.get(uri, headers: {..._headers,
+      'X-Sonarpad-Resolve-Attempt': ?diagnostic?.id})
         .timeout(const Duration(seconds: 35));
+    diagnostic?.envelope(response, requestClock.elapsedMilliseconds);
     final httpError = response.statusCode != 200;
     final resolveError = params.containsKey('url') &&
         (response.statusCode == 404 || response.statusCode == 502);
@@ -154,6 +162,7 @@ class SonarMusicService {
       if (httpError) failHttp();
       rethrow;
     }
+    if (decoded is Map) diagnostic?.response(Map<String, dynamic>.from(decoded));
     if (params.containsKey('url') && decoded is Map && decoded['ok'] == false &&
         SonarTubeNoPlayableFormat.matchesServerCode(decoded['error'])) {
       throw const SonarTubeNoPlayableFormat('Audio musicale non disponibile');
@@ -340,12 +349,14 @@ class SonarMusicService {
     } catch (e) {
       await AppLogger.log('SonarMusic Dart player failed id=${song.videoId}; music PHP fallback: $e');
     }
+    return SonarTubeResolvedMedia.diagnose('php_music', song.videoId!, () async {
     final data = await _server({'url': song.videoId!, 'quality': 'audio'});
     final stream = data['stream_audio']?.toString() ?? data['stream']?.toString() ?? '';
     if (stream.isEmpty) throw const SonarTubeNoPlayableFormat('Audio musicale non disponibile');
     return SonarTubeResolvedMedia(title: data['title']?.toString() ?? song.title,
       audioUrl: stream, videoUrl: null,
       channel: data['artist']?.toString() ?? song.artist);
+    });
   }
 
   Future<SonarTubeResolvedMedia> resolveForPlayback(SonarMusicItem song) async {

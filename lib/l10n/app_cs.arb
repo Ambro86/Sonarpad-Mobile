@@ -14,7 +14,7 @@
   "libraRemoveConfirmation": "Chcete odstranit model Libra TTS? Při příštím použití hlasu Libra jej můžete znovu stáhnout.",
   "libraModelRemoved": "Model Libra TTS byl ze zařízení odstraněn.",
   "libraModelBusy": "Model Libra TTS se právě používá. Zkuste to znovu po dokončení operace.",
-  "libraDownloadPrompt": "Stáhnout hlasy Libra TTS pro čtení bez připojení? Stahuje se 778 MB. K instalaci potřebujete 3 GB volného místa.",
+  "libraDownloadPrompt": "Stáhnout hlasy Libra TTS pro čtení bez připojení? Stahuje se 285 MB. K instalaci potřebujete 800 MB volného místa.",
   "cinemaTrailerRegion": "Tato upoutávka není ve vaší zemi dostupná.",
   "cinemaNoPlayableFormat": "YouTube tuto upoutávku nenabízí v přehratelném formátu.",
   "convertMediaVideoQuality": "Kvalita videa",

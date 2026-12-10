@@ -1,3 +1,4 @@
+import '../utils/media_resolution_diagnostics.dart';
 import 'media_audio_track.dart';
 import '../l10n/app_localizations_lookup.dart';
 
@@ -219,6 +220,7 @@ class PodcastEpisode {
   final bool isLive;
   final List<MediaAudioTrack> audioTracks;
   final String? selectedAudioTrackId;
+  final MediaResolutionDiagnostic? resolutionDiagnostic;
 
   const PodcastEpisode({
     required this.title,
@@ -232,6 +234,7 @@ class PodcastEpisode {
     this.isLive = false,
     this.audioTracks = const [],
     this.selectedAudioTrackId,
+    this.resolutionDiagnostic,
   });
 
   PodcastEpisode withAudioTrack(String trackId, {String? playbackUrl}) {
@@ -243,6 +246,7 @@ class PodcastEpisode {
       publishedAt: publishedAt, chaptersUrl: chaptersUrl,
       chaptersType: chaptersType, isLive: isLive,
       audioTracks: audioTracks, selectedAudioTrackId: trackId,
+      resolutionDiagnostic: resolutionDiagnostic,
     );
   }
 }

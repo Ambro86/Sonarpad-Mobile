@@ -14,7 +14,7 @@
   "libraRemoveConfirmation": "Das Libra-TTS-Modell löschen? Wenn du eine Libra-Stimme verwendest, kannst du es erneut herunterladen.",
   "libraModelRemoved": "Das Libra-TTS-Modell wurde vom Gerät gelöscht.",
   "libraModelBusy": "Das Libra-TTS-Modell wird gerade verwendet. Versuche es nach Abschluss des Vorgangs erneut.",
-  "libraDownloadPrompt": "Libra-TTS-Stimmen zum Offline-Lesen herunterladen? Der Download ist 778 MB groß. Für die Installation sind 3 GB freier Speicherplatz erforderlich.",
+  "libraDownloadPrompt": "Libra-TTS-Stimmen zum Offline-Lesen herunterladen? Der Download ist 285 MB groß. Für die Installation sind 800 MB freier Speicherplatz erforderlich.",
   "cinemaTrailerRegion": "Dieser Trailer ist in deinem Land nicht verfügbar.",
   "cinemaNoPlayableFormat": "YouTube bietet diesen Trailer in keinem abspielbaren Format an.",
   "convertMediaVideoQuality": "Videoqualität",
