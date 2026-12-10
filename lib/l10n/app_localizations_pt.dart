@@ -60,7 +60,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get libraDownloadPrompt =>
-      'Transferir as vozes Libra TTS para ler sem ligação à Internet? A transferência tem 285 MB. São necessários 800 MB de espaço livre para a instalação.';
+      'Transferir as vozes Libra TTS para ler sem ligação à Internet? A transferência tem 778 MB. São necessários 3 GB de espaço livre para a instalação.';
 
   @override
   String get cinemaTrailerRegion =>
@@ -6401,7 +6401,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get libraDownloadPrompt =>
-      'Baixar as vozes do Libra TTS para ler sem internet? O download tem 285 MB. Reserve 800 MB de espaço livre para a instalação.';
+      'Baixar as vozes do Libra TTS para ler sem internet? O download tem 778 MB. Reserve 3 GB de espaço livre para a instalação.';
 
   @override
   String get cinemaTrailerRegion =>

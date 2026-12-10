@@ -801,9 +801,20 @@ class SonarTubeService {
       if (error is SonarTubePlaybackUnavailable && error.regionBlocked) rethrow;
       await AppLogger.log('SonarTube VISIONOS player failed id=$videoId '
           'error=$error; fallback=ANDROID');
-      return SonarTubeResolvedMedia.diagnose('direct_android', videoId,
-        () => _resolveDirectPlayerUntraced(videoId,
-          fallbackTitle: fallbackTitle, fallbackChannel: fallbackChannel));
+      try {
+        return await SonarTubeResolvedMedia.diagnose('direct_android', videoId,
+          () => _resolveDirectPlayerUntraced(videoId,
+            fallbackTitle: fallbackTitle, fallbackChannel: fallbackChannel));
+      } on FormatException catch (error) {
+        // This error is raised only after playabilityStatus OK, when no
+        // usable direct stream or HLS manifest was selected.
+        if (error.message != 'youtube_no_direct_stream') rethrow;
+        await AppLogger.log('SonarTube ANDROID player has no usable stream '
+            'id=$videoId; retry=1');
+        return SonarTubeResolvedMedia.diagnose('direct_android', videoId,
+          () => _resolveDirectPlayerUntraced(videoId,
+            fallbackTitle: fallbackTitle, fallbackChannel: fallbackChannel));
+      }
     }
   }
 

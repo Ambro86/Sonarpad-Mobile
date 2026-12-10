@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:sonarpad_mobile_starter/services/sonartube_service.dart';
+import 'package:sonarpad_mobile_starter/services/sonarmusic_service.dart';
 import 'package:sonarpad_mobile_starter/utils/app_logger.dart';
 import 'package:sonarpad_mobile_starter/utils/media_log_redaction.dart';
 import 'package:sonarpad_mobile_starter/utils/media_resolution_diagnostics.dart';
@@ -103,6 +104,104 @@ void main() {
       }
     },
   );
+
+  for (final scenario in [
+    'retry_success',
+    'still_no_url',
+    'antibot',
+    'http_error',
+  ]) {
+    test(
+      'SonarMusic ANDROID retry is bounded and selective: $scenario',
+      () async {
+        var androidRequests = 0;
+        final requests = <String>[];
+        final client = MockClient((req) async {
+          if (req.method == 'GET') {
+            requests.add('PHP');
+            expect(req.url.path, '/api/youtube_music_resolve.php');
+            return http.Response(jsonEncode({'ok': true, 'stream': _url}), 200);
+          }
+          final profile =
+              jsonDecode(req.body)['context']['client']['clientName'] as String;
+          requests.add(profile);
+          if (profile == 'VISIONOS' || scenario == 'antibot') {
+            return http.Response(
+              jsonEncode({
+                'playabilityStatus': {
+                  'status': 'LOGIN_REQUIRED',
+                  'reason': 'Sign in to confirm you are not a bot',
+                },
+              }),
+              200,
+            );
+          }
+          androidRequests++;
+          if (scenario == 'http_error') {
+            return http.Response('unavailable', 503);
+          }
+          if (scenario == 'retry_success' && androidRequests == 2) {
+            return http.Response(jsonEncode(_player(_url)), 200);
+          }
+          return http.Response(
+            jsonEncode({
+              'playabilityStatus': {'status': 'OK'},
+              'streamingData': {
+                'adaptiveFormats': [
+                  {'itag': 140},
+                ],
+              },
+            }),
+            200,
+          );
+        });
+        final endpoint = Uri.parse(
+          'https://example.test/api/youtube_music_resolve.php',
+        );
+        final service = SonarMusicService(
+          client: client,
+          endpoint: endpoint,
+          tubeService: SonarTubeService(client: client, endpoint: endpoint),
+        );
+        final media = await service.resolveForPlayback(
+          const SonarMusicItem(
+            kind: 'song',
+            id: 'ay20merCTtQ',
+            videoId: 'ay20merCTtQ',
+            title: 'Treetop Flyer (Demo)',
+          ),
+        );
+        expect(requests, switch (scenario) {
+          'retry_success' => ['VISIONOS', 'ANDROID', 'ANDROID'],
+          'still_no_url' => ['VISIONOS', 'ANDROID', 'ANDROID', 'PHP'],
+          _ => ['VISIONOS', 'ANDROID', 'PHP'],
+        });
+        expect(media.audioUrl, _url);
+        final records = await _records();
+        final attempts = records
+            .where(
+              (r) =>
+                  r['event'] == 'resolver_start' &&
+                  r['resolution_source'] == 'direct_android',
+            )
+            .toList();
+        expect(
+          attempts.length,
+          scenario == 'retry_success' || scenario == 'still_no_url' ? 2 : 1,
+        );
+        expect(
+          attempts.map((r) => r['resolve_attempt_id']).toSet(),
+          hasLength(attempts.length),
+        );
+        if (scenario == 'retry_success') {
+          expect(
+            media.resolutionDiagnostic!.attempt.id,
+            attempts.last['resolve_attempt_id'],
+          );
+        }
+      },
+    );
+  }
 
   test(
     'cipher-only VISIONOS falls back to ANDROID and records the distinction',

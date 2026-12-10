@@ -40,7 +40,7 @@ void main() {
     });
     final current = await LibraModel.directory();
     final old = Directory('${current.parent.path}/fp32-4a7835ad-v1');
-    final previous = Directory('${current.parent.path}/fast-4a7835ad-v2');
+    final previous = Directory('${current.parent.path}/compact-4a7835ad-v3');
     for (final legacy in [old, previous]) {
       await legacy.create();
       await File('${legacy.path}/complete').writeAsString('previous-model');
@@ -174,13 +174,8 @@ void main() {
         final l10n = AppLocalizations.of(
           tester.element(find.byType(SettingsScreen)),
         );
-        expect(row('tts_engine').value, 'libra');
-        expect(row('libra_voice').options.map((v) => v.label), LibraModel.voices);
-        await choose('libra_voice', 1);
-        await choose('libra_language', 1);
-        expect(row('libra_voice').value, 'Sofia');
-        expect(row('libra_language').value, 'en');
-        await choose('tts_engine', 0);
+        expect(row('tts_engine').value, 'edge');
+        expect(row('tts_engine').options, hasLength(3));
         const fixture = String.fromEnvironment('LIBRA_MODEL_TEST_DIR');
         if (fixture.isNotEmpty && !homeExit) {
           final model = await tester.runAsync(() async {
@@ -196,8 +191,8 @@ void main() {
           nav.currentState!.pop();
           await tester.pumpAndSettle();
           await open();
-          expect(row('tts_engine').options, hasLength(4));
-          for (final engine in [3.0, 1.0, 2.0, 0.0]) {
+          expect(row('tts_engine').options, hasLength(3));
+          for (final engine in [1.0, 2.0, 0.0]) {
             await choose('tts_engine', engine);
             expect(row('libra_remove_model').title, l10n.libraRemoveModel);
             expect(find.text(l10n.libraDownloadPrompt), findsNothing);
@@ -294,7 +289,7 @@ void main() {
         await choose('tts_engine', 2);
         expect(row('gemini_voice').value, chosenVoice);
         expect(row('gemini_language').value, chosenLanguage);
-        expect(await AppSettingsService().loadTtsEngine(), 'libra');
+        expect(await AppSettingsService().loadTtsEngine(), 'edge');
         Future<void> leave() async {
           if (homeExit) {
             final back = tester.widget<SonarpadBackSemantics>(
@@ -312,7 +307,7 @@ void main() {
         await tester.tap(find.text(l10n.annulla));
         await tester.pumpAndSettle();
         expect(row('tts_engine').value, 'gemini');
-        expect(await AppSettingsService().loadTtsEngine(), 'libra');
+        expect(await AppSettingsService().loadTtsEngine(), 'edge');
         await leave();
         await tester.runAsync(() async {
           await tester.tap(find.text(l10n.saveSettings).last);

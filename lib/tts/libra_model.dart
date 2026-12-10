@@ -40,31 +40,31 @@ class LibraModel {
     'bn',
     'ur',
   ];
-  static const bytes = 284876302;
+  static const bytes = 778259440;
   static const digest =
-      'aad12f3ef3d7f8b365c67af9d06f89ca4256a40c8b3b70ae9af35b6bc17d8284';
+      'bf26c85c418f5166c3862afe336c5919ff3ee5d671b97e530afca2450c7e5009';
   static const url =
-      'https://github.com/Ambro86/Sonarpad-Tools/releases/download/0.7/Libra-TTS-Mobile-Compact-4a7835ad-v3.zip';
+      'https://github.com/Ambro86/Sonarpad-Tools/releases/download/0.7/Libra-TTS-Mobile-Fast-4a7835ad-v2.zip';
   static const _files = {
     'config.json': 5117,
     'tokenizer.json': 11424108,
     'LICENSE': 11357,
     'SOURCE.txt': 167,
-    'talker.onnx': 461203,
-    'talker.weights': 172670976,
-    'predictor.onnx': 137173,
-    'predictor.weights': 18788352,
+    'talker.onnx': 375522,
+    'talker.weights': 1110310912,
+    'predictor.onnx': 395884,
+    'predictor.weights': 103989248,
     'slices.bin': 55050240,
-    'decoder.onnx': 757585,
-    'decoder.weights': 111237632,
+    'decoder.onnx': 719905,
+    'decoder.weights': 231040512,
   };
   static Future<Directory> directory() async => Directory(
-    '${(await AppCacheService.directory("libra")).path}/compact-4a7835ad-v3',
+    '${(await AppCacheService.directory("libra")).path}/fast-4a7835ad-v2',
   );
   static Future<List<Directory>> _legacyDirectories() async {
     final root = await AppCacheService.directory('libra');
     return [
-      Directory('${root.path}/fast-4a7835ad-v2'),
+      Directory('${root.path}/compact-4a7835ad-v3'),
       Directory('${root.path}/fp32-4a7835ad-v1'),
     ];
   }

@@ -59,7 +59,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get libraDownloadPrompt =>
-      'Çevrimdışı okuma için Libra TTS sesleri indirilsin mi? İndirme boyutu 285 MB. Kurulum için 800 MB boş alan gerekir.';
+      'Çevrimdışı okuma için Libra TTS sesleri indirilsin mi? İndirme boyutu 778 MB. Kurulum için 3 GB boş alan gerekir.';
 
   @override
   String get cinemaTrailerRegion => 'Bu fragman ülkenizde kullanılamıyor.';

@@ -61,7 +61,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get libraDownloadPrompt =>
-      'Descarci vocile Libra TTS pentru lectură offline? Descărcarea are 285 MB. Ai nevoie de 800 MB de spațiu liber pentru instalare.';
+      'Descarci vocile Libra TTS pentru lectură offline? Descărcarea are 778 MB. Ai nevoie de 3 GB de spațiu liber pentru instalare.';
 
   @override
   String get cinemaTrailerRegion =>

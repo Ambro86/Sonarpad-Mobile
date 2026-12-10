@@ -61,7 +61,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get libraDownloadPrompt =>
-      '¿Descargar las voces de Libra TTS para leer sin conexión? La descarga ocupa 285 MB. Se necesitan 800 MB libres para la instalación.';
+      '¿Descargar las voces de Libra TTS para leer sin conexión? La descarga ocupa 778 MB. Se necesitan 3 GB libres para la instalación.';
 
   @override
   String get cinemaTrailerRegion =>

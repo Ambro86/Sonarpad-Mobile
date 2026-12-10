@@ -60,7 +60,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get libraDownloadPrompt =>
-      'Pobrać głosy Libra TTS do czytania offline? Rozmiar pobieranych danych to 285 MB. Instalacja wymaga 800 MB wolnego miejsca.';
+      'Pobrać głosy Libra TTS do czytania offline? Rozmiar pobieranych danych to 778 MB. Instalacja wymaga 3 GB wolnego miejsca.';
 
   @override
   String get cinemaTrailerRegion =>

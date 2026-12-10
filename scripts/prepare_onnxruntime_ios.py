@@ -9,10 +9,10 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 from urllib.request import url2pathname
 
-VERSION = "1.22.0"
+VERSION = "1.15.1"
 PACKAGE = f"microsoft.ml.onnxruntime.{VERSION}.nupkg"
 URL = f"https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/{VERSION}/{PACKAGE}"
-SHA256 = "d571e63a2329baacb713f441e65ad75284de354db6e1ac435fe4bebbb417986a"
+SHA256 = "da45c9bf6472637fc97eec243eac979cdc3456d0e4380ecfeffdeec75a627431"
 FRAMEWORK = "onnxruntime.xcframework"
 
 
@@ -24,22 +24,25 @@ def prepare(manifest, archive):
     if digest.hexdigest() != SHA256:
         raise ValueError("Unexpected Microsoft ONNX Runtime package digest")
     original = manifest.read_text()
-    start = 'url: "https://onnxruntimepackages.z14.web.core.windows.net/pod-archive-onnxruntime-c-1.15.1.zip",'
+    start = f'url: "https://onnxruntimepackages.z14.web.core.windows.net/pod-archive-onnxruntime-c-{VERSION}.zip",'
     checksum = 'checksum: "f3c88ff2a8a49101efb65f6c578dc8fa99ca6e5298ed876e42b9f171a6d99724"'
     block = start + "\n            " + checksum
     local = f'path: "{FRAMEWORK}"'
     if block not in original and local not in original:
         raise ValueError("Unexpected onnxruntime_plus Swift package manifest")
-    with zipfile.ZipFile(archive) as package, tempfile.TemporaryFile() as inner:
-        with package.open(f"runtimes/ios/native/{FRAMEWORK}.zip") as source:
-            shutil.copyfileobj(source, inner)
-        with zipfile.ZipFile(inner) as framework:
-            for platform in ("ios-arm64", "ios-arm64_x86_64-simulator"):
-                framework.getinfo(f"{FRAMEWORK}/{platform}/onnxruntime.framework/onnxruntime")
-            framework.getinfo(f"{FRAMEWORK}/Info.plist")
-            framework.extractall(manifest.parent, [
-                name for name in framework.namelist() if name.startswith(f"{FRAMEWORK}/")
-            ])
+    with zipfile.ZipFile(archive) as package:
+        prefix = f"runtimes/ios/native/{FRAMEWORK}/"
+        entries = [entry for entry in package.infolist() if entry.filename.startswith(prefix) and not entry.is_dir()]
+        for required in ["Info.plist"] + [
+            f"{platform}/onnxruntime.framework/onnxruntime"
+            for platform in ("ios-arm64", "ios-arm64_x86_64-simulator")
+        ]:
+            package.getinfo(prefix + required)
+        for entry in entries:
+            target = manifest.parent / FRAMEWORK / entry.filename.removeprefix(prefix)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with package.open(entry) as source, target.open("wb") as dest:
+                shutil.copyfileobj(source, dest)
     manifest.write_text(original.replace(block, local))
 
 
