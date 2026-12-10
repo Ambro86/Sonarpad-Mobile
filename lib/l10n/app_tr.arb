@@ -14,7 +14,7 @@
   "libraRemoveConfirmation": "Libra TTS modeli silinsin mi? Bir Libra sesi kullandığınızda modeli yeniden indirebilirsiniz.",
   "libraModelRemoved": "Libra TTS modeli cihazdan silindi.",
   "libraModelBusy": "Libra TTS modeli kullanımda. İşlem tamamlandığında tekrar deneyin.",
-  "libraDownloadPrompt": "Sesli kitaplar ve sesli betimlemeler için Libra TTS sesleri indirilsin mi? İndirme boyutu 958 MB. Kurulum için 3 GB boş alan gerekir.",
+  "libraDownloadPrompt": "Çevrimdışı okuma için Libra TTS sesleri indirilsin mi? İndirme boyutu 778 MB. Kurulum için 3 GB boş alan gerekir.",
   "cinemaTrailerRegion": "Bu fragman ülkenizde kullanılamıyor.",
   "cinemaNoPlayableFormat": "YouTube bu fragman için oynatılabilir bir biçim sunmuyor.",
   "convertMediaVideoQuality": "Video kalitesi",

@@ -59,7 +59,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get libraDownloadPrompt =>
-      'Завантажити голоси Libra TTS для аудіокниг та аудіодискрипцій? Обсяг завантаження — 958 МБ. Для встановлення потрібно 3 ГБ вільного місця.';
+      'Завантажити голоси Libra TTS для читання офлайн? Обсяг завантаження — 778 МБ. Для встановлення потрібно 3 ГБ вільного місця.';
 
   @override
   String get cinemaTrailerRegion => 'Цей трейлер недоступний у вашій країні.';

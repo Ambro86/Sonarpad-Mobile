@@ -30,7 +30,7 @@ void main() {
         {'ok':true,'stream':'https://example.test/video','stream_video':'https://example.test/video',
           'stream_audio':'https://example.test/audio'}),prefer == 'hls' ? 502 : 200);
     }));
-    final media = await service.recoverTrailerPlayback(const SonarTubeItem(kind:SonarTubeItemKind.video,
+    final media = await service.recoverPlaybackWithFormatFallback(const SonarTubeItem(kind:SonarTubeItemKind.video,
         id:'kR2r-A9H3Kg',title:'Trailer',url:'https://youtu.be/kR2r-A9H3Kg'));
     expect(attempts,['hls','auto']);
     expect(media.videoUrl,'https://example.test/video');

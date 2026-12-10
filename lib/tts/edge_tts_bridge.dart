@@ -67,8 +67,8 @@ class EdgeTtsBridge {
     var stopped = false;
     // Leave room for short sentences that finish before a preceding long one.
     // Backpressure still bounds both outstanding work and temporary files.
-    // Give the first complete utterance priority before filling the queue.
-    var window = progressive == null ? 1 : math.min(2, limit);
+    // Prioritize the first two sentences before filling the longer queue.
+    var window = math.min(2, limit);
     void fill() {
       while (!stopped && active() && !exhausted &&
           jobs.length < limit && pending.length < window) {
@@ -130,7 +130,8 @@ class EdgeTtsBridge {
         final file = await pending.first;
         if (!active()) break;
         pending.removeAt(0);
-        window = limit * 2;
+        consumed++;
+        window = consumed < 3 ? math.min(2, limit) : limit * 2;
         fill();
         first = false;
         if (!active()) {

@@ -61,7 +61,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get libraDownloadPrompt =>
-      'De Libra TTS-stemmen downloaden voor luisterboeken en audiodescripties? De download is 958 MB. Voor de installatie is 3 GB vrije ruimte nodig.';
+      'De Libra TTS-stemmen downloaden om offline te lezen? De download is 778 MB. Voor de installatie is 3 GB vrije ruimte nodig.';
 
   @override
   String get cinemaTrailerRegion =>

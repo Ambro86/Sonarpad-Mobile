@@ -61,7 +61,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get libraDownloadPrompt =>
-      'Libra-TTS-Stimmen für Hörbücher und Audiodeskriptionen herunterladen? Der Download ist 958 MB groß. Für die Installation sind 3 GB freier Speicherplatz erforderlich.';
+      'Libra-TTS-Stimmen zum Offline-Lesen herunterladen? Der Download ist 778 MB groß. Für die Installation sind 3 GB freier Speicherplatz erforderlich.';
 
   @override
   String get cinemaTrailerRegion =>

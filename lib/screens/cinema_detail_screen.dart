@@ -70,7 +70,7 @@ class _CinemaDetailScreenState extends State<CinemaDetailScreen> {
       throw StateError(AppLocalizations.of(context).cinemaNoTrailer);
     }
     final media = afterPlaybackFailure
-        ? await _sonarTubeService.recoverTrailerPlayback(SonarTubeItem(
+        ? await _sonarTubeService.recoverPlaybackWithFormatFallback(SonarTubeItem(
             kind: SonarTubeItemKind.video,
             id: Uri.tryParse(trailerUrl)?.queryParameters['v'] ?? 'cinema_trailer:${widget.movie.id}',
             title: widget.movie.title,

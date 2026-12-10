@@ -21,7 +21,7 @@ void main() {
         final service = SonarTubeService()..setLocaleName('pl');
         for (final recovery in [false, true]) {
           final media = recovery
-              ? await service.recoverTrailerPlayback(item)
+              ? await service.recoverPlaybackWithFormatFallback(item)
               : await service.resolveUrl(item.url, fallbackTitle: id);
           final separate =
               media.videoUrl != null && media.videoUrl != media.audioUrl;

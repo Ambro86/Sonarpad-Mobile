@@ -8,6 +8,49 @@ import 'package:sonarpad_mobile_starter/services/sonarmusic_service.dart';
 import 'package:sonarpad_mobile_starter/services/sonarmusic_library_service.dart';
 
 void main() {
+  group('SonarMusic playback recovery', () {
+    const song = SonarMusicItem(
+      kind: 'song', id: 'K9FxNsUHDAc', videoId: 'K9FxNsUHDAc', title: 'Cader Idris',
+    );
+    final endpoint = Uri.parse('https://example.test/api/youtube_music_resolve.php');
+
+    test('uses the audio track from another format when HLS is unavailable', () async {
+      final formats = <String?>[];
+      final videos = <String?>[];
+      final service = SonarMusicService(endpoint: endpoint, client: MockClient((req) async {
+        if (req.method == 'POST') return http.Response('{}', 503);
+        final query = req.url.queryParameters;
+        formats.add(query['prefer']);
+        videos.add(query['url']);
+        if (query['prefer'] == 'hls') {
+          return http.Response('{"ok":false,"error":"no_streaming_data"}', 502);
+        }
+        return http.Response(jsonEncode({
+          'ok': true, 'stream': 'https://example.test/video',
+          'stream_video': 'https://example.test/video', 'stream_audio': 'https://example.test/audio',
+        }), 200);
+      }));
+      final media = await service.recoverPlayback(song);
+      expect(formats, ['hls', 'auto']);
+      expect(videos, List.filled(2, 'https://www.youtube.com/watch?v=${song.videoId}'));
+      expect(media.audioUrl, 'https://example.test/audio');
+    });
+
+    test('an explicit verification request does not trigger a format fallback', () async {
+      final requests = <http.Request>[];
+      final service = SonarMusicService(endpoint: endpoint, client: MockClient((req) async {
+        requests.add(req);
+        return http.Response(jsonEncode({
+          'ok': false, 'error': 'not_playable', 'detail': 'Sign in to confirm you are not a bot',
+        }), 200);
+      }));
+      await expectLater(service.recoverPlayback(song), throwsA(
+        isA<Exception>().having((e) => e.toString(), 'reason', contains('Sign in to confirm')),
+      ));
+      expect(requests.single.url.queryParameters['prefer'], 'hls');
+    });
+  });
+
   test('Fivelandia album returns its twelve tracks, not recommended albums', () async {
     final fixture = File('test/fixtures/sonarmusic/fivelandia_11.json').readAsStringSync();
     final service = SonarMusicService(client: MockClient((request) async {

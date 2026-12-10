@@ -14,7 +14,7 @@
   "libraRemoveConfirmation": "Czy usunąć model Libra TTS? Możesz pobrać go ponownie przy kolejnym użyciu głosu Libra.",
   "libraModelRemoved": "Model Libra TTS został usunięty z urządzenia.",
   "libraModelBusy": "Model Libra TTS jest w użyciu. Spróbuj ponownie po zakończeniu operacji.",
-  "libraDownloadPrompt": "Pobrać głosy Libra TTS do audiobooków i audiodeskrypcji? Rozmiar pobieranych danych to 958 MB. Instalacja wymaga 3 GB wolnego miejsca.",
+  "libraDownloadPrompt": "Pobrać głosy Libra TTS do czytania offline? Rozmiar pobieranych danych to 778 MB. Instalacja wymaga 3 GB wolnego miejsca.",
   "cinemaTrailerRegion": "Ten zwiastun nie jest dostępny w Twoim kraju.",
   "cinemaNoPlayableFormat": "YouTube nie udostępnia tego zwiastuna w formacie, który można odtworzyć.",
   "convertMediaVideoQuality": "Jakość wideo",

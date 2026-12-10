@@ -66,8 +66,8 @@ void main() {
     final edge = await settings.loadTtsVoice();
     await settings.saveLibraSettings('Sofia', 'it');
     await settings.saveTtsEngine('libra'); // Simulate an older installation.
-    expect(await settings.loadTtsEngine(), 'edge');
-    expect(await settings.loadTtsVoice(), edge);
+    expect(await settings.loadTtsEngine(), 'libra');
+    expect(await settings.loadTtsVoice(), 'libra:Sofia');
     final export = await AudiobookVoice.defaults(settings, 'libra');
     expect(export.voice, 'libra:Sofia');
     await export.save();

@@ -183,8 +183,11 @@ class SonarTubePlaybackUnavailable implements Exception {
   String toString() => message;
 }
 
-class _NoPlayableFormat extends SonarTubePlaybackUnavailable {
-  const _NoPlayableFormat(super.message);
+class SonarTubeNoPlayableFormat extends SonarTubePlaybackUnavailable {
+  const SonarTubeNoPlayableFormat(super.message);
+
+  static bool matchesServerCode(Object? code) =>
+      const {'no_streaming_data', 'no_playable_stream', 'no_stream'}.contains(code);
 }
 
 class SonarTubeScheduledVideo implements Exception {
@@ -615,12 +618,20 @@ class SonarTubeService {
     return media;
   }
 
-  Future<SonarTubeResolvedMedia> recoverTrailerPlayback(SonarTubeItem item) async {
+  Future<SonarTubeResolvedMedia> recoverPlaybackWithFormatFallback(SonarTubeItem item) async {
     try {
       return await recoverPlayback(item);
-    } on _NoPlayableFormat {
-      // Some trailers have a playable MP4 but no HLS rendition.
+    } on SonarTubeNoPlayableFormat {
+      // A playable audio or video stream may exist without an HLS rendition.
       return resolve(item);
+    }
+  }
+
+  Future<SonarTubeResolvedMedia> resolveForPlayback(SonarTubeItem item) async {
+    try {
+      return await resolve(item);
+    } on SonarTubeNoPlayableFormat {
+      return recoverPlayback(item);
     }
   }
 
@@ -707,7 +718,7 @@ class SonarTubeService {
     final streamVideo = _string(data['stream_video']);
     final streamAudio = _string(data['stream_audio']);
     if (stream == null) {
-      throw _NoPlayableFormat(_strings.cinemaNoPlayableFormat);
+      throw SonarTubeNoPlayableFormat(_strings.cinemaNoPlayableFormat);
     }
 
     final hasSeparateStreams =
@@ -2775,8 +2786,8 @@ class SonarTubeService {
       if (decoded['error'] == 'not_playable' && decoded['playability'] == 'UNPLAYABLE' && detail.isNotEmpty) {
         throw _playbackUnavailable(detail);
       }
-      if (const {'no_streaming_data', 'no_playable_stream', 'no_stream'}.contains(decoded['error'])) {
-        throw _NoPlayableFormat(_strings.cinemaNoPlayableFormat);
+      if (SonarTubeNoPlayableFormat.matchesServerCode(decoded['error'])) {
+        throw SonarTubeNoPlayableFormat(_strings.cinemaNoPlayableFormat);
       }
     }
     if (httpError) failHttp();

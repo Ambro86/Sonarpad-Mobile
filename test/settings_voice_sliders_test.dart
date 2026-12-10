@@ -16,6 +16,8 @@ import 'package:sonarpad_mobile_starter/services/app_settings_service.dart';
 import 'package:sonarpad_mobile_starter/tts/libra_model.dart';
 import 'package:sonarpad_mobile_starter/widgets/universal_accessible_view.dart';
 
+class _LiveHttp extends HttpOverrides {}
+
 class _Paths extends PathProviderPlatform {
   _Paths(this.path);
   final String path;
@@ -28,6 +30,34 @@ class _Paths extends PathProviderPlatform {
 }
 
 void main() {
+  test('upgrade downloads the fast Libra model and retires the old installation', () async {
+    final temporary = await Directory.systemTemp.createTemp('libra-upgrade-');
+    final original = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _Paths(temporary.path);
+    addTearDown(() async {
+      PathProviderPlatform.instance = original;
+      await temporary.delete(recursive: true);
+    });
+    final current = await LibraModel.directory();
+    final old = Directory('${current.parent.path}/fp32-4a7835ad-v1');
+    await old.create();
+    await File('${old.path}/complete').writeAsString('previous-model');
+    expect(await LibraModel.hasLegacyModel(), isTrue);
+    expect(await LibraModel.ready(), isFalse);
+    await HttpOverrides.runWithHttpOverrides(() async {
+      final cancelled = LibraInstall();
+      await expectLater(cancelled.run((p) {
+        if (p > .001) cancelled.cancel();
+      }), throwsA(anything));
+      expect(await LibraModel.ready(), isFalse);
+      expect(await old.exists(), isTrue);
+      await LibraInstall().run((_) {});
+    }, _LiveHttp());
+    expect(await LibraModel.ready(), isTrue);
+    expect(await old.exists(), isFalse);
+  }, skip: !const bool.fromEnvironment('LIBRA_LIVE_UPGRADE'),
+      timeout: const Timeout(Duration(minutes: 15)));
+
   testWidgets('voice sliders and unsaved exits on iOS and Android', (
     tester,
   ) async {
@@ -139,8 +169,13 @@ void main() {
         final l10n = AppLocalizations.of(
           tester.element(find.byType(SettingsScreen)),
         );
-        expect(row('tts_engine').value, 'edge');
-        expect(row('tts_engine').options, hasLength(3));
+        expect(row('tts_engine').value, 'libra');
+        expect(row('libra_voice').options.map((v) => v.label), LibraModel.voices);
+        await choose('libra_voice', 1);
+        await choose('libra_language', 1);
+        expect(row('libra_voice').value, 'Sofia');
+        expect(row('libra_language').value, 'en');
+        await choose('tts_engine', 0);
         const fixture = String.fromEnvironment('LIBRA_MODEL_TEST_DIR');
         if (fixture.isNotEmpty && !homeExit) {
           final model = await tester.runAsync(() async {
@@ -156,8 +191,8 @@ void main() {
           nav.currentState!.pop();
           await tester.pumpAndSettle();
           await open();
-          expect(row('tts_engine').options, hasLength(3));
-          for (final engine in [1.0, 2.0, 0.0]) {
+          expect(row('tts_engine').options, hasLength(4));
+          for (final engine in [3.0, 1.0, 2.0, 0.0]) {
             await choose('tts_engine', engine);
             expect(row('libra_remove_model').title, l10n.libraRemoveModel);
             expect(find.text(l10n.libraDownloadPrompt), findsNothing);
@@ -254,7 +289,7 @@ void main() {
         await choose('tts_engine', 2);
         expect(row('gemini_voice').value, chosenVoice);
         expect(row('gemini_language').value, chosenLanguage);
-        expect(await AppSettingsService().loadTtsEngine(), 'edge');
+        expect(await AppSettingsService().loadTtsEngine(), 'libra');
         Future<void> leave() async {
           if (homeExit) {
             final back = tester.widget<SonarpadBackSemantics>(
@@ -272,7 +307,7 @@ void main() {
         await tester.tap(find.text(l10n.annulla));
         await tester.pumpAndSettle();
         expect(row('tts_engine').value, 'gemini');
-        expect(await AppSettingsService().loadTtsEngine(), 'edge');
+        expect(await AppSettingsService().loadTtsEngine(), 'libra');
         await leave();
         await tester.runAsync(() async {
           await tester.tap(find.text(l10n.saveSettings).last);

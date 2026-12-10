@@ -380,7 +380,7 @@ class _SonarMusicScreenState extends State<SonarMusicScreen> {
   Future<PodcastEpisode> _episode(SonarMusicItem item, {bool afterPlaybackFailure = false}) async {
     final media = afterPlaybackFailure
         ? await _service.recoverPlayback(item)
-        : await _service.resolve(item);
+        : await _service.resolveForPlayback(item);
     return PodcastEpisode(id: 'sonarmusic:${item.videoId}',
       title: media.title, description: media.channel ?? item.artist ?? '',
       audioUrl: media.audioUrl, videoUrl: media.videoUrl,

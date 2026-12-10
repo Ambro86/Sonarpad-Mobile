@@ -141,11 +141,24 @@ class SonarMusicService {
     final uri = endpoint.replace(queryParameters: {...params, 'format': 'json', 'hl': _hl, 'gl': _gl});
     final response = await _client.get(uri, headers: _headers)
         .timeout(const Duration(seconds: 35));
-    if (response.statusCode != 200) {
-      throw SonarMusicRequestException(
+    final httpError = response.statusCode != 200;
+    final resolveError = params.containsKey('url') &&
+        (response.statusCode == 404 || response.statusCode == 502);
+    Never failHttp() => throw SonarMusicRequestException(
         SonarMusicRequestFailure.serverHttp, statusCode: response.statusCode);
+    if (httpError && !resolveError) failHttp();
+    Object? decoded;
+    try {
+      decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    } on FormatException {
+      if (httpError) failHttp();
+      rethrow;
     }
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (params.containsKey('url') && decoded is Map && decoded['ok'] == false &&
+        SonarTubeNoPlayableFormat.matchesServerCode(decoded['error'])) {
+      throw const SonarTubeNoPlayableFormat('Audio musicale non disponibile');
+    }
+    if (httpError) failHttp();
     if (decoded is! Map) throw const FormatException('SonarMusic JSON non valido');
     final map = Map<String, dynamic>.from(decoded);
     if (map['ok'] != true) {
@@ -329,21 +342,32 @@ class SonarMusicService {
     }
     final data = await _server({'url': song.videoId!, 'quality': 'audio'});
     final stream = data['stream_audio']?.toString() ?? data['stream']?.toString() ?? '';
-    if (stream.isEmpty) throw const FormatException('Audio musicale non disponibile');
+    if (stream.isEmpty) throw const SonarTubeNoPlayableFormat('Audio musicale non disponibile');
     return SonarTubeResolvedMedia(title: data['title']?.toString() ?? song.title,
       audioUrl: stream, videoUrl: null,
       channel: data['artist']?.toString() ?? song.artist);
   }
 
-  Future<SonarTubeResolvedMedia> recoverPlayback(SonarMusicItem song) {
+  Future<SonarTubeResolvedMedia> resolveForPlayback(SonarMusicItem song) async {
+    try {
+      return await resolve(song);
+    } on SonarTubeNoPlayableFormat {
+      return recoverPlayback(song, tryOrdinaryFormat: false);
+    }
+  }
+
+  Future<SonarTubeResolvedMedia> recoverPlayback(SonarMusicItem song, {bool tryOrdinaryFormat = true}) {
     if (!song.playable) throw const FormatException('Brano non riproducibile');
     // The music endpoint has no HLS preference; use the existing video resolver.
     final recovery = SonarTubeService(client: _client, clientToken: _clientToken,
       endpoint: endpoint.replace(path: endpoint.path.replaceAll(
         'youtube_music_resolve.php', 'youtube_resolve.php')));
-    return recovery.recoverPlayback(SonarTubeItem(kind: SonarTubeItemKind.video,
+    final item = SonarTubeItem(kind: SonarTubeItemKind.video,
       id: song.videoId!, title: song.title, channel: song.artist,
-      url: 'https://www.youtube.com/watch?v=${song.videoId}'));
+      url: 'https://www.youtube.com/watch?v=${song.videoId}');
+    return tryOrdinaryFormat
+        ? recovery.recoverPlaybackWithFormatFallback(item)
+        : recovery.recoverPlayback(item);
   }
 
   SonarMusicPage _fromServer(Map<String, dynamic> data, {bool collection = false}) {

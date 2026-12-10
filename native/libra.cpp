@@ -1,4 +1,4 @@
-// Mobile inference for the pinned Libra FP32 graphs. Use the same ONNX Runtime
+// Mobile inference for the pinned Libra graphs. Use the same ONNX Runtime
 // instance as onnxruntime_plus (also used by Sonarpad's speaker segmentation).
 #define ORT_API_MANUAL_INIT
 #include "onnxruntime_cxx_api.h"
@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <functional>
+#include <fstream>
 #include <mutex>
 #include <numeric>
 #include <stdexcept>
@@ -127,17 +128,35 @@ struct Model {
     // Only one session runs at a time. Stop its workers polling when Run
     // returns so they do not compete with the next stage.
     o.AddConfigEntry("session.force_spinning_stop", "1");
-    o.AddConfigEntry("session.disable_prepacking",
-                     stage == Stage::Predictor ? "0" : "1");
-    o.SetGraphOptimizationLevel(ORT_ENABLE_BASIC);
+    o.SetGraphOptimizationLevel(ORT_ENABLE_ALL);
     return o;
   }
   Graph talker, predictor, decoder;
+  // The Predictor takes four FP32 table views per codebook. Their backing
+  // storage is shared read-only by all concurrent utterances.
+  static constexpr size_t tables = groups - 1;
+  static constexpr size_t embeddingSize = tables * 2048 * 128;
+  static constexpr size_t headVSize = tables * 1024 * 128;
+  std::vector<float> slices;
+  Ort::MemoryInfo sliceInfo = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
+  Ort::Value slice(size_t offset, int index, int64_t rows, int64_t cols) {
+    const size_t count = rows * cols;
+    const int64_t shape[] = {rows, cols};
+    return Ort::Value::CreateTensor<float>(sliceInfo, slices.data() + offset + count * index,
+                                           count, shape, 2);
+  }
   Model(const std::string &dir, int threads)
       : talker(env, dir + "/talker.onnx", options(threads, Stage::Talker)),
         predictor(env, dir + "/predictor.onnx",
                   options(threads, Stage::Predictor)),
-        decoder(env, dir + "/decoder.onnx", options(threads, Stage::Decoder)) {}
+        decoder(env, dir + "/decoder.onnx", options(threads, Stage::Decoder)),
+        slices(3 * embeddingSize + headVSize) {
+    if (predictor.in.size() != 8)
+      throw std::runtime_error("Unexpected Libra Predictor inputs");
+    std::ifstream input(dir + "/slices.bin", std::ios::binary);
+    if (!input.read(reinterpret_cast<char *>(slices.data()), slices.size() * sizeof(float)))
+      throw std::runtime_error("Incomplete Libra Predictor tables");
+  }
 
   std::vector<int16_t> render(const int64_t *text, int length, int voice, int language,
               int limit, uint32_t seed, bool requireEnd, const char *cancel, int64_t *firstPcmUs, PcmCallback notify) {
@@ -231,7 +250,13 @@ struct Model {
       for (int i = 0; i < 2; ++i)
         pred.push_back(tensor<float>({5, 1, 8, 0, 128}));
       for (int g = 0; g < groups; ++g) {
+        const int emb = std::max(0, g - 2), head = std::max(0, g - 1);
+        pred.push_back(slice(0, emb, 2048, 128));
+        pred.push_back(slice(embeddingSize, emb, 128, 2048));
+        pred.push_back(slice(2 * embeddingSize, head, 1024, 128));
+        pred.push_back(slice(2 * embeddingSize + headVSize, head, 128, 2048));
         auto r = predictor.run(pred);
+        pred.erase(pred.begin() + 4, pred.end());
         if (g > 0)
           codes[g] = code = sample(r[0], seed, f, g, seen);
         *pred[1].GetTensorMutableData<int64_t>() = code;

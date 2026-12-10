@@ -40,11 +40,11 @@ class LibraModel {
     'bn',
     'ur',
   ];
-  static const bytes = 958355342;
+  static const bytes = 778259440;
   static const digest =
-      '502d932f972b967bb878a1c523c5a77241a4c117ac2f0c9b4097b118a11a21f9';
+      'bf26c85c418f5166c3862afe336c5919ff3ee5d671b97e530afca2450c7e5009';
   static const url =
-      'https://github.com/Ambro86/Sonarpad-Tools/releases/download/0.7/Libra-TTS-Mobile-FP32-4a7835ad-v1.zip';
+      'https://github.com/Ambro86/Sonarpad-Tools/releases/download/0.7/Libra-TTS-Mobile-Fast-4a7835ad-v2.zip';
   static const _files = {
     'config.json': 5117,
     'tokenizer.json': 11424108,
@@ -52,18 +52,29 @@ class LibraModel {
     'SOURCE.txt': 167,
     'talker.onnx': 375522,
     'talker.weights': 1110310912,
-    'predictor.onnx': 112901,
-    'predictor.weights': 175308800,
-    'decoder.onnx': 380847,
-    'decoder.weights': 456241152,
+    'predictor.onnx': 395884,
+    'predictor.weights': 103989248,
+    'slices.bin': 55050240,
+    'decoder.onnx': 719905,
+    'decoder.weights': 231040512,
   };
   static Future<Directory> directory() async => Directory(
+    '${(await AppCacheService.directory("libra")).path}/fast-4a7835ad-v2',
+  );
+  static Future<Directory> _legacyDirectory() async => Directory(
     '${(await AppCacheService.directory("libra")).path}/fp32-4a7835ad-v1',
   );
+  static Future<bool> hasLegacyModel() async => (await _legacyDirectory()).exists();
+
+  static Future<void> _removeLegacy() async {
+    final old = await _legacyDirectory();
+    if (await old.exists()) await old.delete(recursive: true);
+  }
   static Future<bool> ready() async {
     await _removal;
     final dir = await directory();
-    if (!await File('${dir.path}/complete').exists()) return false;
+    final marker = File('${dir.path}/complete');
+    if (!await marker.exists() || await marker.readAsString() != digest) return false;
     for (final entry in _files.entries) {
       if ((await File('${dir.path}/${entry.key}').stat()).size != entry.value) {
         return false;
@@ -85,6 +96,7 @@ class LibraModel {
     final marker = File('${dir.path}/complete');
     if (marker.existsSync()) marker.deleteSync();
     if (await dir.exists()) await dir.delete(recursive: true);
+    await _removeLegacy();
     await AppLogger.log('[Libra] model removed');
     return true;
   }
@@ -231,6 +243,11 @@ class LibraInstall {
       await File('${extracted.path}/complete').writeAsString(LibraModel.digest);
       if (await dest.exists()) await dest.delete(recursive: true);
       await extracted.rename(dest.path);
+      try {
+        await LibraModel._removeLegacy();
+      } on FileSystemException catch (error) {
+        await AppLogger.log('[Libra] old model cleanup: $error');
+      }
       await AppLogger.log('[Libra] install complete');
     } catch (error) {
       await AppLogger.log(

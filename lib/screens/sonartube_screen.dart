@@ -1165,8 +1165,8 @@ class _SonarTubeScreenState extends State<SonarTubeScreen> {
     SonarTubeItem item, {bool afterPlaybackFailure = false}
   ) async {
     final media = afterPlaybackFailure
-        ? await _service.recoverPlayback(item)
-        : await _service.resolve(item);
+        ? await _service.recoverPlaybackWithFormatFallback(item)
+        : await _service.resolveForPlayback(item);
     return PodcastEpisode(
       id: 'sonartube:${item.id}',
       title: media.title,

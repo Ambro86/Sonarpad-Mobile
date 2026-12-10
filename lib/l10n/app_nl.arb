@@ -14,7 +14,7 @@
   "libraRemoveConfirmation": "Het Libra TTS-model verwijderen? Je kunt het opnieuw downloaden wanneer je een Libra-stem gebruikt.",
   "libraModelRemoved": "Het Libra TTS-model is van dit apparaat verwijderd.",
   "libraModelBusy": "Het Libra TTS-model is in gebruik. Probeer het opnieuw zodra de bewerking is voltooid.",
-  "libraDownloadPrompt": "De Libra TTS-stemmen downloaden voor luisterboeken en audiodescripties? De download is 958 MB. Voor de installatie is 3 GB vrije ruimte nodig.",
+  "libraDownloadPrompt": "De Libra TTS-stemmen downloaden om offline te lezen? De download is 778 MB. Voor de installatie is 3 GB vrije ruimte nodig.",
   "cinemaTrailerRegion": "Deze trailer is niet beschikbaar in je land.",
   "cinemaNoPlayableFormat": "YouTube biedt geen afspeelbaar formaat voor deze video.",
   "convertMediaVideoQuality": "Videokwaliteit",

@@ -8,6 +8,42 @@ import 'package:sonarpad_mobile_starter/services/sonartube_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  for (final music in [false, true]) {
+    final catalog = music ? 'SonarMusic' : 'SonarTube';
+    for (final outcome in ['playable', 'no_stream', 'unavailable', 'both_empty']) {
+      test('$catalog opens an item with the appropriate format requests: $outcome', () async {
+        const id = 'K9FxNsUHDAc';
+        final requests = <String>[];
+        final client = MockClient((req) async {
+          final format = req.url.queryParameters['prefer'] ?? 'audio';
+          requests.add(format);
+          if (outcome == 'unavailable') {
+            return http.Response('{"ok":false,"error":"not_playable","playability":"UNPLAYABLE","detail":"Video unavailable"}', 502);
+          }
+          if (outcome == 'both_empty' || (outcome == 'no_stream' && format != 'hls')) {
+            return http.Response('{"ok":false,"error":"no_streaming_data"}', 502);
+          }
+          return http.Response(jsonEncode({'ok': true, 'stream': 'https://cdn.example/$format'}), 200);
+        });
+        final tube = SonarTubeService(client: client, enableDirectNavigation: false);
+        final result = music
+            ? SonarMusicService(client: client, tubeService: tube).resolveForPlayback(
+                const SonarMusicItem(kind: 'song', title: 'Track', id: id, videoId: id))
+            : tube.resolveForPlayback(const SonarTubeItem(
+                kind: SonarTubeItemKind.video, title: 'Video', id: id, url: 'https://youtu.be/$id'));
+        if (outcome == 'unavailable' || outcome == 'both_empty') {
+          await expectLater(result, throwsA(isA<Exception>()));
+        } else {
+          expect((await result).audioUrl, 'https://cdn.example/${outcome == 'playable' ? 'auto' : 'hls'}');
+        }
+        expect(requests, [
+          'auto',
+          if (music && outcome != 'playable') 'audio',
+          if (outcome == 'no_stream' || outcome == 'both_empty') 'hls',
+        ]);
+      });
+    }
+  }
   test(
     'SonarMusic recovery uses the HLS video endpoint without direct resolution',
     () async {
