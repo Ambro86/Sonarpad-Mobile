@@ -53,12 +53,18 @@ class SonarTubeMediaExportService {
   final Map<String, String> requestHeaders;
 
   static List<String> withInputHeaders(List<String> args, Map<String, String> headers) {
-    if (headers.isEmpty) return args;
+    bool youtubeHls(String input) => input.contains('.googlevideo.com/') &&
+        (input.contains('/hls_playlist/') || input.contains('.m3u8'));
+    if (headers.isEmpty && !args.any(youtubeHls)) return args;
     final block = headers.entries.map((e) => '${e.key}: ${e.value}\r\n').join();
     return [for (var i = 0; i < args.length; i++) ...[
       if (args[i] == '-i' && i + 1 < args.length &&
           (args[i + 1].startsWith('https://') || args[i + 1].startsWith('http://')))
-        ...['-headers', block],
+        ...[
+          if (block.isNotEmpty) ...['-headers', block],
+          if (youtubeHls(args[i + 1]))
+            ...['-rw_timeout', '4000000', '-seg_max_retry', '2'],
+        ],
       args[i],
     ]];
   }

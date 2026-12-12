@@ -10,6 +10,13 @@ import 'raiplay_service.dart';
 
 enum La7PlayItemKind { page, media }
 
+class La7ProtectedContent implements Exception {
+  const La7ProtectedContent();
+
+  @override
+  String toString() => 'Questo contenuto è protetto.';
+}
+
 class La7PlayItem {
   const La7PlayItem({
     required this.title,
@@ -121,9 +128,7 @@ class La7PlayService {
     final lower = html.toLowerCase();
     if (lower.contains('widevine') ||
         (lower.contains('license') && lower.contains('dash'))) {
-      throw Exception(
-        'Questo contenuto richiede Widevine e non può essere riprodotto da Sonarpad.',
-      );
+      throw const La7ProtectedContent();
     }
     throw Exception(
       'Il contenuto selezionato non dispone di un flusso riproducibile.',
@@ -234,9 +239,7 @@ class La7PlayService {
     final settings = _findField(data, 'playerSettings');
     if (video is! Map || settings is! Map) return null;
     if (video['drm'] == true && settings['abilitaDrm'] == true) {
-      throw Exception(
-        'Questo contenuto richiede Widevine e non può essere riprodotto da Sonarpad.',
-      );
+      throw const La7ProtectedContent();
     }
     final upload = video['uploadVideo'];
     if (upload is! Map) return null;

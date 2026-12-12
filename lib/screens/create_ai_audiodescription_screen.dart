@@ -1,5 +1,3 @@
-import '../tts/libra_model.dart';
-import 'libra_download_dialog.dart';
 import '../services/tmdb_character_service.dart';
 import '../services/tmdb_character_strings.dart';
 import '../tts/gemini_tts_bridge.dart';
@@ -121,7 +119,6 @@ class _CreateAiAudiodescriptionScreenState
 
   final _formController = AccessibleListController(debugName: 'create-ad');
   String _geminiVoice = 'Kore';
-  String _libraVoice = 'libra:Nina';
   String _ttsEngine = 'edge';
   List<TtsVoiceOption> _edgeVoices = const [];
   List<TtsVoiceLanguage> _edgeLanguages = const [];
@@ -259,7 +256,6 @@ class _CreateAiAudiodescriptionScreenState
       );
       final edgeVoices = await AppSettingsService.loadEdgeVoices();
       final edgeLanguages = AppSettingsService.languagesForVoices(edgeVoices);
-      final defaultLibraVoice = 'libra:${await _settings.loadLibraVoice()}';
       final settingEngine = await _settings.loadTtsEngine();
       final settingEdgeLanguage = await _settings.loadTtsLanguage();
       final settingEdgeVoice = await _settings.loadEdgeTtsVoice();
@@ -339,14 +335,12 @@ class _CreateAiAudiodescriptionScreenState
         _voicePitch = rememberedPitch is num && rememberedPitch.isFinite
             ? (rememberedPitch.toDouble().clamp(0.5, 2.0) * 10).round() / 10
             : (settingVoicePitch.clamp(0.5, 2.0) * 10).round() / 10;
-        _ttsEngine = preferences['ttsEngine']?.toString().trim().isNotEmpty == true
+        _ttsEngine = const {'edge', 'system', 'gemini'}.contains(preferences['ttsEngine'])
             ? preferences['ttsEngine']!.toString()
             : settingEngine;
         _edgeVoices = edgeVoices;
         _edgeLanguages = edgeLanguages;
         _edgeLanguage = normalizedEdgeLanguage;
-        final savedLibraVoice = preferences['libraVoice']?.toString() ?? '';
-        _libraVoice = LibraModel.isVoice(savedLibraVoice) ? savedLibraVoice : defaultLibraVoice;
         _edgeVoice = normalizedEdgeVoice;
         _systemVoices = systemVoices;
         _systemLanguage = systemLanguage;
@@ -722,7 +716,6 @@ class _CreateAiAudiodescriptionScreenState
 
   Future<void> _testVoice() async {
     if (_testingVoice || _running) return;
-    if (_ttsEngine == 'libra' && !await ensureLibraVoices(context)) return;
     if (!mounted) return;
     if (_ttsEngine == 'gemini' && (_provider == 'sonarpad' ? _sonarpadCode.trim().isEmpty : _apiKey.trim().isEmpty)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -787,7 +780,6 @@ class _CreateAiAudiodescriptionScreenState
           generate: () => bridge.speakToFile(
             text: l10n.settingsVoiceTestText,
             voice: settings.edgeVoice,
-            libraLanguage: settings.languageCode.replaceAll('_','-').split('-').first,
             speed: speed,
             pitch: pitch,
           ),
@@ -837,7 +829,7 @@ class _CreateAiAudiodescriptionScreenState
         sourceVolume: _sourceVolume,
         ttsEngine: _ttsEngine,
         edgeLanguage: _edgeLanguage,
-        edgeVoice: _ttsEngine == 'libra' ? _libraVoice : _ttsEngine == 'gemini' ? _geminiVoice : _edgeVoice,
+        edgeVoice: _ttsEngine == 'gemini' ? _geminiVoice : _edgeVoice,
         systemLanguage: _systemLanguage,
         systemVoice: _systemVoice,
         ttsPitch: _voicePitch,
@@ -1018,7 +1010,6 @@ class _CreateAiAudiodescriptionScreenState
       showStatusMessage(context, l10n.audioDescriptionChooseVideoFirst);
       return;
     }
-    if (_ttsEngine == 'libra' && !await ensureLibraVoices(context)) return;
     if (!mounted) return;
     if (!await _ensureAudioTrackSelected() || !mounted) return;
     if (resumeOnly && !await _service.hasResumeCheckpoint(sourcePath)) {
@@ -1698,7 +1689,6 @@ class _CreateAiAudiodescriptionScreenState
 
   Future<void> _changeChoice(String id, String value) async {
     if (_running || !mounted) return;
-    if (id == 'tts_engine' && value == 'libra' && !await ensureLibraVoices(context)) return;
     if (!mounted) return;
     setState(() {
       switch (id) {
@@ -1710,9 +1700,6 @@ class _CreateAiAudiodescriptionScreenState
           break;
         case 'character_catalog':
           _characterCatalogName = value.isEmpty ? null : value;
-          break;
-        case 'libra_voice':
-          _libraVoice = value;
           break;
         case 'gemini_voice':
           _geminiVoice = value;
@@ -1740,7 +1727,7 @@ class _CreateAiAudiodescriptionScreenState
       }
     });
     if (const {
-      'tts_engine', 'libra_voice', 'gemini_voice', 'edge_language', 'edge_voice',
+      'tts_engine', 'gemini_voice', 'edge_language', 'edge_voice',
       'system_language', 'system_voice',
     }.contains(id)) {
       unawaited(_stopPreviews());
@@ -1849,7 +1836,7 @@ class _CreateAiAudiodescriptionScreenState
                       'mix_preview', 'mix_preview_status',
                       'load_character_catalog', 'keep_character_catalog',
                       'character_catalog', 'tmdb_title', 'tmdb_year',
-                      'edge_language', 'edge_voice', 'libra_voice', 'gemini_voice',
+                      'edge_language', 'edge_voice', 'gemini_voice',
                       'system_language', 'system_voice',
                       'status', 'technical_error',
                     ],
@@ -2183,7 +2170,7 @@ class _CreateAiAudiodescriptionScreenState
                       id: 'tts_engine',
                       title: l10n.settingsReadingEngine,
                       value: _ttsEngine,
-                      valueLabel: _ttsEngine == 'libra' ? l10n.libraExportEngine : _ttsEngine == 'gemini' ? 'Gemini' : _ttsEngine == 'system'
+                      valueLabel: _ttsEngine == 'gemini' ? 'Gemini' : _ttsEngine == 'system'
                           ? l10n.settingsSystemVoices
                           : l10n.settingsEdgeTtsQuality,
                       enabled: !_running,
@@ -2197,7 +2184,6 @@ class _CreateAiAudiodescriptionScreenState
                           label: l10n.settingsSystemVoices,
                         ),
                         const AccessibleOption(value: 'gemini', label: 'Gemini'),
-                        AccessibleOption(value: 'libra', label: l10n.libraExportEngine),
                       ],
                     ),
                     if (_ttsEngine == 'edge') ...[
@@ -2229,12 +2215,6 @@ class _CreateAiAudiodescriptionScreenState
                                   label: item.label,
                                 ))
                             .toList(),
-                      ),
-                    ] else if (_ttsEngine == 'libra') ...[
-                      _choiceSlider(
-                        id: 'libra_voice', title: l10n.ttsVoice,
-                        value: _libraVoice, valueLabel: _libraVoice.substring(6), enabled: !_running,
-                        options: LibraModel.voices.map((voice) => AccessibleOption(value: 'libra:$voice', label: voice)).toList(),
                       ),
                     ] else if (_ttsEngine == 'gemini') ...[
                       _choiceSlider(

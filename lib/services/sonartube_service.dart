@@ -269,10 +269,10 @@ class SonarTubeService {
 
   static const _youtubeApiKey = 'AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vfUWA8808';
   static const _webClientVersion = '2.20260722.01.00';
-  static const _androidClientVersion = '21.29.366';
+  static const _androidClientVersion = '21.49.128';
   static const _androidUserAgent =
-      'com.google.android.youtube/21.29.366 '
-      '(Linux; U; Android 16; en_US; SM-S908E Build/TP1A.220624.014) gzip';
+      'com.google.android.youtube/21.49.128 '
+      '(Linux; U; Android 15; en_US; SM-S928B Build/AP3A.240905.015.A2) gzip';
   static final Uri _youtubeSearchEndpoint = Uri.parse(
     'https://www.youtube.com/youtubei/v1/search'
     '?prettyPrint=false&key=$_youtubeApiKey',
@@ -310,6 +310,7 @@ class SonarTubeService {
   final bool _directNavigationEnabled;
   String _youtubeLanguage = 'it';
   String _youtubeRegion = 'IT';
+  String? _playerVisitorData;
 
   AppLocalizations get _strings => lookupSupportedAppLocalizations(
         _youtubeLanguage,
@@ -791,31 +792,23 @@ class SonarTubeService {
     required String fallbackTitle,
     String? fallbackChannel,
   }) async {
-    try {
-      return await SonarTubeResolvedMedia.diagnose('direct_visionos', videoId,
-        () => _resolveDirectPlayerUntraced(videoId, alternativeAudio: true,
-          fallbackTitle: fallbackTitle, fallbackChannel: fallbackChannel));
-    } on SonarTubeScheduledVideo {
-      rethrow;
-    } catch (error) {
-      if (error is SonarTubePlaybackUnavailable && error.regionBlocked) rethrow;
-      await AppLogger.log('SonarTube VISIONOS player failed id=$videoId '
-          'error=$error; fallback=ANDROID');
+    Object? lastError;
+    for (final profile in const ['VISIONOS', 'ANDROID', 'ANDROID_VR', 'IOS_PRODUCER']) {
       try {
-        return await SonarTubeResolvedMedia.diagnose('direct_android', videoId,
+        return await SonarTubeResolvedMedia.diagnose(
+          'direct_${profile.toLowerCase()}', videoId,
           () => _resolveDirectPlayerUntraced(videoId,
+            clientName: profile, alternativeAudio: profile == 'VISIONOS',
             fallbackTitle: fallbackTitle, fallbackChannel: fallbackChannel));
-      } on FormatException catch (error) {
-        // This error is raised only after playabilityStatus OK, when no
-        // usable direct stream or HLS manifest was selected.
-        if (error.message != 'youtube_no_direct_stream') rethrow;
-        await AppLogger.log('SonarTube ANDROID player has no usable stream '
-            'id=$videoId; retry=1');
-        return SonarTubeResolvedMedia.diagnose('direct_android', videoId,
-          () => _resolveDirectPlayerUntraced(videoId,
-            fallbackTitle: fallbackTitle, fallbackChannel: fallbackChannel));
+      } on SonarTubeScheduledVideo {
+        rethrow;
+      } catch (error) {
+        if (error is SonarTubePlaybackUnavailable && error.regionBlocked) rethrow;
+        lastError = error;
+        await AppLogger.log('SonarTube $profile player failed id=$videoId error=$error');
       }
     }
+    throw lastError!;
   }
 
   Future<SonarTubeResolvedMedia> _resolveDirectPlayerUntraced(
@@ -823,8 +816,10 @@ class SonarTubeService {
     required String fallbackTitle,
     String? fallbackChannel,
     bool alternativeAudio = false,
+    String? clientName,
   }) async {
-    final data = await _playerDataDirect(videoId, alternativeAudio: alternativeAudio);
+    final data = await _playerDataDirect(videoId,
+        alternativeAudio: alternativeAudio, clientName: clientName);
     final playability = _asMap(data['playabilityStatus']);
     final status = _string(playability?['status']);
     if (status != 'OK') {
@@ -855,6 +850,8 @@ class SonarTubeService {
 
     final formats = _directPlayableFormats(streaming);
     var audioTracks = MediaAudioTrack.fromYouTube(streaming);
+    String? audioManifest;
+    final preferredAudioId = _originalAudioTrackId(streaming);
     final declaredTracks = _asList(streaming['adaptiveFormats'])
         .map((value) => _string(_asMap(_asMap(value)?['audioTrack'])?['id']))
         .whereType<String>().toSet();
@@ -863,7 +860,7 @@ class SonarTubeService {
         // Android adaptive URLs can be listed but reject playback (HTTP 403).
         // Keep the main stream and obtain the same track IDs with a media
         // profile that supports them, retaining YouTube's visitor context.
-        final alternative = alternativeAudio && audioTracks.isNotEmpty
+        final alternative = (alternativeAudio || clientName == 'IOS_PRODUCER') && audioTracks.isNotEmpty
             ? data : await _playerDataDirect(videoId,
           alternativeAudio: true,
           visitorData: _string(_asMap(data['responseContext'])?['visitorData']));
@@ -875,13 +872,7 @@ class SonarTubeService {
             audioTracks = tracks;
           }
           final manifest = _string(alternativeStreaming['hlsManifestUrl']);
-          if (manifest != null) {
-            try {
-              audioTracks = await _withHlsAudioTracks(audioTracks, manifest);
-            } catch (_) {
-              await AppLogger.log('SonarTube: HLS audio unavailable; keeping direct tracks');
-            }
-          }
+          audioManifest = manifest;
         }
       } catch (_) {
         await AppLogger.log('SonarTube: alternate audio profile unavailable');
@@ -911,23 +902,54 @@ class SonarTubeService {
         liveDetails?['isLiveNow'] == true;
     final liveNow = liveDetails?['isLiveNow'];
     final detailsLive = details?['isLive'];
-    final hls = _string(streaming['hlsManifestUrl']);
+    final hls = _string(streaming['hlsManifestUrl']) ?? audioManifest;
 
     String? audioUrl;
     String? videoUrl;
-    if (isLive && hls != null) {
+    String? hlsTrackId;
+    if (!isLive && hls != null) {
+      try {
+        final response = await _client.get(Uri.parse(hls)).timeout(const Duration(seconds: 4));
+        if (response.statusCode == 200) {
+          audioTracks = await _withHlsAudioTracks(audioTracks, hls, playlist: response.body);
+          final selected = _selectHlsStreams(hls, response.body, preferredAudioId);
+          if (selected != null) {
+            audioUrl = selected.audio;
+            videoUrl = selected.video;
+            hlsTrackId = selected.trackId;
+          }
+        }
+      } catch (error) {
+        await AppLogger.log('SonarTube HLS selection failed id=$videoId: $error');
+      }
+    }
+    if (audioUrl != null) {
+      // Matched HLS playlists support seeking without large MP4 range reads.
+    } else if (isLive && hls != null) {
       audioUrl = hls;
     } else if (progressive.isNotEmpty) {
       audioUrl = progressive.first.url;
+      final original = audioTracks.where((track) => track.id == preferredAudioId).firstOrNull;
+      final explicitOriginal = _asList(streaming['adaptiveFormats']).map(_asMap)
+          .map((format) => _asMap(format?['audioTrack']))
+          .any((track) => track?['id'] == preferredAudioId &&
+              (track?['isAutoDubbed'] == false ||
+               (_string(track?['displayName']) ?? '').toLowerCase().contains('original')));
+      if (original != null && explicitOriginal) {
+        videoUrl = audioUrl;
+        audioUrl = original.url;
+      }
     } else if (videoOnly.isNotEmpty && audioOnly.isNotEmpty) {
       videoUrl = videoOnly.first.url;
-      audioUrl = audioOnly.first.url;
+      audioUrl = audioTracks.where((track) => track.id == preferredAudioId)
+          .firstOrNull?.url ?? audioOnly.first.url;
     } else if (videoOnly.isNotEmpty) {
       // Mantiene lo stesso comportamento del resolver PHP quando e'
       // disponibile soltanto un URL video riproducibile.
       audioUrl = videoOnly.first.url;
     } else if (audioOnly.isNotEmpty) {
-      audioUrl = audioOnly.first.url;
+      audioUrl = audioTracks.where((track) => track.id == preferredAudioId)
+          .firstOrNull?.url ?? audioOnly.first.url;
     } else if (hls != null) {
       audioUrl = hls;
     }
@@ -961,7 +983,7 @@ class SonarTubeService {
       audioUrl: audioUrl,
       videoUrl: videoUrl,
       audioTracks: playbackIsLive ? const [] : audioTracks,
-      selectedAudioTrackId: playingTrackId ?? audioTracks.where((track) =>
+      selectedAudioTrackId: hlsTrackId ?? playingTrackId ?? audioTracks.where((track) =>
           track.url == audioUrl || track.fallbackUrls.contains(audioUrl))
           .firstOrNull?.id,
       // isLiveContent also describes archived broadcasts; an explicit
@@ -2048,14 +2070,83 @@ class SonarTubeService {
         'append:$appendActions';
   }
 
+  String? _originalAudioTrackId(Map<String, dynamic> streaming) {
+    String? selected;
+    var bestRank = -1;
+    for (final raw in _asList(streaming['adaptiveFormats'])) {
+      final track = _asMap(_asMap(raw)?['audioTrack']);
+      final id = _string(track?['id']);
+      if (id == null) continue;
+      final rank = ((_string(track?['displayName']) ?? '').toLowerCase().contains('original') ? 4 : 0) +
+          (track?['isAutoDubbed'] != true ? 2 : 0) + (track?['audioIsDefault'] == true ? 1 : 0);
+      if (rank > bestRank) { selected = id; bestRank = rank; }
+    }
+    return selected;
+  }
+
+  Map<String, String> _hlsAttributes(String line) => {
+    for (final match in RegExp(r'([A-Z0-9-]+)=(?:"([^"]*)"|([^,]*))').allMatches(line))
+      match.group(1)!: match.group(2) ?? match.group(3)!,
+  };
+
+  ({String audio, String video, String? trackId})? _selectHlsStreams(
+    String manifest, String playlist, String? preferredAudioId,
+  ) {
+    final master = Uri.parse(manifest);
+    final groups = <String, ({String url, String? id, int rank})>{};
+    final lines = const LineSplitter().convert(playlist);
+    final variants = <({String url, String group, int height, int avc, int bitrate})>[];
+    for (var i = 0; i < lines.length; i++) {
+      final line = lines[i].trim();
+      final attrs = _hlsAttributes(line);
+      if (line.startsWith('#EXT-X-MEDIA:') && attrs['TYPE'] == 'AUDIO') {
+        final group = attrs['GROUP-ID']; final child = attrs['URI'];
+        if (group == null || child == null) continue;
+        final uri = master.resolve(child);
+        if (uri.scheme != 'https' && uri.scheme != 'http') continue;
+        final id = attrs['YT-EXT-AUDIO-CONTENT-ID'];
+        final rank = (preferredAudioId != null && id == preferredAudioId ? 4 : 0) +
+            ((attrs['NAME'] ?? '').toLowerCase().contains('original') ? 2 : 0) +
+            (attrs['DEFAULT'] == 'YES' ? 1 : 0);
+        if (!groups.containsKey(group) || rank > groups[group]!.rank) {
+          groups[group] = (url: uri.toString(), id: id, rank: rank);
+        }
+      } else if (line.startsWith('#EXT-X-STREAM-INF:') && i + 1 < lines.length) {
+        final group = attrs['AUDIO'];
+        final height = int.tryParse((attrs['RESOLUTION'] ?? '').split('x').last);
+        final child = lines[++i].trim();
+        if (group == null || height == null || child.startsWith('#')) continue;
+        final uri = master.resolve(child);
+        if (uri.scheme != 'https' && uri.scheme != 'http') continue;
+        variants.add((url: uri.toString(), group: group, height: height,
+          avc: (attrs['CODECS'] ?? '').contains('avc1') ? 1 : 0,
+          bitrate: int.tryParse(attrs['BANDWIDTH'] ?? '') ?? 0));
+      }
+    }
+    variants.removeWhere((variant) => !groups.containsKey(variant.group));
+    variants.sort((a, b) {
+      final codec = b.avc.compareTo(a.avc);
+      if (codec != 0) return codec;
+      final height = b.height.compareTo(a.height);
+      return height != 0 ? height : b.bitrate.compareTo(a.bitrate);
+    });
+    if (variants.isEmpty) return null;
+    final video = variants.first;
+    final audio = groups[video.group]!;
+    return (audio: audio.url, video: video.url, trackId: audio.id);
+  }
+
   Future<List<MediaAudioTrack>> _withHlsAudioTracks(
-    List<MediaAudioTrack> tracks, String manifest,
+    List<MediaAudioTrack> tracks, String manifest, {String? playlist}
   ) async {
     final master = Uri.parse(manifest);
-    final response = await _client.get(master).timeout(const Duration(seconds: 10));
-    if (response.statusCode != 200) return tracks;
+    if (playlist == null) {
+      final response = await _client.get(master).timeout(const Duration(seconds: 4));
+      if (response.statusCode != 200) return tracks;
+      playlist = response.body;
+    }
     final urls = <String, List<String>>{};
-    for (final line in const LineSplitter().convert(response.body)) {
+    for (final line in const LineSplitter().convert(playlist)) {
       if (!line.startsWith('#EXT-X-MEDIA:')) continue;
       final attributes = <String, String>{
         for (final match in RegExp(r'([A-Z0-9-]+)=(?:"([^"]*)"|([^,]*))').allMatches(line))
@@ -2092,18 +2183,19 @@ class SonarTubeService {
   Future<Map<String, dynamic>> _playerDataDirect(String videoId, {
     bool alternativeAudio = false,
     String? visitorData,
+    String? clientName,
   }) async {
     if (!RegExp(r'^[A-Za-z0-9_-]{11}$').hasMatch(videoId)) {
       throw const FormatException('invalid_video_id');
     }
-    return _postInnerTube(
-      _youtubePlayerEndpoint,
-      {
+    final profile = alternativeAudio ? 'VISIONOS' : clientName ?? 'ANDROID';
+    final payload = <String, dynamic>{
         'context': {
           'client': {
             'hl': _youtubeLanguage,
             'gl': _youtubeRegion,
-            if (alternativeAudio) ...{
+            'visitorData': ?(visitorData ?? _playerVisitorData),
+            if (profile == 'VISIONOS') ...{
               'clientName': 'VISIONOS',
               'clientVersion': '1.02',
               'deviceMake': 'Apple',
@@ -2113,13 +2205,23 @@ class SonarTubeService {
                   'Version/26.0 Safari/605.1.15',
               'osName': 'visionOS',
               'osVersion': '26.5.23O471',
-              'visitorData': ?visitorData,
+            } else if (profile == 'ANDROID_VR') ...{
+              'clientName': 'ANDROID_VR',
+              'clientVersion': '1.65.10',
+              'userAgent': 'com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12; en_US; Oculus Quest 3; Build/SQ3A.220605.009.A1; Cronet/132.0.6808.3)',
+              'deviceMake': 'Oculus', 'deviceModel': 'Quest 3',
+              'androidSdkVersion': 32, 'osName': 'Android', 'osVersion': '12',
+            } else if (profile == 'IOS_PRODUCER') ...{
+              'clientName': 'IOS_PRODUCER', 'clientVersion': '0.147.945',
+              'userAgent': 'com.google.ios.youtubeproducer/0.147.945 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)',
+              'deviceMake': 'Apple', 'deviceModel': 'iPhone16,2',
+              'osName': 'iPhone', 'osVersion': '18.3.2.22D82',
             } else ...{
               'clientName': 'ANDROID',
               'clientVersion': _androidClientVersion,
-              'androidSdkVersion': 33,
+              'androidSdkVersion': 35,
               'osName': 'Android',
-              'osVersion': '16',
+              'osVersion': '15',
               'platform': 'MOBILE',
             },
           },
@@ -2132,9 +2234,19 @@ class SonarTubeService {
         },
         'contentCheckOk': true,
         'racyCheckOk': true,
-      },
-      webClient: false,
-    );
+      };
+    var data = await _postInnerTube(_youtubePlayerEndpoint, payload,
+        webClient: false, timeout: const Duration(seconds: 3));
+    if (profile == 'VISIONOS' && _asMap(data['playabilityStatus'])?['status'] != 'OK') {
+      final visitor = _string(_asMap(data['responseContext'])?['visitorData']);
+      if (visitor != null && visitorData == null) {
+        (payload['context']['client'] as Map)['visitorData'] = visitor;
+        data = await _postInnerTube(_youtubePlayerEndpoint, payload,
+            webClient: false, timeout: const Duration(seconds: 3));
+      }
+    }
+    _playerVisitorData = _string(_asMap(data['responseContext'])?['visitorData']) ?? _playerVisitorData;
+    return data;
   }
 
   Future<Map<String, dynamic>> _playerMetadataDirect(String videoId) async {
@@ -2173,6 +2285,7 @@ class SonarTubeService {
     Uri uri,
     Map<String, dynamic> payload, {
     required bool webClient,
+    Duration timeout = const Duration(seconds: 10),
   }) async {
     final client = _asMap(_asMap(payload['context'])?['client']);
     final visitor = _string(client?['visitorData']);
@@ -2182,7 +2295,7 @@ class SonarTubeService {
             'Accept-Language': _youtubeLanguage,
             'User-Agent': _string(client?['userAgent']) ?? _androidUserAgent,
             'X-YouTube-Client-Name': webClient ? '1' :
-                (client?['clientName'] == 'VISIONOS' ? '101' : '3'),
+                switch (client?['clientName']) { 'VISIONOS' => '101', 'ANDROID_VR' => '28', 'IOS_PRODUCER' => '92', _ => '3' },
             'X-Goog-Visitor-Id': ?visitor,
             'X-YouTube-Client-Version':
                 webClient ? _webClientVersion :
@@ -2198,7 +2311,7 @@ class SonarTubeService {
           headers: requestHeaders,
           body: jsonEncode(payload),
         )
-        .timeout(const Duration(seconds: 10));
+        .timeout(timeout);
     diagnostic?.envelope(response, requestClock.elapsedMilliseconds);
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw _InnerTubeHttpFailure(response.statusCode);

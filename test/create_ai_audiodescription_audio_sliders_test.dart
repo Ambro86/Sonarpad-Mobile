@@ -1338,23 +1338,14 @@ void main() {
       TargetPlatform.iOS,
     }),
   );
-  testWidgets('choosing Libra for a description offers the missing model before switching', (tester) async {
+  testWidgets('description offers the supported voice engines', (tester) async {
     await _mountScreen(tester, serviceFactory: _ChoiceService.new);
     try {
-      final l = AppLocalizations.of(tester.element(find.byType(CreateAiAudiodescriptionScreen)));
       final engine = _row(tester, 'tts_engine');
-      final libra = engine.options.indexWhere((option) => option.label == l.libraExportEngine);
-      expect(libra, greaterThanOrEqualTo(0));
-      final changing = engine.onValueChanged!(libra.toDouble());
-      for (var i = 0; i < 80 && find.text(l.libraDownloadPrompt).evaluate().isEmpty; i++) {
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
-        await tester.pump(const Duration(milliseconds: 25));
-      }
-      expect(find.text(l.download), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, l.cancel));
-      await tester.pumpAndSettle();
-      await changing;
-      expect(_row(tester, 'tts_engine').value, engine.value);
+      final l = AppLocalizations.of(tester.element(find.byType(CreateAiAudiodescriptionScreen)));
+      expect(engine.options.map((option) => option.label), [
+        l.settingsEdgeTtsQuality, l.settingsSystemVoices, 'Gemini',
+      ]);
     } finally {
       await _unmountScreen(tester);
     }

@@ -12,6 +12,7 @@ import '../utils/app_logger.dart';
 import '../utils/media_open_guard.dart';
 import '../widgets/online_ai_audiodescription_action.dart';
 import '../widgets/universal_accessible_view.dart';
+import 'la7_episode_browser_screen.dart';
 import 'podcast_episode_player_screen.dart';
 import 'recent_searches_screen.dart';
 
@@ -184,7 +185,10 @@ class _La7PlayScreenState extends State<La7PlayScreen> {
       return;
     }
 
-    setState(() => _loading = true);
+    setState(() {
+      _error = null;
+      _loading = true;
+    });
     try {
       final mediaUrl = await _service.resolveVod(item.target);
       if (!mounted) return;
@@ -227,6 +231,11 @@ class _La7PlayScreenState extends State<La7PlayScreen> {
           ),
         ),
       );
+    } on La7ProtectedContent {
+      await AppLogger.log('LA7 Play: contenuto protetto, puntata="${item.title}"');
+      if (!mounted) return;
+      setState(() => _loading = false);
+      await openProtectedLa7Episode(context, Uri.parse(item.target));
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -432,4 +441,38 @@ class _La7PlayScreenState extends State<La7PlayScreen> {
               : _buildFlutterBody(),
     );
   }
+}
+
+Future<void> openProtectedLa7Episode(BuildContext context, Uri page) async {
+  final open = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: const Text('Contenuto protetto'),
+      content: const Text(
+        'Vuoi riprodurre la puntata nel browser interno di Sonarpad? '
+        'Se LA7 mostra il banner dei cookie, Sonarpad sceglierà «Continua senza accettare».',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog, false),
+          child: const Text('No'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialog, true),
+          child: const Text('Sì'),
+        ),
+      ],
+    ),
+  );
+  if (open != true || !context.mounted) return;
+  if (!isLa7Page(page)) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Impossibile aprire la pagina di LA7 Play.')),
+    );
+    return;
+  }
+  await Navigator.of(context).push(MaterialPageRoute<void>(
+    settings: const RouteSettings(name: '/la7play/browser'),
+    builder: (_) => La7EpisodeBrowserScreen(page: page),
+  ));
 }

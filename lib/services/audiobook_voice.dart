@@ -18,7 +18,7 @@ class AudiobookVoice {
   final String engine, language, voice;
   final double pitch, volume;
   static const _key = 'sonarpad_audiobook_voice_v1';
-  static const engines = ['edge', 'system', 'gemini', 'libra'];
+  static const engines = ['edge', 'system', 'gemini'];
 
   static Future<AudiobookVoice> defaults(
     AppSettingsService settings,

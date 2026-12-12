@@ -108,6 +108,8 @@ Future<void> pumpTestPlayer(
   bool fullscreen = false,
   bool audioOnly = false,
   bool remote = false,
+  Duration? initialPosition,
+  String? separateVideoUrl,
   Future<PodcastEpisode?> Function()? refreshEpisode,
   bool live = false,
   List<MediaAudioTrack> tracks = const [],
@@ -141,12 +143,14 @@ Future<void> pumpTestPlayer(
             audioUrl: remote
                 ? 'https://example.org/video.mp4'
                 : 'file:///recorded-video.mp4',
+            videoUrl: separateVideoUrl,
             audioTracks: tracks,
             selectedAudioTrackId: selectedTrackId,
           ),
           speedCategory: MediaPlaybackSpeedCategory.sonartube,
           isVideoSupported: !audioOnly,
           startWithVideo: !audioOnly,
+          initialPlaybackPosition: initialPosition,
         ),
       ),
     );
@@ -411,6 +415,23 @@ void main() {
     for (final entry in {'tr.4': 'tr', 'en-US.4': 'en-us', 'it': 'it', 'audio_12': null, '': null}.entries) {
       expect(MediaAudioTrack(id: entry.key, label: '', url: '').languageCode, entry.value);
     }
+  });
+
+  testWidgets('separate video and audio start at the requested bookmark on both layouts', (tester) async {
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      debugDefaultTargetPlatformOverride = platform;
+      await pumpTestPlayer(tester, remote: true,
+        separateVideoUrl: 'https://example.org/video-only.m3u8',
+        initialPosition: const Duration(seconds: 107), tracks: tracks);
+      expect(video.position.inSeconds, 107);
+      expect(audio.latest?.position.inSeconds, 107);
+      expect(video.volume, 0);
+      expect(video.playing, isTrue);
+      expect(audio.latest?.playing, isTrue);
+      await disposeTestPlayer(tester);
+    }
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets(

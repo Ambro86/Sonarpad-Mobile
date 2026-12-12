@@ -1,6 +1,5 @@
 import '../tts/libra_text.dart';
 import '../tts/libra_reading.dart';
-import 'libra_download_dialog.dart';
 import 'gemini_tts_key_navigation.dart';
 import '../services/accessible_reading_tts.dart';
 import 'dart:async';
@@ -1626,11 +1625,6 @@ class _DocumentReaderScreenState extends State<DocumentReaderScreen> {
 
     try {
       final engine = await _settings.loadTtsEngine();
-      if (!mounted) return;
-      if (engine == 'libra' && !await ensureLibraVoices(context)) {
-        if (mounted && readingToken == _readingToken) setState(() => _speaking = false);
-        return;
-      }
       if (!mounted) return;
       if (engine == 'gemini' && !await ensureGeminiTtsKey(context)) return;
       if (!mounted || readingToken != _readingToken) return;

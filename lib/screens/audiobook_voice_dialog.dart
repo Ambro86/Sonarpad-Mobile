@@ -13,12 +13,10 @@ import '../services/audiobook_export_service.dart';
 import '../services/audiobook_voice.dart';
 import '../tts/edge_tts_bridge.dart';
 import '../tts/gemini_tts_bridge.dart';
-import '../tts/libra_model.dart';
 import '../utils/app_logger.dart';
 import '../utils/edge_language_label.dart';
 import '../utils/status_message.dart';
 import 'gemini_tts_key_navigation.dart';
-import 'libra_download_dialog.dart';
 
 class AudiobookVoiceDialog extends StatefulWidget {
   const AudiobookVoiceDialog({super.key});
@@ -94,26 +92,13 @@ class _AudiobookVoiceDialogState extends State<AudiobookVoiceDialog> {
       for (final item in AppSettingsService.languagesForVoices(_edge))
         item.code: localizedEdgeLanguageLabel(item, l),
     },
-    'system' => {
-      for (final lang in {_language, ..._systemVoices.keys}) lang: lang,
-    },
     'gemini' => {
       '': l.translationDetectLanguage,
       for (final lang in GeminiTtsBridge.languageInstructions.keys)
         lang: l.languageLabel(lang),
     },
     _ => {
-      for (final lang in LibraModel.languages)
-        lang: switch (lang) {
-          'ja' => '日本語',
-          'ko' => '한국어',
-          'pa' => 'ਪੰਜਾਬੀ',
-          'ar' => 'العربية',
-          'id' => 'Bahasa Indonesia',
-          'bn' => 'বাংলা',
-          'ur' => 'اردو',
-          _ => l.languageLabel(lang),
-        },
+      for (final lang in {_language, ..._systemVoices.keys}) lang: lang,
     },
   };
 
@@ -125,7 +110,6 @@ class _AudiobookVoiceDialogState extends State<AudiobookVoiceDialog> {
       ))
         item.voice: item.label,
     },
-    'libra' => {for (final name in LibraModel.voices) 'libra:$name': name},
     'gemini' => {for (final name in GeminiTtsBridge.voices) name: name},
     _ => {
       '': l.settingsDefaultVoice,
@@ -139,7 +123,6 @@ class _AudiobookVoiceDialogState extends State<AudiobookVoiceDialog> {
   }
 
   Future<bool> _available(String engine) => switch (engine) {
-    'libra' => ensureLibraVoices(context),
     'gemini' => ensureGeminiTtsKey(context),
     _ => Future.value(true),
   };
@@ -148,10 +131,6 @@ class _AudiobookVoiceDialogState extends State<AudiobookVoiceDialog> {
     if (_busy || engine == _engine) return;
     setState(() => _busy = true);
     try {
-      // The adjustable selector passes through Gemini on the way to Libra.
-      // Ask for a Gemini key only when the chosen voice is actually used.
-      if (engine == 'libra' && !await _available(engine)) return;
-      if (!mounted) return;
       final defaults = await AudiobookVoice.defaults(_settings, engine);
       if (mounted) setState(() => _apply(defaults));
     } catch (e) {
@@ -295,7 +274,6 @@ class _AudiobookVoiceDialogState extends State<AudiobookVoiceDialog> {
                   'edge': l.settingsEdgeTtsQuality,
                   'system': l.settingsSystemVoices,
                   'gemini': 'Gemini',
-                  'libra': l.libraExportEngine,
                 }, _changeEngine),
                 _picker(
                   l.ttsVoiceLanguage,

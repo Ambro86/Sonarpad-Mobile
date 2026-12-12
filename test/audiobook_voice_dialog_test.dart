@@ -109,23 +109,7 @@ void main() {
       await tester.pumpAndSettle();
       final geminiNode = tester.getSemantics(engine);
       expect(geminiNode.value, 'Gemini');
-      geminiNode.owner!.performAction(geminiNode.id, SemanticsAction.increase);
-      await tester.pumpAndSettle();
-      for (
-        var i = 0;
-        i < 80 && find.text(l.libraDownloadPrompt).evaluate().isEmpty;
-        i++
-      ) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 25)),
-        );
-        await tester.pump(const Duration(milliseconds: 25));
-      }
-      expect(find.text(l.libraDownloadPrompt), findsOneWidget);
-      expect(find.text(l.download), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, l.cancel).last);
-      await tester.pumpAndSettle();
-      expect(tester.getSemantics(engine).value, 'Gemini');
+      expect(tester.widget<Slider>(find.byType(Slider).first).divisions, 2);
       await select(0, 1);
       await select(2, 2);
       await select(3, 7);
@@ -154,13 +138,9 @@ void main() {
         volume: 0.8,
       ).save();
       await open();
-      expect(tester.getSemantics(engine).value, l.libraExportEngine);
-      expect(find.text('Sofia'), findsOneWidget);
-      expect(tester.widget<Slider>(find.byType(Slider).at(2)).divisions, 7);
-      await select(2, 3);
+      expect(tester.getSemantics(engine).value, l.settingsSystemVoices);
       await tester.tap(find.text(l.cancel));
       await tester.pumpAndSettle();
-      expect((await AudiobookVoice.load(settings)).voice, 'libra:Sofia');
       expect(await settings.loadTtsEngine(), 'system');
       semantics.dispose();
     },

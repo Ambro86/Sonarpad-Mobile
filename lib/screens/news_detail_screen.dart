@@ -1,6 +1,5 @@
 import '../tts/libra_text.dart';
 import '../tts/libra_reading.dart';
-import 'libra_download_dialog.dart';
 import '../services/accessible_reading_tts.dart';
 import 'dart:async';
 import 'dart:io';
@@ -154,7 +153,6 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
       final engine = await _settings.loadTtsEngine();
       final dictionaryEntries = await _voiceDictionary.loadEntries();
       if (!mounted) return;
-      if (engine == 'libra' && !await ensureLibraVoices(context)) return;
       final chunks = engine == 'libra' ? libraReadingUtterances(text, 14).toList() : _tts.splitTextForStreaming(text, maxChunkChars: 650);
       _totalChunks = chunks.length;
       debugPrint(

@@ -24,8 +24,8 @@ void main() {
         try {
           stream = await service.resolveVod(episode.target);
           break;
-        } catch (error) {
-          if (!error.toString().contains('Widevine')) rethrow;
+        } on La7ProtectedContent {
+          continue;
         }
       }
       expect(stream, isNotNull, reason: 'No free episode in sampled catalogue');

@@ -112,9 +112,8 @@ void main() {
     'http_error',
   ]) {
     test(
-      'SonarMusic ANDROID retry is bounded and selective: $scenario',
+      'SonarMusic client fallback is bounded and selective: $scenario',
       () async {
-        var androidRequests = 0;
         final requests = <String>[];
         final client = MockClient((req) async {
           if (req.method == 'GET') {
@@ -136,11 +135,10 @@ void main() {
               200,
             );
           }
-          androidRequests++;
           if (scenario == 'http_error') {
             return http.Response('unavailable', 503);
           }
-          if (scenario == 'retry_success' && androidRequests == 2) {
+          if (scenario == 'retry_success' && profile == 'IOS_PRODUCER') {
             return http.Response(jsonEncode(_player(_url)), 200);
           }
           return http.Response(
@@ -172,9 +170,8 @@ void main() {
           ),
         );
         expect(requests, switch (scenario) {
-          'retry_success' => ['VISIONOS', 'ANDROID', 'ANDROID'],
-          'still_no_url' => ['VISIONOS', 'ANDROID', 'ANDROID', 'PHP'],
-          _ => ['VISIONOS', 'ANDROID', 'PHP'],
+          'retry_success' => ['VISIONOS', 'ANDROID', 'ANDROID_VR', 'IOS_PRODUCER'],
+          _ => ['VISIONOS', 'ANDROID', 'ANDROID_VR', 'IOS_PRODUCER', 'PHP'],
         });
         expect(media.audioUrl, _url);
         final records = await _records();
@@ -182,12 +179,12 @@ void main() {
             .where(
               (r) =>
                   r['event'] == 'resolver_start' &&
-                  r['resolution_source'] == 'direct_android',
+                  const ['direct_android', 'direct_android_vr', 'direct_ios_producer'].contains(r['resolution_source']),
             )
             .toList();
         expect(
           attempts.length,
-          scenario == 'retry_success' || scenario == 'still_no_url' ? 2 : 1,
+          3,
         );
         expect(
           attempts.map((r) => r['resolve_attempt_id']).toSet(),

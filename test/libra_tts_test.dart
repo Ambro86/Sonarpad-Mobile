@@ -71,7 +71,7 @@ void main() {
     final export = await AudiobookVoice.defaults(settings, 'libra');
     expect(export.voice, 'libra:Sofia');
     await export.save();
-    expect((await AudiobookVoice.load(settings)).voice, 'libra:Sofia');
+    expect((await AudiobookVoice.load(settings)).voice, edge);
     expect(await settings.loadLibraLanguage(), 'it');
     expect(
       LibraModel.voices.where((v) => LibraModel.isVoice('libra:$v')),

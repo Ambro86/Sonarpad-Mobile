@@ -176,53 +176,7 @@ void main() {
         );
         expect(row('tts_engine').value, 'edge');
         expect(row('tts_engine').options, hasLength(3));
-        const fixture = String.fromEnvironment('LIBRA_MODEL_TEST_DIR');
-        if (fixture.isNotEmpty && !homeExit) {
-          final model = await tester.runAsync(() async {
-            final directory = await LibraModel.directory();
-            await directory.create();
-            for (final file in Directory(fixture).listSync().whereType<File>()) {
-              await file.copy('${directory.path}/${file.uri.pathSegments.last}');
-            }
-            await File('${directory.path}/complete').writeAsString(LibraModel.digest);
-            expect(await LibraModel.ready(), isTrue);
-            return directory;
-          });
-          nav.currentState!.pop();
-          await tester.pumpAndSettle();
-          await open();
-          expect(row('tts_engine').options, hasLength(3));
-          for (final engine in [1.0, 2.0, 0.0]) {
-            await choose('tts_engine', engine);
-            expect(row('libra_remove_model').title, l10n.libraRemoveModel);
-            expect(find.text(l10n.libraDownloadPrompt), findsNothing);
-          }
-          expect(row('libra_remove_model').kind, 'button');
-          expect(currentList().sections.expand((section) => section.rows)
-              .any((row) => row.id == 'libra_cpu_test'), isFalse);
-          for (final confirm in [false, true]) {
-            currentList().onEvent!(const AccessibleListEvent(
-              id: 'libra_remove_model', type: 'activate',
-            ));
-            await tester.pumpAndSettle();
-            expect(find.text(l10n.libraRemoveConfirmation), findsOneWidget);
-            await tester.tap(find.text(confirm ? l10n.deleteItem : l10n.cancel).last);
-            await tester.pumpAndSettle();
-            if (confirm) {
-              for (var i = 0; i < 100; i++) {
-                if (!currentList().sections.expand((s) => s.rows).any((r) => r.id == 'libra_remove_model')) break;
-                await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-                await tester.pump(const Duration(milliseconds: 20));
-              }
-            }
-            await tester.runAsync(() async {
-              expect(await LibraModel.ready(), !confirm);
-              expect(await model!.exists(), !confirm);
-            });
-            await tester.pumpAndSettle();
-          }
-          expect(row('tts_engine').value, 'edge');
-        }
+        expect(currentList().sections.expand((s) => s.rows).any((row) => row.id == 'libra_remove_model'), isFalse);
         final initialTheme = row('theme');
         final initialTemperature = row('temperature_unit');
         for (final theme in [1.0, 2.0, 0.0]) {

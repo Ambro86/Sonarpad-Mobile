@@ -123,9 +123,27 @@ void main() {
     await withPage(fixture('episode'), () async {
       await expectLater(
         La7PlayService().resolveVod('https://www.la7play.it/episode'),
-        throwsA(predicate((error) => error.toString().contains('Widevine'))),
+        throwsA(isA<La7ProtectedContent>()),
       );
     });
+  });
+
+  test('legacy protection is distinguished from a missing stream', () async {
+    for (final (html, protected) in [
+      ('<script>var drm = "widevine"</script>', true),
+      ('<html>Contenuto non disponibile</html>', false),
+    ]) {
+      await withPage(html, () async {
+        await expectLater(
+          La7PlayService().resolveVod('https://www.la7.it/old-episode'),
+          throwsA(
+            protected
+                ? isA<La7ProtectedContent>()
+                : isNot(isA<La7ProtectedContent>()),
+          ),
+        );
+      });
+    }
   });
 
   test('legacy m3u8 player remains supported', () async {

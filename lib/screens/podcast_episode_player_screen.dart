@@ -337,6 +337,8 @@ class _PodcastEpisodePlayerScreenState
     if (_changingPlaybackSpeed || !mounted) {
       return;
     }
+    final initialPosition = resumePosition ??
+        (!_initialPlaybackPositionApplied ? widget.initialPlaybackPosition : null);
     final deliveryDiagnostic = _episode.resolutionDiagnostic;
     final deliveryPhase = '${_switchingVideoMode ? 'mode_transition' : 'play'}_${widget.isVideoSupported && _isVideoEnabled ? 'video' : 'audio'}';
     final deliveryUrl = widget.isVideoSupported && _isVideoEnabled
@@ -457,14 +459,15 @@ class _PodcastEpisodePlayerScreenState
         });
 
         final stableId = _getStableId();
-        if (resumePosition != null && !_episode.isLive) {
-          await _videoController!.seekTo(resumePosition);
+        if (initialPosition != null && !_episode.isLive) {
+          await _videoController!.seekTo(initialPosition);
           if (useExternalAudio) {
-            await _audio.seek(resumePosition);
+            await _audio.seek(initialPosition);
           }
+          _initialPlaybackPositionApplied = true;
           AppLogger.log(
             'PodcastPlayer: video transition restored position='
-            '${resumePosition.inMilliseconds}ms, $_logSubject',
+            '${initialPosition.inMilliseconds}ms, $_logSubject',
           );
         } else if (!_episode.isLive && await _settings.isAutoBookmarkEnabled()) {
           final savedPos = await _settings.getMediaBookmark(stableId);
