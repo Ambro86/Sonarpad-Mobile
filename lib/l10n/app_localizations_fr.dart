@@ -6379,6 +6379,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get la7ProtectedContentTitle => 'Contenu protégé';
 
   @override
+  String get la7RetryInSafari => 'Réessayer dans Safari';
+
+  @override
   String get la7OpenProtectedEpisodePrompt =>
       'Voulez-vous lire l’épisode dans le navigateur intégré de Sonarpad ? Si LA7 affiche une bannière de cookies, Sonarpad choisira de continuer sans accepter.';
 }

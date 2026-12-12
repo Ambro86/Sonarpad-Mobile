@@ -5174,5 +5174,6 @@
   },
   "splitMediaFile": "Rozdělit mediální soubor",
   "la7ProtectedContentTitle": "Chráněný obsah",
+  "la7RetryInSafari": "Zkusit znovu v Safari",
   "la7OpenProtectedEpisodePrompt": "Chcete přehrát epizodu ve vestavěném prohlížeči Sonarpadu? Pokud LA7 zobrazí banner se soubory cookie, Sonarpad zvolí pokračování bez přijetí."
 }

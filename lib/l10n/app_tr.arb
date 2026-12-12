@@ -5171,5 +5171,6 @@
   },
   "splitMediaFile": "Medya dosyasını böl",
   "la7ProtectedContentTitle": "Korumalı içerik",
+  "la7RetryInSafari": "Safari’de yeniden dene",
   "la7OpenProtectedEpisodePrompt": "Bölümü Sonarpad’in yerleşik tarayıcısında oynatmak ister misiniz? LA7 bir çerez bildirimi gösterirse Sonarpad kabul etmeden devam etmeyi seçecektir."
 }

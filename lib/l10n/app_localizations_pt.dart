@@ -6348,6 +6348,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get la7ProtectedContentTitle => 'Conteúdo protegido';
 
   @override
+  String get la7RetryInSafari => 'Tentar novamente no Safari';
+
+  @override
   String get la7OpenProtectedEpisodePrompt =>
       'Pretende reproduzir o episódio no navegador integrado do Sonarpad? Se a LA7 apresentar um aviso de cookies, o Sonarpad escolherá continuar sem aceitar.';
 }
@@ -12686,6 +12689,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get la7ProtectedContentTitle => 'Conteúdo protegido';
+
+  @override
+  String get la7RetryInSafari => 'Tentar novamente no Safari';
 
   @override
   String get la7OpenProtectedEpisodePrompt =>

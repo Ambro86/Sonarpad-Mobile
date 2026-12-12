@@ -6315,6 +6315,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get la7ProtectedContentTitle => 'Chráněný obsah';
 
   @override
+  String get la7RetryInSafari => 'Zkusit znovu v Safari';
+
+  @override
   String get la7OpenProtectedEpisodePrompt =>
       'Chcete přehrát epizodu ve vestavěném prohlížeči Sonarpadu? Pokud LA7 zobrazí banner se soubory cookie, Sonarpad zvolí pokračování bez přijetí.';
 }

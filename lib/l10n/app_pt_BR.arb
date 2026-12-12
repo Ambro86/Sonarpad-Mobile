@@ -5177,5 +5177,6 @@
   },
   "splitMediaFile": "Dividir arquivo de mídia",
   "la7ProtectedContentTitle": "Conteúdo protegido",
+  "la7RetryInSafari": "Tentar novamente no Safari",
   "la7OpenProtectedEpisodePrompt": "Deseja reproduzir o episódio no navegador integrado do Sonarpad? Se a LA7 exibir um aviso de cookies, o Sonarpad escolherá continuar sem aceitar."
 }

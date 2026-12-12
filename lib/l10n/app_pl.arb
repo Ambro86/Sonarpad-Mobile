@@ -6752,5 +6752,6 @@
   },
   "splitMediaFile": "Podziel plik multimedialny",
   "la7ProtectedContentTitle": "Treść chroniona",
+  "la7RetryInSafari": "Spróbuj ponownie w Safari",
   "la7OpenProtectedEpisodePrompt": "Czy odtworzyć odcinek we wbudowanej przeglądarce Sonarpad? Jeśli LA7 wyświetli baner dotyczący plików cookie, Sonarpad wybierze kontynuowanie bez akceptacji."
 }

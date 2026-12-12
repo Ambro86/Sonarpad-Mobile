@@ -6812,6 +6812,10 @@
   },
   "splitMediaFile": "Dividi file media",
   "la7ProtectedContentTitle": "Contenuto protetto",
+  "la7RetryInSafari": "Riprova in Safari",
+  "@la7RetryInSafari": {
+    "description": "Retry the same protected episode in the in-app Safari browser."
+  },
   "la7OpenProtectedEpisodePrompt": "Vuoi riprodurre la puntata nel browser interno di Sonarpad? Se LA7 mostra il banner dei cookie, Sonarpad sceglierà «Continua senza accettare».",
   "@la7ProtectedContentTitle": {
     "description": "Title of the dialog offering the official LA7 episode browser."

@@ -11364,6 +11364,12 @@ abstract class AppLocalizations {
   /// **'Contenuto protetto'**
   String get la7ProtectedContentTitle;
 
+  /// Retry the same protected episode in the in-app Safari browser.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprova in Safari'**
+  String get la7RetryInSafari;
+
   /// Explains playback in the embedded official LA7 browser and rejection of optional cookies.
   ///
   /// In it, this message translates to:

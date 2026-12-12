@@ -177,9 +177,9 @@ void main() {
         send('recovered');
         await tester.pumpAndSettle();
         expect(launches, isEmpty);
-        expect(find.byTooltip('Riprova (Safari)'), findsOneWidget);
+        expect(find.byTooltip('Riprova in Safari'), findsOneWidget);
         if (reason == 'manual') {
-          await tester.tap(find.byTooltip('Riprova (Safari)'));
+          await tester.tap(find.byTooltip('Riprova in Safari'));
         } else {
           send(reason);
         }

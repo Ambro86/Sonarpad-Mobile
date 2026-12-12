@@ -193,7 +193,7 @@ class _La7EpisodeBrowserScreenState extends State<La7EpisodeBrowserScreen> {
       actions: [
         if (isIosPlatform)
           IconButton(
-            tooltip: '${AppLocalizations.of(context).retry} (Safari)',
+            tooltip: AppLocalizations.of(context).la7RetryInSafari,
             onPressed: () => _retryInSafari('manual'),
             icon: const Icon(Icons.open_in_browser),
           ),

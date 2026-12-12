@@ -5171,5 +5171,6 @@
   },
   "splitMediaFile": "Împarte fișierul media",
   "la7ProtectedContentTitle": "Conținut protejat",
+  "la7RetryInSafari": "Reîncearcă în Safari",
   "la7OpenProtectedEpisodePrompt": "Doriți să redați episodul în browserul integrat Sonarpad? Dacă LA7 afișează un banner pentru cookie-uri, Sonarpad va alege continuarea fără acceptare."
 }

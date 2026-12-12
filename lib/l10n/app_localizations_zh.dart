@@ -6067,6 +6067,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get la7ProtectedContentTitle => '受保护的内容';
 
   @override
+  String get la7RetryInSafari => '在 Safari 中重试';
+
+  @override
   String get la7OpenProtectedEpisodePrompt =>
       '要在 Sonarpad 内置浏览器中播放此集吗？如果 LA7 显示 Cookie 横幅，Sonarpad 将选择不接受并继续。';
 }
@@ -12132,6 +12135,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get la7ProtectedContentTitle => '受保护的内容';
+
+  @override
+  String get la7RetryInSafari => '在 Safari 中重试';
 
   @override
   String get la7OpenProtectedEpisodePrompt =>

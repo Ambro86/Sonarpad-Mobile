@@ -6331,6 +6331,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get la7ProtectedContentTitle => 'Treść chroniona';
 
   @override
+  String get la7RetryInSafari => 'Spróbuj ponownie w Safari';
+
+  @override
   String get la7OpenProtectedEpisodePrompt =>
       'Czy odtworzyć odcinek we wbudowanej przeglądarce Sonarpad? Jeśli LA7 wyświetli baner dotyczący plików cookie, Sonarpad wybierze kontynuowanie bez akceptacji.';
 }
