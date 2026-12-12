@@ -6750,5 +6750,7 @@
       }
     }
   },
-  "splitMediaFile": "Podziel plik multimedialny"
+  "splitMediaFile": "Podziel plik multimedialny",
+  "la7ProtectedContentTitle": "Treść chroniona",
+  "la7OpenProtectedEpisodePrompt": "Czy odtworzyć odcinek we wbudowanej przeglądarce Sonarpad? Jeśli LA7 wyświetli baner dotyczący plików cookie, Sonarpad wybierze kontynuowanie bez akceptacji."
 }

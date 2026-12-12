@@ -6310,4 +6310,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get splitMediaFile => 'Rozdělit mediální soubor';
+
+  @override
+  String get la7ProtectedContentTitle => 'Chráněný obsah';
+
+  @override
+  String get la7OpenProtectedEpisodePrompt =>
+      'Chcete přehrát epizodu ve vestavěném prohlížeči Sonarpadu? Pokud LA7 zobrazí banner se soubory cookie, Sonarpad zvolí pokračování bez přijetí.';
 }

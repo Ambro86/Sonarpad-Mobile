@@ -6328,4 +6328,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get splitMediaFile => 'Mediabestand splitsen';
+
+  @override
+  String get la7ProtectedContentTitle => 'Beveiligde inhoud';
+
+  @override
+  String get la7OpenProtectedEpisodePrompt =>
+      'Wil je de aflevering afspelen in de ingebouwde browser van Sonarpad? Als LA7 een cookiemelding toont, kiest Sonarpad ervoor om door te gaan zonder te accepteren.';
 }

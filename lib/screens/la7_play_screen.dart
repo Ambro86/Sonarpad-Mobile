@@ -444,22 +444,21 @@ class _La7PlayScreenState extends State<La7PlayScreen> {
 }
 
 Future<void> openProtectedLa7Episode(BuildContext context, Uri page) async {
+  final l10n = AppLocalizations.of(context);
   final open = await showDialog<bool>(
+    barrierDismissible: false,
     context: context,
     builder: (dialog) => AlertDialog(
-      title: const Text('Contenuto protetto'),
-      content: const Text(
-        'Vuoi riprodurre la puntata nel browser interno di Sonarpad? '
-        'Se LA7 mostra il banner dei cookie, Sonarpad sceglierà «Continua senza accettare».',
-      ),
+      title: Text(l10n.la7ProtectedContentTitle),
+      content: Text(l10n.la7OpenProtectedEpisodePrompt),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialog, false),
-          child: const Text('No'),
+          child: Text(l10n.no),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(dialog, true),
-          child: const Text('Sì'),
+          child: Text(l10n.yes),
         ),
       ],
     ),
@@ -467,7 +466,7 @@ Future<void> openProtectedLa7Episode(BuildContext context, Uri page) async {
   if (open != true || !context.mounted) return;
   if (!isLa7Page(page)) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Impossibile aprire la pagina di LA7 Play.')),
+      SnackBar(content: Text(l10n.technicalErrorGeneric)),
     );
     return;
   }

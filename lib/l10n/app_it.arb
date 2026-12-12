@@ -6810,5 +6810,13 @@
       }
     }
   },
-  "splitMediaFile": "Dividi file media"
+  "splitMediaFile": "Dividi file media",
+  "la7ProtectedContentTitle": "Contenuto protetto",
+  "la7OpenProtectedEpisodePrompt": "Vuoi riprodurre la puntata nel browser interno di Sonarpad? Se LA7 mostra il banner dei cookie, Sonarpad sceglierà «Continua senza accettare».",
+  "@la7ProtectedContentTitle": {
+    "description": "Title of the dialog offering the official LA7 episode browser."
+  },
+  "@la7OpenProtectedEpisodePrompt": {
+    "description": "Explains playback in the embedded official LA7 browser and rejection of optional cookies."
+  }
 }

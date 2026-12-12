@@ -4,6 +4,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../services/la7_episode_script.dart';
+import '../l10n/app_localizations.dart';
 import '../utils/app_logger.dart';
 import '../widgets/universal_accessible_view.dart';
 
@@ -111,9 +112,9 @@ class _La7EpisodeBrowserScreenState extends State<La7EpisodeBrowserScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: const SonarpadAppBar(title: Text('LA7 Play')),
+    appBar: SonarpadAppBar(title: Text(AppLocalizations.of(context).homeLa7Play)),
     body: _failed
-        ? const Center(child: Text('Impossibile aprire la pagina di LA7 Play.'))
+        ? Center(child: Text(AppLocalizations.of(context).technicalErrorGeneric))
         : _controller == null
         ? const Center(child: CircularProgressIndicator())
         : SafeArea(child: WebViewWidget(controller: _controller!)),

@@ -6316,4 +6316,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get splitMediaFile => 'Medya dosyasını böl';
+
+  @override
+  String get la7ProtectedContentTitle => 'Korumalı içerik';
+
+  @override
+  String get la7OpenProtectedEpisodePrompt =>
+      'Bölümü Sonarpad’in yerleşik tarayıcısında oynatmak ister misiniz? LA7 bir çerez bildirimi gösterirse Sonarpad kabul etmeden devam etmeyi seçecektir.';
 }

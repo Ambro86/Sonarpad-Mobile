@@ -6062,6 +6062,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get splitMediaFile => '拆分媒体文件';
+
+  @override
+  String get la7ProtectedContentTitle => '受保护的内容';
+
+  @override
+  String get la7OpenProtectedEpisodePrompt =>
+      '要在 Sonarpad 内置浏览器中播放此集吗？如果 LA7 显示 Cookie 横幅，Sonarpad 将选择不接受并继续。';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -12122,4 +12129,11 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get splitMediaFile => '拆分媒体文件';
+
+  @override
+  String get la7ProtectedContentTitle => '受保护的内容';
+
+  @override
+  String get la7OpenProtectedEpisodePrompt =>
+      '要在 Sonarpad 内置浏览器中播放此集吗？如果 LA7 显示 Cookie 横幅，Sonarpad 将选择不接受并继续。';
 }

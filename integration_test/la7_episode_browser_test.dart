@@ -33,7 +33,7 @@ void main() {
     );
     await tester.tap(find.text('Puntata'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sì'));
+    await tester.tap(find.text('Si'));
     WebViewWidget? browser;
     for (var i = 0; i < 50 && browser == null; i++) {
       await tester.pump(const Duration(milliseconds: 100));

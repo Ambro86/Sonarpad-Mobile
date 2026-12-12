@@ -6306,4 +6306,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get splitMediaFile => 'Розділити медіафайл';
+
+  @override
+  String get la7ProtectedContentTitle => 'Захищений вміст';
+
+  @override
+  String get la7OpenProtectedEpisodePrompt =>
+      'Відтворити епізод у вбудованому браузері Sonarpad? Якщо LA7 покаже банер щодо файлів cookie, Sonarpad вибере продовження без прийняття.';
 }

@@ -6747,5 +6747,7 @@
       }
     }
   },
-  "splitMediaFile": "Mediendatei teilen"
+  "splitMediaFile": "Mediendatei teilen",
+  "la7ProtectedContentTitle": "Geschützter Inhalt",
+  "la7OpenProtectedEpisodePrompt": "Möchtest du die Folge im integrierten Browser von Sonarpad abspielen? Wenn LA7 einen Cookie-Hinweis anzeigt, wählt Sonarpad die Option zum Fortfahren ohne Zustimmung."
 }

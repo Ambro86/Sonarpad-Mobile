@@ -90,7 +90,7 @@ void main() {
       await tap('No');
       expect(platform.controller, isNull);
       await tap('Puntata');
-      await tap('Sì');
+      await tap('Si');
       final controller = platform.controller!;
       expect(controller.loads, [page]);
       controller.delegate.finished('https://www.la7.it/session-handoff.html');

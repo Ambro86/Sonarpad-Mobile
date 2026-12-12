@@ -5172,5 +5172,7 @@
       }
     }
   },
-  "splitMediaFile": "Rozdělit mediální soubor"
+  "splitMediaFile": "Rozdělit mediální soubor",
+  "la7ProtectedContentTitle": "Chráněný obsah",
+  "la7OpenProtectedEpisodePrompt": "Chcete přehrát epizodu ve vestavěném prohlížeči Sonarpadu? Pokud LA7 zobrazí banner se soubory cookie, Sonarpad zvolí pokračování bez přijetí."
 }

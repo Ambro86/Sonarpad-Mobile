@@ -5175,5 +5175,7 @@
       }
     }
   },
-  "splitMediaFile": "Dividir archivo multimedia"
+  "splitMediaFile": "Dividir archivo multimedia",
+  "la7ProtectedContentTitle": "Contenido protegido",
+  "la7OpenProtectedEpisodePrompt": "¿Quieres reproducir el episodio en el navegador integrado de Sonarpad? Si LA7 muestra un aviso de cookies, Sonarpad elegirá continuar sin aceptar."
 }

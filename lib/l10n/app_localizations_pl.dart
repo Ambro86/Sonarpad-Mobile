@@ -6326,4 +6326,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get splitMediaFile => 'Podziel plik multimedialny';
+
+  @override
+  String get la7ProtectedContentTitle => 'Treść chroniona';
+
+  @override
+  String get la7OpenProtectedEpisodePrompt =>
+      'Czy odtworzyć odcinek we wbudowanej przeglądarce Sonarpad? Jeśli LA7 wyświetli baner dotyczący plików cookie, Sonarpad wybierze kontynuowanie bez akceptacji.';
 }

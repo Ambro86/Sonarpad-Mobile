@@ -6747,5 +6747,7 @@
       }
     }
   },
-  "splitMediaFile": "Розділити медіафайл"
+  "splitMediaFile": "Розділити медіафайл",
+  "la7ProtectedContentTitle": "Захищений вміст",
+  "la7OpenProtectedEpisodePrompt": "Відтворити епізод у вбудованому браузері Sonarpad? Якщо LA7 покаже банер щодо файлів cookie, Sonarpad вибере продовження без прийняття."
 }

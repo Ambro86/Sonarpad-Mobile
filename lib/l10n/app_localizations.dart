@@ -11357,6 +11357,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Dividi file media'**
   String get splitMediaFile;
+
+  /// Title of the dialog offering the official LA7 episode browser.
+  ///
+  /// In it, this message translates to:
+  /// **'Contenuto protetto'**
+  String get la7ProtectedContentTitle;
+
+  /// Explains playback in the embedded official LA7 browser and rejection of optional cookies.
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi riprodurre la puntata nel browser interno di Sonarpad? Se LA7 mostra il banner dei cookie, Sonarpad sceglierà «Continua senza accettare».'**
+  String get la7OpenProtectedEpisodePrompt;
 }
 
 class _AppLocalizationsDelegate

@@ -6343,6 +6343,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get splitMediaFile => 'Dividir ficheiro multimédia';
+
+  @override
+  String get la7ProtectedContentTitle => 'Conteúdo protegido';
+
+  @override
+  String get la7OpenProtectedEpisodePrompt =>
+      'Pretende reproduzir o episódio no navegador integrado do Sonarpad? Se a LA7 apresentar um aviso de cookies, o Sonarpad escolherá continuar sem aceitar.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -12676,4 +12683,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get splitMediaFile => 'Dividir arquivo de mídia';
+
+  @override
+  String get la7ProtectedContentTitle => 'Conteúdo protegido';
+
+  @override
+  String get la7OpenProtectedEpisodePrompt =>
+      'Deseja reproduzir o episódio no navegador integrado do Sonarpad? Se a LA7 exibir um aviso de cookies, o Sonarpad escolherá continuar sem aceitar.';
 }
