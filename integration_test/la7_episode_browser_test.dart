@@ -7,15 +7,18 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:sonarpad_mobile_starter/screens/la7_play_screen.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
+import 'package:sonarpad_mobile_starter/widgets/universal_accessible_view.dart'
+    show isIosPlatform;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('confirmed LA7 episode plays in the official browser player', (
+  testWidgets('LA7 episode opens in Safari on iOS or plays in the WebView', (
     tester,
   ) async {
     final page = Uri.parse(
       'https://www.la7play.it/p2-lombra-sulle-stragi/puntate/st-1-episodio-2-401319',
     );
+    late Future<void> opening;
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('it'),
@@ -24,7 +27,9 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () => openProtectedLa7Episode(context, page),
+              onPressed: () {
+                opening = openProtectedLa7Episode(context, page);
+              },
               child: const Text('Puntata'),
             ),
           ),
@@ -33,6 +38,15 @@ void main() {
     );
     await tester.tap(find.text('Puntata'));
     await tester.pumpAndSettle();
+    if (isIosPlatform) {
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(WebViewWidget), findsNothing);
+      // Safari exposes its initial load result, not the player state.
+      await opening.timeout(const Duration(seconds: 45));
+      await tester.pump();
+      expect(find.byType(SnackBar), findsNothing);
+      return;
+    }
     await tester.tap(find.text('Si'));
     WebViewWidget? browser;
     for (var i = 0; i < 50 && browser == null; i++) {

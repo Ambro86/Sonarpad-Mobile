@@ -459,6 +459,17 @@ Future<void> openProtectedLa7Episode(
   Future<bool> Function(Uri, LaunchMode)? opener,
 }) async {
   final l10n = AppLocalizations.of(context);
+  if (!isLa7Page(page)) {
+    AppLogger.log('LA7 Play: indirizzo puntata rifiutato');
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.technicalErrorGeneric)),
+    );
+    return;
+  }
+  // Only the WebView can perform the cookie action described by the dialog.
+  if (isIosPlatform) {
+    return _openLa7InSafari(context, page, opener);
+  }
   final open = await showDialog<bool>(
     barrierDismissible: false,
     context: context,
@@ -479,28 +490,26 @@ Future<void> openProtectedLa7Episode(
   );
   AppLogger.log('LA7 Play: conferma browser=${open == true}');
   if (open != true || !context.mounted) return;
-  if (!isLa7Page(page)) {
-    AppLogger.log('LA7 Play: indirizzo puntata rifiutato');
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.technicalErrorGeneric)),
-    );
-    return;
-  }
-  final browser = MaterialPageRoute<bool>(
-    settings: const RouteSettings(name: '/la7play/browser'),
-    builder: (_) => La7EpisodeBrowserScreen(page: page),
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: '/la7play/browser'),
+      builder: (_) => La7EpisodeBrowserScreen(page: page),
+    ),
   );
-  final retry = await Navigator.of(context).push(browser);
-  if (retry != true || !isIosPlatform) return;
-  // Dispose the first player before presenting Safari with the original URL.
-  await browser.completed;
+}
+
+Future<void> _openLa7InSafari(
+  BuildContext context,
+  Uri page,
+  Future<bool> Function(Uri, LaunchMode)? opener,
+) async {
   if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) {
     AppLogger.log('LA7 Play: Safari annullato, schermata non attiva');
     return;
   }
   const mode = LaunchMode.inAppBrowserView;
   final safariTime = Stopwatch()..start();
-  AppLogger.log('LA7 Play: richiesta apertura Safari interno');
+  AppLogger.log('LA7 Play: apertura diretta in Safari interno');
   try {
     if (await (opener?.call(page, mode) ?? launchUrl(page, mode: mode))) {
       AppLogger.log(
@@ -509,15 +518,17 @@ Future<void> openProtectedLa7Episode(
       );
       return;
     }
-    await AppLogger.log('LA7 Play: Safari interno non disponibile');
+    AppLogger.log('LA7 Play: Safari interno non disponibile');
   } catch (error) {
-    await AppLogger.log(
+    AppLogger.log(
       'LA7 Play: apertura Safari fallita (${error.runtimeType})',
     );
   }
   if (context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.technicalErrorGeneric)),
+      SnackBar(
+        content: Text(AppLocalizations.of(context).technicalErrorGeneric),
+      ),
     );
   }
 }

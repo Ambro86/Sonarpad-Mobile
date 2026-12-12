@@ -1,7 +1,7 @@
 [
   {
     "version": "0.5.6",
-    "date": "2026-12-01",
+    "date": "2026-12-15",
     "it": [
       "Il dizionario online ora cerca in minuscolo le parole scritte con l’iniziale maiuscola o tutte in maiuscolo. Ad esempio, «Casa» e «CASA» vengono cercate come «casa».",
       "Ora puoi leggere anche i documenti RTF condivisi con estensione .doc, che prima potevano apparire vuoti.",
@@ -18,6 +18,7 @@
       "Ripristinato il funzionamento di SonarTube e SonarMusic in riproduzione, download e preparazione delle audiodescrizioni. Ora vengono gestiti correttamente gli stream con audio e video separati, selezionando la traccia audio originale. Migliorati il cambio traccia e la ripresa dai segnalibri, mantenendo sincronizzati audio e video."
     ],
     "it_extra": [
+      "Puoi guardare i contenuti protetti di LA7 Play sul sito ufficiale di LA7 senza uscire da SonarPad. Su iPhone la puntata si apre direttamente in Safari. Tocca «Play» per avviare la riproduzione. Su Android, dopo la tua conferma, SonarPad apre la puntata nel browser interno e prova ad avviare la riproduzione automaticamente.",
       "Sui canali Rai e Mediaset puoi tornare indietro di 15 secondi, avanzare di 15 secondi o usare il cursore di posizione per spostarti nell’intervallo disponibile per il canale. I controlli seguono lo stesso ordine di SonarTube anche con VoiceOver. Quando raggiungi la diretta, il pulsante «Avanti» si disattiva."
     ],
     "en": [
