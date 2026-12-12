@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
 import 'package:flutter/semantics.dart';
@@ -189,8 +190,13 @@ class _La7PlayScreenState extends State<La7PlayScreen> {
       _error = null;
       _loading = true;
     });
+    final resolveTime = Stopwatch()..start();
+    AppLogger.log('LA7 Play: risoluzione puntata avviata');
     try {
       final mediaUrl = await _service.resolveVod(item.target);
+      AppLogger.log(
+        'LA7 Play: flusso diretto in ${resolveTime.elapsedMilliseconds} ms',
+      );
       if (!mounted) return;
       setState(() => _loading = false);
       final episode = PodcastEpisode(
@@ -232,11 +238,15 @@ class _La7PlayScreenState extends State<La7PlayScreen> {
         ),
       );
     } on La7ProtectedContent {
-      await AppLogger.log('LA7 Play: contenuto protetto, puntata="${item.title}"');
+      await AppLogger.log(
+        'LA7 Play: contenuto protetto, puntata="${item.title}" '
+        'risoluzione_ms=${resolveTime.elapsedMilliseconds}',
+      );
       if (!mounted) return;
       setState(() => _loading = false);
       await openProtectedLa7Episode(context, Uri.parse(item.target));
     } catch (error) {
+      AppLogger.log('LA7 Play: apertura puntata fallita (${error.runtimeType})');
       if (!mounted) return;
       setState(() {
         _loading = false;
@@ -443,7 +453,11 @@ class _La7PlayScreenState extends State<La7PlayScreen> {
   }
 }
 
-Future<void> openProtectedLa7Episode(BuildContext context, Uri page) async {
+Future<void> openProtectedLa7Episode(
+  BuildContext context,
+  Uri page, {
+  Future<bool> Function(Uri, LaunchMode)? opener,
+}) async {
   final l10n = AppLocalizations.of(context);
   final open = await showDialog<bool>(
     barrierDismissible: false,
@@ -463,15 +477,47 @@ Future<void> openProtectedLa7Episode(BuildContext context, Uri page) async {
       ],
     ),
   );
+  AppLogger.log('LA7 Play: conferma browser=${open == true}');
   if (open != true || !context.mounted) return;
   if (!isLa7Page(page)) {
+    AppLogger.log('LA7 Play: indirizzo puntata rifiutato');
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.technicalErrorGeneric)),
     );
     return;
   }
-  await Navigator.of(context).push(MaterialPageRoute<void>(
+  final browser = MaterialPageRoute<bool>(
     settings: const RouteSettings(name: '/la7play/browser'),
     builder: (_) => La7EpisodeBrowserScreen(page: page),
-  ));
+  );
+  final retry = await Navigator.of(context).push(browser);
+  if (retry != true || !isIosPlatform) return;
+  // Dispose the first player before presenting Safari with the original URL.
+  await browser.completed;
+  if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) {
+    AppLogger.log('LA7 Play: Safari annullato, schermata non attiva');
+    return;
+  }
+  const mode = LaunchMode.inAppBrowserView;
+  final safariTime = Stopwatch()..start();
+  AppLogger.log('LA7 Play: richiesta apertura Safari interno');
+  try {
+    if (await (opener?.call(page, mode) ?? launchUrl(page, mode: mode))) {
+      AppLogger.log(
+        'LA7 Play: apertura Safari accettata in ${safariTime.elapsedMilliseconds} ms, '
+        'stato video non osservabile',
+      );
+      return;
+    }
+    await AppLogger.log('LA7 Play: Safari interno non disponibile');
+  } catch (error) {
+    await AppLogger.log(
+      'LA7 Play: apertura Safari fallita (${error.runtimeType})',
+    );
+  }
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.technicalErrorGeneric)),
+    );
+  }
 }
