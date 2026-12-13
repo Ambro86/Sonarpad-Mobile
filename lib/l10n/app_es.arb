@@ -1147,6 +1147,13 @@
   },
   "audiobookResumeTitle": "Creación del audiolibro interrumpida",
   "audiobookResumeMessage": "Ya se ha generado el {percent} % del audio. ¿Quieres reanudar la creación con los ajustes originales?",
+  "@audiobookResumeMessage": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "audiobookRestart": "Empezar de nuevo",
   "audiobookAnnouncement": "Anuncio al inicio de cada parte",
   "audiobookAnnouncementNone": "Sin anuncio",
@@ -1155,8 +1162,25 @@
   "audiobookAnnouncementFileName": "Nombre del archivo",
   "audiobookAnnouncementFileNameNumber": "Nombre del archivo + número de parte",
   "audiobookAnnouncePart": "{label}, parte {number}",
+  "@audiobookAnnouncePart": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "audiobookSplit": "Dividir audiolibro",
   "audiobookPartCount": "{count, plural, =0{Sin división} =1{1 parte} other{{count} partes}}",
+  "@audiobookPartCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "audiobookPartsReady": "Puedes guardar o compartir todas las partes del audiolibro a la vez.",
   "audiobookExportProgressTitle": "Creación del audiolibro",
   "@audiobookExportProgressTitle": {

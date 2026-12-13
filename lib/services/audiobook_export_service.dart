@@ -225,7 +225,7 @@ class AudiobookExportService {
     final extension = format.extension;
     final key = _resumeKey(documentId, format, title, text);
     if (resume != null && resume._key != key) {
-      throw ArgumentError('Audiobook resume does not match the document');
+      throw ArgumentError('audiobook_resume_document_mismatch');
     }
     final safeSuffix = _safeBaseName(resume?._suffix ?? fileNameSuffix);
     final selected = resume?.selection ?? selection ?? await AudiobookVoice.load(_settings);
@@ -288,7 +288,7 @@ class AudiobookExportService {
     }
     final chunks = groups.length == 1 ? groups.single : groups.expand((group) => group).toList();
     if (resume != null && resume.total != chunks.length) {
-      throw StateError('Incompatible audiobook chunks');
+      throw StateError('audiobook_resume_chunk_mismatch');
     }
     final speed = resume?._speed ?? await _settings.loadTtsSpeed();
     final pitch = selected.pitch;
@@ -487,8 +487,9 @@ class AudiobookExportService {
           );
           try {
             final pending = await file.copy('${target.path}.partial');
-            if (await pending.length() < 512) {
-              throw Exception('File Edge troppo piccolo');
+            final size = await pending.length();
+            if (size < 512) {
+              throw Exception('File Edge troppo piccolo: $size byte');
             }
             await pending.rename(target.path);
           } finally {

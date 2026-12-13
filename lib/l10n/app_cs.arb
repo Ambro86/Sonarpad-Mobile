@@ -1144,6 +1144,13 @@
   },
   "audiobookResumeTitle": "Vytváření audioknihy bylo přerušeno",
   "audiobookResumeMessage": "Již bylo vytvořeno {percent} % zvukové nahrávky. Chcete pokračovat s původním nastavením?",
+  "@audiobookResumeMessage": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "audiobookRestart": "Začít od začátku",
   "audiobookAnnouncement": "Oznámení na začátku každé části",
   "audiobookAnnouncementNone": "Bez oznámení",
@@ -1152,8 +1159,25 @@
   "audiobookAnnouncementFileName": "Název souboru",
   "audiobookAnnouncementFileNameNumber": "Název souboru + číslo části",
   "audiobookAnnouncePart": "{label}, část {number}",
+  "@audiobookAnnouncePart": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "audiobookSplit": "Rozdělit audioknihu",
   "audiobookPartCount": "{count, plural, =0{Bez rozdělení} =1{1 část} few{{count} části} other{{count} částí}}",
+  "@audiobookPartCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "audiobookPartsReady": "Všechny části audioknihy můžete uložit nebo sdílet najednou.",
   "audiobookExportProgressTitle": "Vytváření audioknihy",
   "@audiobookExportProgressTitle": {
