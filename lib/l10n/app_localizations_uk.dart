@@ -2820,6 +2820,61 @@ class AppLocalizationsUk extends AppLocalizations {
   String get exportSavedInSonarpad => 'Файл збережено в Документах Sonarpad.';
 
   @override
+  String get audiobookResumeTitle => 'Створення аудіокниги перервано';
+
+  @override
+  String audiobookResumeMessage(int percent) {
+    return 'Уже створено $percent% аудіо. Продовжити з початковими налаштуваннями?';
+  }
+
+  @override
+  String get audiobookRestart => 'Почати спочатку';
+
+  @override
+  String get audiobookAnnouncement => 'Оголошення на початку кожної частини';
+
+  @override
+  String get audiobookAnnouncementNone => 'Без оголошення';
+
+  @override
+  String get audiobookAnnouncementTitle => 'Назва книги';
+
+  @override
+  String get audiobookAnnouncementTitleNumber => 'Назва книги + номер частини';
+
+  @override
+  String get audiobookAnnouncementFileName => 'Ім’я файлу';
+
+  @override
+  String get audiobookAnnouncementFileNameNumber =>
+      'Ім’я файлу + номер частини';
+
+  @override
+  String audiobookAnnouncePart(String label, int number) {
+    return '$label, частина $number';
+  }
+
+  @override
+  String get audiobookSplit => 'Розділити аудіокнигу';
+
+  @override
+  String audiobookPartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count частин',
+      few: '$count частини',
+      one: '1 частина',
+      zero: 'Без поділу',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get audiobookPartsReady =>
+      'Усі частини аудіокниги можна зберегти або поширити разом.';
+
+  @override
   String get audiobookExportProgressTitle => 'Створення аудіокниги';
 
   @override

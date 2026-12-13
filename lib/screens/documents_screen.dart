@@ -21,7 +21,6 @@ import '../services/cloud_file_picker_service.dart';
 import '../services/app_settings_service.dart';
 import '../services/audio_description_project_library.dart';
 import '../services/audiobook_export_service.dart';
-import '../services/audiobook_voice.dart';
 import 'audiobook_voice_dialog.dart';
 import '../services/document_library_service.dart';
 import '../services/rar_document_archive.dart';
@@ -1102,7 +1101,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         progressContext = null;
       }
       if (!mounted) return;
-      await _handleExportedFile(output, p.basename(output), folder);
+      await _handleExportedFiles([File(output)], p.basename(output), folder);
     } catch (error) {
       await AppLogger.log('Folder ZIP export failed: $error');
       if (work != null && await work.exists()) await work.delete(recursive: true);
@@ -1221,33 +1220,23 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         path = await _generateEpub(baseName, text, appDir.path);
         saveName = _exportLibraryFileName(baseName, 'epub', l10n);
         await AppLogger.log('EPUB generato in: $path');
-      } else if (format == 'audiobook_mp3') {
-        await AppLogger.log('Inizio generazione audiolibro MP3');
-        path = await _generateAudiobook(
-          baseName,
-          text,
-          appDir.path,
-          AudiobookExportFormat.mp3,
-        );
-        if (path == null) return;
-        saveName = _exportLibraryFileName(baseName, 'mp3', l10n, audiobook: true);
-        await AppLogger.log('Audiolibro MP3 generato in: $path');
-      } else if (format == 'audiobook_m4b') {
-        await AppLogger.log('Inizio generazione audiolibro M4B');
-        path = await _generateAudiobook(
-          baseName,
-          text,
-          appDir.path,
-          AudiobookExportFormat.m4b,
-        );
-        if (path == null) return;
-        saveName = _exportLibraryFileName(baseName, 'm4b', l10n, audiobook: true);
-        await AppLogger.log('Audiolibro M4B generato in: $path');
+      } else if (format == 'audiobook_mp3' || format == 'audiobook_m4b') {
+        final audioFormat = format == 'audiobook_mp3'
+            ? AudiobookExportFormat.mp3
+            : AudiobookExportFormat.m4b;
+        final book = await _generateAudiobook(doc.id, baseName, text, appDir.path, audioFormat);
+        if (book == null || !mounted) return;
+        final name = book.numbered ? null
+            : _exportLibraryFileName(baseName, audioFormat.extension, l10n, audiobook: true);
+        await _handleExportedFiles(book.files, name, doc);
+        return;
       }
 
       if (path != null && saveName != null && mounted) {
-        await _handleExportedFile(path, saveName, doc);
+        await _handleExportedFiles([File(path)], saveName, doc);
       }
+    } on AudiobookTooShort catch (error) {
+      if (mounted) showStatusMessage(context, l10n.splitRange(error.maxParts));
     } catch (e) {
       dev.log('Errore durante l\'esportazione: $e');
       await AppLogger.log('Errore esportazione: $e');
@@ -1257,9 +1246,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     }
   }
 
-  Future<void> _handleExportedFile(
-    String path,
-    String saveName,
+  Future<void> _handleExportedFiles(
+    List<File> files,
+    String? saveName,
     DocumentItem sourceDocument,
   ) async {
     final l10n = AppLocalizations.of(context);
@@ -1268,7 +1257,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.exportCompleteTitle),
-        content: Text(l10n.exportCompleteMessage),
+        content: Text(files.length == 1
+            ? l10n.exportCompleteMessage
+            : '${l10n.audiobookPartCount(files.length)}. ${l10n.audiobookPartsReady}'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, _ExportAction.saveInSonarpad),
@@ -1298,11 +1289,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         );
         return;
       }
-      await AppLogger.log('Avvio condivisione file esportato: $path');
+      await AppLogger.log('Avvio condivisione file esportati: ${files.length}');
       await SharePlus.instance.share(
         ShareParams(
-          files: [XFile(path)],
-          text: p.basename(path),
+          files: [for (final file in files) XFile(file.path)],
+          text: files.length == 1 ? p.basename(files.single.path) : sourceDocument.displayName,
           sharePositionOrigin: () {
             final box = context.findRenderObject() as RenderBox?;
             return box == null ? null : box.localToGlobal(Offset.zero) & box.size;
@@ -1313,6 +1304,13 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       return;
     }
 
+    if (saveName == null) {
+      final count = await _service.saveMediaParts(sourceDocument, files);
+      await _load();
+      if (mounted) showStatusMessage(context, l10n.splitSaved(count));
+      return;
+    }
+    final path = files.single.path;
     await AppLogger.log('Salvataggio file esportato in Sonarpad: $path');
     final doc = await _service.importFile(
       File(path),
@@ -1394,19 +1392,25 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     return path;
   }
 
-  Future<String?> _generateAudiobook(
+  Future<({List<File> files, bool numbered})?> _generateAudiobook(
+    String documentId,
     String baseName,
     String text,
     String outDir,
     AudiobookExportFormat format,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final selection = await showDialog<AudiobookVoice>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const AudiobookVoiceDialog(),
+    final service = AudiobookExportService();
+    final previous = await service.findResume(
+      documentId: documentId,
+      title: baseName,
+      text: text,
+      format: format,
     );
-    if (selection == null || !mounted) return null;
+    if (!mounted) return null;
+    final choice = await chooseAudiobookExport(context, previous);
+    if (choice == null || !mounted) return null;
+    final selection = choice.selection;
     final progressNotifier = ValueNotifier<_AudiobookExportProgressUi>(
       _AudiobookExportProgressUi(
         message: l10n.audiobookExportPreparing,
@@ -1453,21 +1457,29 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       await Future<void>.delayed(const Duration(milliseconds: 80));
     }
     try {
-      final file = await AudiobookExportService().export(
+      final files = await service.export(
+        documentId: documentId,
+        resume: choice.resume,
         text: text,
         title: baseName,
         outputDirectory: outDir,
         format: format,
         selection: selection,
         fileNameSuffix: l10n.documentExportAudiobookSuffix,
+        announcePart: l10n.audiobookAnnouncePart,
         onProgress: (progress) {
+          // Skip updates for blocks already counted in the resume dialog.
+          if (progress.stage == AudiobookExportProgressStage.generating &&
+              progress.current < (choice.resume?.completed ?? 0)) {
+            return;
+          }
           progressNotifier.value = _AudiobookExportProgressUi(
             message: _audiobookExportProgressMessage(l10n, progress),
             value: progress.value,
           );
         },
       );
-      return file.path;
+      return (files: files, numbered: selection.parts > 0);
     } finally {
       if (mounted && dialogFuture != null) {
         Navigator.of(context, rootNavigator: true).pop();
@@ -1489,6 +1501,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         final current = progress.current.clamp(0, total);
         return '${l10n.audiobookExportGeneratingAudio} $current/$total';
       case AudiobookExportProgressStage.converting:
+        if (progress.total > 1) {
+          return '${l10n.audiobookExportConvertingAudio} ${progress.current}/${progress.total}';
+        }
         return l10n.audiobookExportConvertingAudio;
       case AudiobookExportProgressStage.finalizing:
         return l10n.audiobookExportFinalizing;

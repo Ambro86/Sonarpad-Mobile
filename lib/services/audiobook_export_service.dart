@@ -2,8 +2,10 @@ import 'audiobook_voice.dart';
 import '../tts/libra_model.dart';
 import '../tts/gemini_tts_bridge.dart';
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -44,6 +46,25 @@ enum AudiobookExportProgressStage {
   finalizing,
 }
 
+class AudiobookTooShort implements Exception {
+  const AudiobookTooShort(this.maxParts);
+  final int maxParts;
+}
+
+class AudiobookResume {
+  const AudiobookResume._(this._key, this.selection, this._speed,
+      this._dictionary, this._suffix, this._announcements, this.completed, this.total);
+
+  final String _key, _suffix;
+  final AudiobookVoice selection;
+  final double _speed;
+  final List<VoiceDictionaryEntry> _dictionary;
+  final List<String> _announcements;
+  final int completed, total;
+
+  int get percent => completed * 100 ~/ total;
+}
+
 /// Esporta un documento usando la voce scelta per l'audiolibro.
 ///
 /// - Edge TTS: genera direttamente MP3 per ogni blocco e poi unisce/ricodifica.
@@ -72,27 +93,152 @@ class AudiobookExportService {
   static const int _edgeChunkMaxAttempts = 10;
   static const int _systemChunkMaxAttempts = 5;
 
+  /// Balance the text using existing speech boundaries. Only short
+  /// documents need extra breaks inside a speech block.
+  static List<List<String>> groupChunks(List<String> chunks, int parts) {
+    if (parts <= 1) return [chunks];
+    final blocks = List.of(chunks);
+    while (blocks.length < parts) {
+      var index = -1;
+      var cut = 0;
+      for (var i = 0; i < blocks.length; i++) {
+        final text = blocks[i];
+        if (index >= 0 && text.length <= blocks[index].length) continue;
+        final middle = text.length / 2;
+        var distance = middle;
+        for (final match in RegExp(r'\s+|[。！？、，]').allMatches(text)) {
+          final delta = (match.end - middle).abs();
+          if (delta < distance) {
+            index = i;
+            cut = match.end;
+            distance = delta;
+          }
+        }
+      }
+      if (index < 0) throw AudiobookTooShort(blocks.length);
+      final text = blocks[index];
+      blocks[index] = text.substring(0, cut).trimRight();
+      blocks.insert(index + 1, text.substring(cut).trimLeft());
+    }
 
-  Future<File> export({
+    var remaining = blocks.fold<int>(0, (sum, block) => sum + block.length);
+    final groups = <List<String>>[];
+    var start = 0;
+    for (var left = parts; left > 1; left--) {
+      final target = remaining / left;
+      var end = start + 1;
+      var size = blocks[start].length;
+      while (end <= blocks.length - left &&
+          (size + blocks[end].length - target).abs() <= (size - target).abs()) {
+        size += blocks[end++].length;
+      }
+      groups.add(blocks.sublist(start, end));
+      start = end;
+      remaining -= size;
+    }
+    groups.add(blocks.sublist(start));
+    return groups;
+  }
+
+  // The source text is only hashed. Each document and format has its own job.
+  String _resumeKey(String documentId, AudiobookExportFormat format,
+      String title, String text) {
+    final source = jsonEncode([documentId, format.extension, title]);
+    return 'book_v1_${sha256.convert(utf8.encode('$source\n$text'))}';
+  }
+
+  Future<AudiobookResume?> findResume({
+    required String documentId,
+    required AudiobookExportFormat format,
+    required String title,
+    required String text,
+  }) async {
+    final root = await AppCacheService.directory(
+      AppCacheService.audiobookExportsFolder, create: false,
+    );
+    if (!await root.exists()) return null;
+    final key = _resumeKey(documentId, format, title, text);
+    final dir = Directory(p.join(root.path, key));
+    final metadata = File(p.join(dir.path, AppCacheService.audiobookResumeFile));
+    if (!await metadata.exists()) return null;
+    try {
+      if (DateTime.now().difference((await dir.stat()).modified).inDays >= 3) {
+        return null;
+      }
+      final data = jsonDecode(await metadata.readAsString());
+      final voice = AudiobookVoice.fromJson(data['voice']);
+      final total = data['total'] as int;
+      if (voice == null || total <= 0) return null;
+      final announcements = List<String>.from(data['announcements'] as List);
+      final announces = voice.parts > 0 &&
+          voice.announcement != AudiobookPartAnnouncement.none;
+      if (announcements.length != (announces ? voice.parts : 0)) return null;
+      var completed = 0;
+      final chunkPattern = RegExp(r'^(?:system_)?chunk_(\d+)\.');
+      await for (final entity in dir.list(followLinks: false)) {
+        if (entity is! File) continue;
+        final name = p.basename(entity.path);
+        final match = chunkPattern.firstMatch(name);
+        if (match == null) continue;
+        final i = int.parse(match[1]!);
+        if (i < total && name == _chunkName(voice, i) &&
+            await _validAudioSize(entity) != null) {
+          completed++;
+        }
+      }
+      if (completed == 0) return null;
+      return AudiobookResume._(
+        key, voice, (data['speed'] as num).toDouble(),
+        (data['dictionary'] as List).map((item) =>
+            VoiceDictionaryEntry.fromJson(item as Map<String, dynamic>)).toList(),
+        data['suffix'] as String, announcements, completed, total,
+      );
+    } catch (error) {
+      await AppLogger.log('Audiobook export: unreadable resume data (${error.runtimeType})');
+      return null;
+    }
+  }
+
+  String _chunkName(AudiobookVoice selected, int index) {
+    final number = index.toString().padLeft(5, '0');
+    if (selected.engine == 'system') {
+      return 'system_chunk_$number.${Platform.isIOS ? 'caf' : 'wav'}';
+    }
+    final wav = GeminiTtsBridge.voices.contains(selected.voice) ||
+        LibraModel.isVoice(selected.voice);
+    return 'chunk_$number.${wav ? 'wav' : 'mp3'}';
+  }
+
+  Future<List<File>> export({
+    required String documentId,
+    AudiobookResume? resume,
     required String text,
     required String title,
     required String outputDirectory,
     required AudiobookExportFormat format,
+    required String Function(String label, int number) announcePart,
     AudiobookVoice? selection,
     String fileNameSuffix = 'audiobook',
     AudiobookExportProgressCallback? onProgress,
   }) async {
     final cleanTitle = _safeBaseName(title);
     final extension = format.extension;
-    final safeSuffix = _safeBaseName(fileNameSuffix);
-    final output = File(p.join(outputDirectory, '${cleanTitle}_$safeSuffix.$extension'));
+    final key = _resumeKey(documentId, format, title, text);
+    if (resume != null && resume._key != key) {
+      throw ArgumentError('Audiobook resume does not match the document');
+    }
+    final safeSuffix = _safeBaseName(resume?._suffix ?? fileNameSuffix);
+    final selected = resume?.selection ?? selection ?? await AudiobookVoice.load(_settings);
+    final fileBase = selected.parts == 0
+        ? '${cleanTitle}_$safeSuffix'
+        : '$cleanTitle - $safeSuffix';
+    final outputs = <File>[];
 
     await AppLogger.log(
       'Audiobook export: start title="$cleanTitle" format=${format.name} '
-      'textLength=${text.length} output="${output.path}"',
+      'textLength=${text.length} outputDirectory="$outputDirectory"',
     );
 
-    final selected = selection ?? await AudiobookVoice.load(_settings);
     final engine = selected.engine;
     final normalizedText = engine == 'edge'
         ? EdgeTtsText.audiobook(_normalizeText(text)) : _normalizeText(text);
@@ -101,18 +247,52 @@ class AudiobookExportService {
       throw Exception('Nessun testo esportabile per l\'audiolibro.');
     }
 
-    final chunks = _edgeTts.splitTextForStreaming(
+    final speechBlocks = _edgeTts.splitTextForStreaming(
       normalizedText,
       maxChunkChars: _maxChunkChars,
     );
-    if (chunks.isEmpty) {
+    if (speechBlocks.isEmpty) {
       await AppLogger.log('Audiobook export: abort, split produced zero chunks');
       throw Exception('Nessun blocco audio generabile.');
     }
 
-    final speed = await _settings.loadTtsSpeed();
+    final groups = groupChunks(speechBlocks, selected.parts);
+    final announcements = <String>[];
+    if (resume != null) {
+      announcements.addAll(resume._announcements);
+    } else if (selected.parts > 0 &&
+        selected.announcement != AudiobookPartAnnouncement.none) {
+      String spoken(String value) => value
+          .replaceAll(RegExp(r'[_\s-]+'), ' ')
+          .replaceFirst(RegExp(r'[.,;:!? ]+$'), '')
+          .trim();
+      final book = spoken(cleanTitle);
+      final file = spoken(fileBase);
+      for (var i = 0; i < groups.length; i++) {
+        final number = i + 1;
+        // The localized part number replaces the numeric filename suffix.
+        final label = switch (selected.announcement) {
+          AudiobookPartAnnouncement.none => '',
+          AudiobookPartAnnouncement.title => book.isEmpty ? file : book,
+          AudiobookPartAnnouncement.titlePartNumber =>
+            announcePart(book.isEmpty ? file : book, number),
+          AudiobookPartAnnouncement.fileName => spoken('$fileBase - $number'),
+          AudiobookPartAnnouncement.fileNamePartNumber =>
+            announcePart(file.isEmpty ? book : file, number),
+        };
+        if (label.isNotEmpty) announcements.add('$label.');
+      }
+    }
+    for (var i = 0; i < announcements.length; i++) {
+      groups[i] = [announcements[i], ...groups[i]];
+    }
+    final chunks = groups.length == 1 ? groups.single : groups.expand((group) => group).toList();
+    if (resume != null && resume.total != chunks.length) {
+      throw StateError('Incompatible audiobook chunks');
+    }
+    final speed = resume?._speed ?? await _settings.loadTtsSpeed();
     final pitch = selected.pitch;
-    final dictionaryEntries = await _voiceDictionary.loadEntries();
+    final dictionaryEntries = resume?._dictionary ?? await _voiceDictionary.loadEntries();
     await AppLogger.log(
       'Audiobook export: settings engine=$engine speed=$speed pitch=$pitch '
       'chunks=${chunks.length} maxChunkChars=$_maxChunkChars',
@@ -127,13 +307,19 @@ class AudiobookExportService {
       ),
     );
 
-    final voiceSignature = _voiceSignature(
+    var voiceSignature = _voiceSignature(
       selected: selected,
       speed: speed,
       pitch: pitch,
       dictionaryEntries: dictionaryEntries,
     );
+    if (selected.parts > 1) voiceSignature += '|parts=${selected.parts}';
+    if (announcements.isNotEmpty) {
+      voiceSignature += '|announcement=${_stableHash(announcements.join('\n'))}';
+    }
     final jobDir = await _createPersistentJobDirectory(
+      key: key,
+      resume: resume != null,
       cleanTitle: cleanTitle,
       format: format,
       engine: engine,
@@ -141,6 +327,19 @@ class AudiobookExportService {
       text: normalizedText,
       chunks: chunks.length,
     );
+    final metadata = File(p.join(jobDir.path, AppCacheService.audiobookResumeFile));
+    if (resume == null || !await metadata.exists()) {
+      await metadata.writeAsString(jsonEncode({
+        'voice': selected.toJson(),
+        'speed': speed,
+        'dictionary': dictionaryEntries.map((entry) => entry.toJson()).toList(),
+        'suffix': safeSuffix,
+        'announcements': announcements,
+        'total': chunks.length,
+      }), flush: true);
+    } else {
+      await metadata.setLastModified(DateTime.now());
+    }
     final generatedFiles = <File>[];
     var wakelockEnabled = false;
     try {
@@ -173,14 +372,29 @@ class AudiobookExportService {
       await AppLogger.log(
         'Audiobook export: generatedFiles=${generatedFiles.length}, merge start',
       );
-      await _mergeAudioFiles(
-        volume: selected.volume,
-        inputFiles: generatedFiles,
-        output: output,
-        title: cleanTitle,
-        format: format,
-        onProgress: onProgress,
-      );
+      var start = 0;
+      for (var i = 0; i < groups.length; i++) {
+        final number = selected.parts == 0 ? '' : ' - ${i + 1}';
+        final output = File(p.join(outputDirectory, '$fileBase$number.$extension'));
+        final end = start + groups[i].length;
+        await _mergeAudioFiles(
+          volume: selected.volume,
+          inputFiles: groups.length == 1 ? generatedFiles : generatedFiles.sublist(start, end),
+          output: output,
+          title: '$cleanTitle$number',
+          format: format,
+          part: i + 1,
+          parts: groups.length,
+          onProgress: onProgress,
+        );
+        final size = await output.exists() ? await output.length() : 0;
+        if (size < 1024) {
+          throw Exception('File audiolibro non creato o troppo piccolo: $size byte');
+        }
+        await AppLogger.log('Audiobook export: completed output="${output.path}" bytes=$size');
+        outputs.add(output);
+        start = end;
+      }
 
       await _notifyProgress(
         onProgress,
@@ -192,16 +406,8 @@ class AudiobookExportService {
         ),
       );
 
-      final exists = await output.exists();
-      final size = exists ? await output.length() : 0;
-      await AppLogger.log(
-        'Audiobook export: completed output="${output.path}" exists=$exists bytes=$size',
-      );
-      if (!exists || size < 1024) {
-        throw Exception('File audiolibro non creato o troppo piccolo: $size byte');
-      }
       await _deleteJobDirectory(jobDir);
-      return output;
+      return outputs;
     } catch (error, stack) {
       await AppLogger.log('Audiobook export: ERROR $error');
       await AppLogger.log('Audiobook export: stack ${_compact(stack.toString())}');
@@ -240,7 +446,7 @@ class AudiobookExportService {
         ),
       );
       final textToSpeak = _voiceDictionary.applyToText(chunks[i], dictionaryEntries);
-      final target = File(p.join(tempDir.path, 'chunk_${i.toString().padLeft(5, '0')}.${(GeminiTtsBridge.voices.contains(voice) || LibraModel.isVoice(voice)) ? 'wav' : 'mp3'}'));
+      final target = File(p.join(tempDir.path, _chunkName(selected, i)));
       final existingSize = await _validAudioSize(target);
       if (existingSize != null) {
         await AppLogger.log(
@@ -280,14 +486,15 @@ class AudiobookExportService {
             audiobook: selected.engine == 'libra',
           );
           try {
-            await file.copy(target.path);
+            final pending = await file.copy('${target.path}.partial');
+            if (await pending.length() < 512) {
+              throw Exception('File Edge troppo piccolo');
+            }
+            await pending.rename(target.path);
           } finally {
             if (LibraModel.isVoice(voice) && await file.exists()) await file.delete();
           }
           final size = await target.length();
-          if (size < 512) {
-            throw Exception('File Edge troppo piccolo: $size byte');
-          }
           await AppLogger.log(
             'Audiobook export Edge: chunk ${i + 1}/${chunks.length} file="${target.path}" bytes=$size',
           );
@@ -369,7 +576,6 @@ class AudiobookExportService {
   }) async {
     await _configureSystem(selected, speed);
     final files = <File>[];
-    final tempExtension = Platform.isIOS ? 'caf' : 'wav';
 
     for (var i = 0; i < chunks.length; i++) {
       await _notifyProgress(
@@ -382,10 +588,7 @@ class AudiobookExportService {
         ),
       );
       final textToSpeak = _voiceDictionary.applyToText(chunks[i], dictionaryEntries);
-      final path = p.join(
-        tempDir.path,
-        'system_chunk_${i.toString().padLeft(5, '0')}.$tempExtension',
-      );
+      final path = p.join(tempDir.path, _chunkName(selected, i));
       final file = File(path);
       final existingSize = await _validAudioSize(file);
       if (existingSize != null) {
@@ -414,11 +617,12 @@ class AudiobookExportService {
         label: 'system chunk ${i + 1}/${chunks.length}',
         maxAttempts: _systemChunkMaxAttempts,
         action: () async {
-          if (await file.exists()) await file.delete();
-          await _synthesizeSystemChunkToFile(textToSpeak, file);
+          final pending = File(p.join(tempDir.path, 'partial_${p.basename(path)}'));
+          if (await pending.exists()) await pending.delete();
+          await _synthesizeSystemChunkToFile(textToSpeak, pending);
 
-          final exists = await file.exists();
-          final size = exists ? await file.length() : 0;
+          final exists = await pending.exists();
+          final size = exists ? await pending.length() : 0;
           await AppLogger.log(
             'Audiobook export system: chunk ${i + 1}/${chunks.length} exists=$exists bytes=$size',
           );
@@ -427,6 +631,7 @@ class AudiobookExportService {
               'La voce di sistema non ha generato un file audio valido per il blocco ${i + 1}: $size byte',
             );
           }
+          await pending.rename(path);
         },
       );
       files.add(file);
@@ -565,6 +770,8 @@ class AudiobookExportService {
     required double volume,
     required List<File> inputFiles,
     required File output,
+    required int part,
+    required int parts,
     required String title,
     required AudiobookExportFormat format,
     AudiobookExportProgressCallback? onProgress,
@@ -614,9 +821,9 @@ class AudiobookExportService {
       onProgress,
       AudiobookExportProgress(
         stage: AudiobookExportProgressStage.converting,
-        current: inputFiles.length,
-        total: inputFiles.length,
-        value: null,
+        current: part,
+        total: parts,
+        value: parts == 1 ? null : 0.85 + 0.15 * (part - 1) / parts,
       ),
     );
     await AppLogger.log('Audiobook export ffmpeg: args=${args.map(_quoteLogArg).join(" ")}');
@@ -645,6 +852,8 @@ class AudiobookExportService {
   }
 
   Future<Directory> _createPersistentJobDirectory({
+    required String key,
+    required bool resume,
     required String cleanTitle,
     required AudiobookExportFormat format,
     required String engine,
@@ -657,16 +866,23 @@ class AudiobookExportService {
     );
     await _cleanupOldJobs(root);
 
-    final jobId = _jobId(
-      cleanTitle: cleanTitle,
-      format: format,
-      engine: engine,
-      voiceSignature: voiceSignature,
-      text: text,
-      chunks: chunks,
-    );
-    final dir = Directory(p.join(root.path, jobId));
+    final dir = Directory(p.join(root.path, key));
     final existed = await dir.exists();
+    // A restart is committed only after the new voice choice was confirmed.
+    if (!resume && existed) await dir.delete(recursive: true);
+    if (!resume && !existed) {
+      // Older versions only saved chunks, indexed by the exact voice settings.
+      final jobId = _jobId(
+        cleanTitle: cleanTitle,
+        format: format,
+        engine: engine,
+        voiceSignature: voiceSignature,
+        text: text,
+        chunks: chunks,
+      );
+      final legacy = Directory(p.join(root.path, jobId));
+      if (await legacy.exists()) await legacy.rename(dir.path);
+    }
     await dir.create(recursive: true);
     await AppLogger.log(
       'Audiobook export: persistent job dir="${dir.path}" existed=$existed',

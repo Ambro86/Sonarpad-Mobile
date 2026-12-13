@@ -2834,6 +2834,60 @@ class AppLocalizationsNl extends AppLocalizations {
       'Bestand opgeslagen in Sonarpad-documenten.';
 
   @override
+  String get audiobookResumeTitle =>
+      'Het maken van het luisterboek is onderbroken';
+
+  @override
+  String audiobookResumeMessage(int percent) {
+    return '$percent% van de audio is al aangemaakt. Wil je doorgaan met de oorspronkelijke instellingen?';
+  }
+
+  @override
+  String get audiobookRestart => 'Opnieuw beginnen';
+
+  @override
+  String get audiobookAnnouncement => 'Aankondiging aan het begin van elk deel';
+
+  @override
+  String get audiobookAnnouncementNone => 'Geen aankondiging';
+
+  @override
+  String get audiobookAnnouncementTitle => 'Boektitel';
+
+  @override
+  String get audiobookAnnouncementTitleNumber => 'Boektitel + deelnummer';
+
+  @override
+  String get audiobookAnnouncementFileName => 'Bestandsnaam';
+
+  @override
+  String get audiobookAnnouncementFileNameNumber => 'Bestandsnaam + deelnummer';
+
+  @override
+  String audiobookAnnouncePart(String label, int number) {
+    return '$label, deel $number';
+  }
+
+  @override
+  String get audiobookSplit => 'Luisterboek splitsen';
+
+  @override
+  String audiobookPartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count delen',
+      one: '1 deel',
+      zero: 'Niet splitsen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get audiobookPartsReady =>
+      'Je kunt alle delen van het luisterboek tegelijk opslaan of delen.';
+
+  @override
   String get audiobookExportProgressTitle => 'Luisterboek maken';
 
   @override

@@ -20,6 +20,19 @@ class _BookPaths extends PathProviderPlatform {
 }
 
 void main() {
+  test(
+    'legacy audiobook choices keep the saved voice without splitting',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'sonarpad_audiobook_voice_v1':
+            '{"engine":"system","language":"it-IT","voice":"Test","pitch":1,"volume":0.8}',
+      });
+      final saved = await AudiobookVoice.load(AppSettingsService());
+      expect((saved.voice, saved.parts), ('Test', 0));
+      expect(saved.announcement, AudiobookPartAnnouncement.none);
+    },
+  );
+
   testWidgets(
     'audiobook confirmation remembers the voice, pitch and volume independently of reading',
     (tester) async {
@@ -93,6 +106,38 @@ void main() {
         tester.element(find.byType(AudiobookVoiceDialog)),
       );
       expect(find.text(l.settingsTestVoice), findsOneWidget);
+      final split = find.bySemanticsLabel(l.audiobookSplit);
+      await tester.ensureVisible(find.text(l.audiobookSplit));
+      await tester.pumpAndSettle();
+      final initial = tester.getSemantics(split);
+      expect(initial.value, 'Nessuna divisione');
+      expect(find.text(l.audiobookAnnouncement), findsNothing);
+      for (final count in [1, 2, 4, 8]) {
+        final node = tester.getSemantics(split);
+        node.owner!.performAction(node.id, SemanticsAction.increase);
+        await tester.pumpAndSettle();
+        expect(tester.getSemantics(split).id, initial.id);
+        expect(tester.getSemantics(split).value, l.audiobookPartCount(count));
+      }
+      await tester.ensureVisible(find.text(l.audiobookAnnouncement));
+      await tester.pumpAndSettle();
+      final announcement = find.bySemanticsLabel(l.audiobookAnnouncement);
+      final first = tester.getSemantics(announcement);
+      expect(first.value, 'Nessun annuncio');
+      for (final choice in [
+        l.audiobookAnnouncementTitle,
+        l.audiobookAnnouncementTitleNumber,
+        l.audiobookAnnouncementFileName,
+        l.audiobookAnnouncementFileNameNumber,
+      ]) {
+        first.owner!.performAction(first.id, SemanticsAction.increase);
+        await tester.pumpAndSettle();
+        expect(tester.getSemantics(announcement).id, first.id);
+        expect(tester.getSemantics(announcement).value, choice);
+        expect(tester.getSemantics(split).value, '8 parti');
+      }
+      await tester.ensureVisible(find.text(l.settingsReadingEngine));
+      await tester.pumpAndSettle();
       final engine = find.bySemanticsLabel(l.settingsReadingEngine);
       expect(engine, findsOneWidget);
       final node = tester.getSemantics(engine);
@@ -120,15 +165,32 @@ void main() {
         (result!.engine, result!.voice, result!.pitch, result!.volume),
         ('system', 'Test Due', 1.2, .7),
       );
+      expect(result!.parts, 8);
+      expect(
+        result!.announcement,
+        AudiobookPartAnnouncement.fileNamePartNumber,
+      );
       expect(await settings.loadSystemTtsVoice(), 'Test Uno');
       await open();
       expect(find.text('Test Due'), findsOneWidget);
       expect(find.text('70%'), findsOneWidget);
+      expect(find.text('8 parti'), findsOneWidget);
+      expect(find.text(l.audiobookAnnouncementFileNameNumber), findsOneWidget);
+      await select(5, 0);
+      expect(find.text(l.audiobookAnnouncement), findsNothing);
+      await select(5, 1);
+      expect(find.text(l.audiobookAnnouncementFileNameNumber), findsOneWidget);
+      await select(6, 0);
       await select(4, 3);
       await tester.tap(find.text(l.cancel));
       await tester.pumpAndSettle();
       expect(result, isNull);
       expect((await AudiobookVoice.load(settings)).volume, .7);
+      expect((await AudiobookVoice.load(settings)).parts, 8);
+      expect(
+        (await AudiobookVoice.load(settings)).announcement,
+        AudiobookPartAnnouncement.fileNamePartNumber,
+      );
 
       await const AudiobookVoice(
         engine: 'libra',

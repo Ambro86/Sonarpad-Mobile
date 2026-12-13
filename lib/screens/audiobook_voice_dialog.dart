@@ -18,6 +18,44 @@ import '../utils/edge_language_label.dart';
 import '../utils/status_message.dart';
 import 'gemini_tts_key_navigation.dart';
 
+Future<({AudiobookVoice selection, AudiobookResume? resume})?>
+chooseAudiobookExport(BuildContext context, AudiobookResume? previous) async {
+  if (previous != null) {
+    final l = AppLocalizations.of(context);
+    final resume = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
+        title: Text(l.audiobookResumeTitle),
+        content: Text(l.audiobookResumeMessage(previous.percent)),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.audioDescriptionResume),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.audiobookRestart),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l.cancel),
+          ),
+        ],
+      ),
+    );
+    if (!context.mounted || resume == null) return null;
+    if (resume) return (selection: previous.selection, resume: previous);
+  }
+  final choice = await showDialog<AudiobookVoice>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const AudiobookVoiceDialog(),
+  );
+  return choice == null ? null : (selection: choice, resume: null);
+}
+
 class AudiobookVoiceDialog extends StatefulWidget {
   const AudiobookVoiceDialog({super.key});
   @override
@@ -34,6 +72,8 @@ class _AudiobookVoiceDialogState extends State<AudiobookVoiceDialog> {
   bool _ready = false, _busy = false, _testing = false, _failed = false;
   late String _engine, _language, _voice;
   late double _pitch, _volume;
+  late int _parts;
+  late AudiobookPartAnnouncement _announcement;
 
   @override
   void initState() {
@@ -64,6 +104,8 @@ class _AudiobookVoiceDialogState extends State<AudiobookVoiceDialog> {
       _apply(saved);
       _pitch = saved.pitch;
       _volume = saved.volume;
+      _parts = saved.parts;
+      _announcement = saved.announcement;
       setState(() => _ready = true);
     } catch (e) {
       await AppLogger.log('Audiobook voice settings unavailable: $e');
@@ -146,6 +188,8 @@ class _AudiobookVoiceDialogState extends State<AudiobookVoiceDialog> {
     voice: _voice,
     pitch: _pitch,
     volume: _volume,
+    parts: _parts,
+    announcement: _announcement,
   );
 
   Future<void> _error(Object error) async {
@@ -304,6 +348,22 @@ class _AudiobookVoiceDialogState extends State<AudiobookVoiceDialog> {
                   }.toList()..sort())
                     v: '${(100 * v).round()}%',
                 }, (v) => setState(() => _volume = v)),
+                _picker(l.audiobookSplit, _parts, {
+                  for (final count in AudiobookVoice.partCounts)
+                    count: l.audiobookPartCount(count),
+                }, (v) => setState(() => _parts = v)),
+                if (_parts > 0)
+                  _picker(l.audiobookAnnouncement, _announcement, {
+                    AudiobookPartAnnouncement.none: l.audiobookAnnouncementNone,
+                    AudiobookPartAnnouncement.title:
+                        l.audiobookAnnouncementTitle,
+                    AudiobookPartAnnouncement.titlePartNumber:
+                        l.audiobookAnnouncementTitleNumber,
+                    AudiobookPartAnnouncement.fileName:
+                        l.audiobookAnnouncementFileName,
+                    AudiobookPartAnnouncement.fileNamePartNumber:
+                        l.audiobookAnnouncementFileNameNumber,
+                  }, (v) => setState(() => _announcement = v)),
                 TextButton(
                   onPressed: _busy ? null : () => _submit(preview: true),
                   child: Text(

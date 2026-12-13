@@ -2746,6 +2746,58 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exportSavedInSonarpad => '文件已保存到 Sonarpad 文档。';
 
   @override
+  String get audiobookResumeTitle => '有声书制作已中断';
+
+  @override
+  String audiobookResumeMessage(int percent) {
+    return '已生成 $percent% 的音频。要按原设置继续吗？';
+  }
+
+  @override
+  String get audiobookRestart => '从头开始';
+
+  @override
+  String get audiobookAnnouncement => '每个分段开头的播报';
+
+  @override
+  String get audiobookAnnouncementNone => '不播报';
+
+  @override
+  String get audiobookAnnouncementTitle => '书名';
+
+  @override
+  String get audiobookAnnouncementTitleNumber => '书名 + 分段编号';
+
+  @override
+  String get audiobookAnnouncementFileName => '文件名';
+
+  @override
+  String get audiobookAnnouncementFileNameNumber => '文件名 + 分段编号';
+
+  @override
+  String audiobookAnnouncePart(String label, int number) {
+    return '$label，第 $number 部分';
+  }
+
+  @override
+  String get audiobookSplit => '拆分有声书';
+
+  @override
+  String audiobookPartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 部分',
+      one: '1 部分',
+      zero: '不拆分',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get audiobookPartsReady => '你可以一次保存或分享有声书的所有部分。';
+
+  @override
   String get audiobookExportProgressTitle => '正在创建有声书';
 
   @override
@@ -8814,6 +8866,58 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get exportSavedInSonarpad => '文件已保存到 Sonarpad 文档。';
+
+  @override
+  String get audiobookResumeTitle => '有声书制作已中断';
+
+  @override
+  String audiobookResumeMessage(int percent) {
+    return '已生成 $percent% 的音频。要按原设置继续吗？';
+  }
+
+  @override
+  String get audiobookRestart => '从头开始';
+
+  @override
+  String get audiobookAnnouncement => '每个分段开头的播报';
+
+  @override
+  String get audiobookAnnouncementNone => '不播报';
+
+  @override
+  String get audiobookAnnouncementTitle => '书名';
+
+  @override
+  String get audiobookAnnouncementTitleNumber => '书名 + 分段编号';
+
+  @override
+  String get audiobookAnnouncementFileName => '文件名';
+
+  @override
+  String get audiobookAnnouncementFileNameNumber => '文件名 + 分段编号';
+
+  @override
+  String audiobookAnnouncePart(String label, int number) {
+    return '$label，第 $number 部分';
+  }
+
+  @override
+  String get audiobookSplit => '拆分有声书';
+
+  @override
+  String audiobookPartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 部分',
+      one: '1 部分',
+      zero: '不拆分',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get audiobookPartsReady => '你可以一次保存或分享有声书的所有部分。';
 
   @override
   String get audiobookExportProgressTitle => '正在创建有声书';

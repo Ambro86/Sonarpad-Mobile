@@ -2825,6 +2825,61 @@ class AppLocalizationsCs extends AppLocalizations {
   String get exportSavedInSonarpad => 'Soubor uložen do Dokumentů Sonarpadu.';
 
   @override
+  String get audiobookResumeTitle => 'Vytváření audioknihy bylo přerušeno';
+
+  @override
+  String audiobookResumeMessage(int percent) {
+    return 'Již bylo vytvořeno $percent % zvukové nahrávky. Chcete pokračovat s původním nastavením?';
+  }
+
+  @override
+  String get audiobookRestart => 'Začít od začátku';
+
+  @override
+  String get audiobookAnnouncement => 'Oznámení na začátku každé části';
+
+  @override
+  String get audiobookAnnouncementNone => 'Bez oznámení';
+
+  @override
+  String get audiobookAnnouncementTitle => 'Název knihy';
+
+  @override
+  String get audiobookAnnouncementTitleNumber => 'Název knihy + číslo části';
+
+  @override
+  String get audiobookAnnouncementFileName => 'Název souboru';
+
+  @override
+  String get audiobookAnnouncementFileNameNumber =>
+      'Název souboru + číslo části';
+
+  @override
+  String audiobookAnnouncePart(String label, int number) {
+    return '$label, část $number';
+  }
+
+  @override
+  String get audiobookSplit => 'Rozdělit audioknihu';
+
+  @override
+  String audiobookPartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count částí',
+      few: '$count části',
+      one: '1 část',
+      zero: 'Bez rozdělení',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get audiobookPartsReady =>
+      'Všechny části audioknihy můžete uložit nebo sdílet najednou.';
+
+  @override
   String get audiobookExportProgressTitle => 'Vytváření audioknihy';
 
   @override

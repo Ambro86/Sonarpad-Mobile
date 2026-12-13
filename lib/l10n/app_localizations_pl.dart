@@ -2827,6 +2827,60 @@ class AppLocalizationsPl extends AppLocalizations {
   String get exportSavedInSonarpad => 'Plik zapisano w Dokumentach Sonarpad.';
 
   @override
+  String get audiobookResumeTitle => 'Przerwano tworzenie audiobooka';
+
+  @override
+  String audiobookResumeMessage(int percent) {
+    return 'Wygenerowano już $percent% nagrania. Czy chcesz wznowić tworzenie z pierwotnymi ustawieniami?';
+  }
+
+  @override
+  String get audiobookRestart => 'Zacznij od początku';
+
+  @override
+  String get audiobookAnnouncement => 'Zapowiedź na początku każdej części';
+
+  @override
+  String get audiobookAnnouncementNone => 'Bez zapowiedzi';
+
+  @override
+  String get audiobookAnnouncementTitle => 'Tytuł książki';
+
+  @override
+  String get audiobookAnnouncementTitleNumber => 'Tytuł książki + numer części';
+
+  @override
+  String get audiobookAnnouncementFileName => 'Nazwa pliku';
+
+  @override
+  String get audiobookAnnouncementFileNameNumber =>
+      'Nazwa pliku + numer części';
+
+  @override
+  String audiobookAnnouncePart(String label, int number) {
+    return '$label, część $number';
+  }
+
+  @override
+  String get audiobookSplit => 'Podziel audiobook';
+
+  @override
+  String audiobookPartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count części',
+      one: '1 część',
+      zero: 'Bez podziału',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get audiobookPartsReady =>
+      'Możesz zapisać lub udostępnić wszystkie części audiobooka jednocześnie.';
+
+  @override
   String get audiobookExportProgressTitle => 'Tworzenie audiobooka';
 
   @override

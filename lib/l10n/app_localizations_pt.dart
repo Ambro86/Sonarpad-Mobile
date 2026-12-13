@@ -2837,6 +2837,61 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ficheiro guardado nos Documentos do Sonarpad.';
 
   @override
+  String get audiobookResumeTitle => 'Criação do audiolivro interrompida';
+
+  @override
+  String audiobookResumeMessage(int percent) {
+    return 'Já foi gerado $percent% do áudio. Quer retomar com as definições originais?';
+  }
+
+  @override
+  String get audiobookRestart => 'Recomeçar do início';
+
+  @override
+  String get audiobookAnnouncement => 'Anúncio no início de cada parte';
+
+  @override
+  String get audiobookAnnouncementNone => 'Sem anúncio';
+
+  @override
+  String get audiobookAnnouncementTitle => 'Título do livro';
+
+  @override
+  String get audiobookAnnouncementTitleNumber =>
+      'Título do livro + número da parte';
+
+  @override
+  String get audiobookAnnouncementFileName => 'Nome do ficheiro';
+
+  @override
+  String get audiobookAnnouncementFileNameNumber =>
+      'Nome do ficheiro + número da parte';
+
+  @override
+  String audiobookAnnouncePart(String label, int number) {
+    return '$label, parte $number';
+  }
+
+  @override
+  String get audiobookSplit => 'Dividir audiolivro';
+
+  @override
+  String audiobookPartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count partes',
+      one: '1 parte',
+      zero: 'Sem divisão',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get audiobookPartsReady =>
+      'Pode guardar ou partilhar todas as partes do audiolivro de uma só vez.';
+
+  @override
   String get audiobookExportProgressTitle => 'Criação do audiolivro';
 
   @override
@@ -9182,6 +9237,61 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get exportSavedInSonarpad =>
       'Arquivo salvo nos Documentos do Sonarpad.';
+
+  @override
+  String get audiobookResumeTitle => 'Criação do audiolivro interrompida';
+
+  @override
+  String audiobookResumeMessage(int percent) {
+    return 'Já foi gerado $percent% do áudio. Quer retomar com as configurações originais?';
+  }
+
+  @override
+  String get audiobookRestart => 'Recomeçar do início';
+
+  @override
+  String get audiobookAnnouncement => 'Anúncio no início de cada parte';
+
+  @override
+  String get audiobookAnnouncementNone => 'Sem anúncio';
+
+  @override
+  String get audiobookAnnouncementTitle => 'Título do livro';
+
+  @override
+  String get audiobookAnnouncementTitleNumber =>
+      'Título do livro + número da parte';
+
+  @override
+  String get audiobookAnnouncementFileName => 'Nome do arquivo';
+
+  @override
+  String get audiobookAnnouncementFileNameNumber =>
+      'Nome do arquivo + número da parte';
+
+  @override
+  String audiobookAnnouncePart(String label, int number) {
+    return '$label, parte $number';
+  }
+
+  @override
+  String get audiobookSplit => 'Dividir audiolivro';
+
+  @override
+  String audiobookPartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count partes',
+      one: '1 parte',
+      zero: 'Sem divisão',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get audiobookPartsReady =>
+      'Você pode salvar ou compartilhar todas as partes do audiolivro de uma vez.';
 
   @override
   String get audiobookExportProgressTitle => 'Criação do audiolivro';

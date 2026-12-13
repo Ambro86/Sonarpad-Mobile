@@ -2834,6 +2834,61 @@ class AppLocalizationsRo extends AppLocalizations {
   String get exportSavedInSonarpad => 'Fișier salvat în Documentele Sonarpad.';
 
   @override
+  String get audiobookResumeTitle => 'Crearea cărții audio a fost întreruptă';
+
+  @override
+  String audiobookResumeMessage(int percent) {
+    return 'S-a generat deja $percent% din înregistrare. Vrei să continui cu setările inițiale?';
+  }
+
+  @override
+  String get audiobookRestart => 'Începe de la început';
+
+  @override
+  String get audiobookAnnouncement => 'Anunț la începutul fiecărei părți';
+
+  @override
+  String get audiobookAnnouncementNone => 'Fără anunț';
+
+  @override
+  String get audiobookAnnouncementTitle => 'Titlul cărții';
+
+  @override
+  String get audiobookAnnouncementTitleNumber =>
+      'Titlul cărții + numărul părții';
+
+  @override
+  String get audiobookAnnouncementFileName => 'Numele fișierului';
+
+  @override
+  String get audiobookAnnouncementFileNameNumber =>
+      'Numele fișierului + numărul părții';
+
+  @override
+  String audiobookAnnouncePart(String label, int number) {
+    return '$label, partea $number';
+  }
+
+  @override
+  String get audiobookSplit => 'Împarte cartea audio';
+
+  @override
+  String audiobookPartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count părți',
+      one: '1 parte',
+      zero: 'Fără împărțire',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get audiobookPartsReady =>
+      'Poți salva sau partaja toate părțile cărții audio simultan.';
+
+  @override
   String get audiobookExportProgressTitle => 'Se creează cartea audio';
 
   @override

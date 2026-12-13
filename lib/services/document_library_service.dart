@@ -396,14 +396,25 @@ class DocumentLibraryService {
   Future<int> saveSplitMedia(DocumentItem source, MediaJoinItemInfo info, int count,
       {DocumentMediaSplitService? splitter}) async {
     final work = await (await getTemporaryDirectory()).createTemp('media-split-');
-    final pending = <DocumentItem>[];
     try {
       final extension = source.extension.toLowerCase();
       final files = await (splitter ?? DocumentMediaSplitService()).split(info, count, work, extension);
-      for (var i = 0; i < files.length; i++) {
+      return await saveMediaParts(source, files, nameForIndex: (i) {
         final number = (i + 1).toString().padLeft(count.toString().length, '0');
+        return '${p.basename(source.displayName)} - $number.$extension';
+      });
+    } finally {
+      await work.delete(recursive: true);
+    }
+  }
+
+  Future<int> saveMediaParts(DocumentItem source, List<File> files,
+      {String Function(int)? nameForIndex}) async {
+    final pending = <DocumentItem>[];
+    try {
+      for (var i = 0; i < files.length; i++) {
         final doc = await importFile(files[i], parentId: source.parentId,
-            originalName: '${p.basename(source.displayName)} - $number.$extension');
+            originalName: nameForIndex?.call(i));
         pending.add(doc.copyWith(passwordSalt: source.passwordSalt, passwordHash: source.passwordHash));
       }
       await _addSplitParts(pending);
@@ -411,8 +422,6 @@ class DocumentLibraryService {
     } catch (_) {
       await _removeSplitFiles(pending);
       rethrow;
-    } finally {
-      await work.delete(recursive: true);
     }
   }
 

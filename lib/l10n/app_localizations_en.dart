@@ -2819,6 +2819,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportSavedInSonarpad => 'File saved in Sonarpad Documents.';
 
   @override
+  String get audiobookResumeTitle => 'Audiobook creation interrupted';
+
+  @override
+  String audiobookResumeMessage(int percent) {
+    return '$percent% of the audio has already been generated. Resume with the original settings?';
+  }
+
+  @override
+  String get audiobookRestart => 'Start over';
+
+  @override
+  String get audiobookAnnouncement =>
+      'Announcement at the beginning of each part';
+
+  @override
+  String get audiobookAnnouncementNone => 'No announcement';
+
+  @override
+  String get audiobookAnnouncementTitle => 'Book title';
+
+  @override
+  String get audiobookAnnouncementTitleNumber => 'Book title + part number';
+
+  @override
+  String get audiobookAnnouncementFileName => 'File name';
+
+  @override
+  String get audiobookAnnouncementFileNameNumber => 'File name + part number';
+
+  @override
+  String audiobookAnnouncePart(String label, int number) {
+    return '$label, part $number';
+  }
+
+  @override
+  String get audiobookSplit => 'Split audiobook';
+
+  @override
+  String audiobookPartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts',
+      one: '1 part',
+      zero: 'No splitting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get audiobookPartsReady =>
+      'You can save or share all parts of the audiobook together.';
+
+  @override
   String get audiobookExportProgressTitle => 'Creating audiobook';
 
   @override

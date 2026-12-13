@@ -2848,6 +2848,61 @@ class AppLocalizationsFr extends AppLocalizations {
       'Fichier enregistré dans les Documents de Sonarpad.';
 
   @override
+  String get audiobookResumeTitle => 'Création du livre audio interrompue';
+
+  @override
+  String audiobookResumeMessage(int percent) {
+    return '$percent % de l’audio a déjà été généré. Voulez-vous reprendre avec les réglages d’origine ?';
+  }
+
+  @override
+  String get audiobookRestart => 'Recommencer depuis le début';
+
+  @override
+  String get audiobookAnnouncement => 'Annonce au début de chaque partie';
+
+  @override
+  String get audiobookAnnouncementNone => 'Aucune annonce';
+
+  @override
+  String get audiobookAnnouncementTitle => 'Titre du livre';
+
+  @override
+  String get audiobookAnnouncementTitleNumber =>
+      'Titre du livre + numéro de partie';
+
+  @override
+  String get audiobookAnnouncementFileName => 'Nom du fichier';
+
+  @override
+  String get audiobookAnnouncementFileNameNumber =>
+      'Nom du fichier + numéro de partie';
+
+  @override
+  String audiobookAnnouncePart(String label, int number) {
+    return '$label, partie $number';
+  }
+
+  @override
+  String get audiobookSplit => 'Diviser le livre audio';
+
+  @override
+  String audiobookPartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parties',
+      one: '1 partie',
+      zero: 'Aucune division',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get audiobookPartsReady =>
+      'Vous pouvez enregistrer ou partager toutes les parties du livre audio en une seule fois.';
+
+  @override
   String get audiobookExportProgressTitle => 'Création du livre audio';
 
   @override

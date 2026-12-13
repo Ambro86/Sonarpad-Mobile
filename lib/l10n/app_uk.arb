@@ -3357,6 +3357,19 @@
   "@exportSavedInSonarpad": {
     "description": "Localized text for exportSavedInSonarpad."
   },
+  "audiobookResumeTitle": "Створення аудіокниги перервано",
+  "audiobookResumeMessage": "Уже створено {percent}% аудіо. Продовжити з початковими налаштуваннями?",
+  "audiobookRestart": "Почати спочатку",
+  "audiobookAnnouncement": "Оголошення на початку кожної частини",
+  "audiobookAnnouncementNone": "Без оголошення",
+  "audiobookAnnouncementTitle": "Назва книги",
+  "audiobookAnnouncementTitleNumber": "Назва книги + номер частини",
+  "audiobookAnnouncementFileName": "Ім’я файлу",
+  "audiobookAnnouncementFileNameNumber": "Ім’я файлу + номер частини",
+  "audiobookAnnouncePart": "{label}, частина {number}",
+  "audiobookSplit": "Розділити аудіокнигу",
+  "audiobookPartCount": "{count, plural, =0{Без поділу} =1{1 частина} few{{count} частини} other{{count} частин}}",
+  "audiobookPartsReady": "Усі частини аудіокниги можна зберегти або поширити разом.",
   "audiobookExportProgressTitle": "Створення аудіокниги",
   "@audiobookExportProgressTitle": {
     "description": "Title shown while exporting an audiobook."

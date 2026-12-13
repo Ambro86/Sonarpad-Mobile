@@ -1142,6 +1142,19 @@
   "@exportSavedInSonarpad": {
     "description": "Localized text for exportSavedInSonarpad."
   },
+  "audiobookResumeTitle": "Vytváření audioknihy bylo přerušeno",
+  "audiobookResumeMessage": "Již bylo vytvořeno {percent} % zvukové nahrávky. Chcete pokračovat s původním nastavením?",
+  "audiobookRestart": "Začít od začátku",
+  "audiobookAnnouncement": "Oznámení na začátku každé části",
+  "audiobookAnnouncementNone": "Bez oznámení",
+  "audiobookAnnouncementTitle": "Název knihy",
+  "audiobookAnnouncementTitleNumber": "Název knihy + číslo části",
+  "audiobookAnnouncementFileName": "Název souboru",
+  "audiobookAnnouncementFileNameNumber": "Název souboru + číslo části",
+  "audiobookAnnouncePart": "{label}, část {number}",
+  "audiobookSplit": "Rozdělit audioknihu",
+  "audiobookPartCount": "{count, plural, =0{Bez rozdělení} =1{1 část} few{{count} části} other{{count} částí}}",
+  "audiobookPartsReady": "Všechny části audioknihy můžete uložit nebo sdílet najednou.",
   "audiobookExportProgressTitle": "Vytváření audioknihy",
   "@audiobookExportProgressTitle": {
     "description": "Title shown while exporting an audiobook."

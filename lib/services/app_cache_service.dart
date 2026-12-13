@@ -18,6 +18,7 @@ class AppCacheService {
   static const epubIndexFolder = 'epub_index_cache';
   static const podcastFolder = 'sonarpad_podcast_cache';
   static const audiobookExportsFolder = 'sonarpad_audiobook_exports';
+  static const audiobookResumeFile = 'resume.json';
 
   static Future<Directory> directory(
     String name, {
@@ -172,6 +173,11 @@ class AppCacheService {
       return freed;
     }
 
+    // The settings are written before the first audio block. Keep them
+    // during size trimming so the remaining audio is still resumable.
+    if (p.basename(dir.path) == audiobookExportsFolder) {
+      entries.removeWhere((entry) => p.basename(entry.file.path) == audiobookResumeFile);
+    }
     final safeTarget = targetBytes < maxBytes ? targetBytes : maxBytes;
     entries.sort((a, b) => a.modified.compareTo(b.modified));
     for (final entry in entries) {

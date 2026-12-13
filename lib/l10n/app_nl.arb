@@ -3357,6 +3357,19 @@
   "@exportSavedInSonarpad": {
     "description": "Localized text for exportSavedInSonarpad."
   },
+  "audiobookResumeTitle": "Het maken van het luisterboek is onderbroken",
+  "audiobookResumeMessage": "{percent}% van de audio is al aangemaakt. Wil je doorgaan met de oorspronkelijke instellingen?",
+  "audiobookRestart": "Opnieuw beginnen",
+  "audiobookAnnouncement": "Aankondiging aan het begin van elk deel",
+  "audiobookAnnouncementNone": "Geen aankondiging",
+  "audiobookAnnouncementTitle": "Boektitel",
+  "audiobookAnnouncementTitleNumber": "Boektitel + deelnummer",
+  "audiobookAnnouncementFileName": "Bestandsnaam",
+  "audiobookAnnouncementFileNameNumber": "Bestandsnaam + deelnummer",
+  "audiobookAnnouncePart": "{label}, deel {number}",
+  "audiobookSplit": "Luisterboek splitsen",
+  "audiobookPartCount": "{count, plural, =0{Niet splitsen} =1{1 deel} other{{count} delen}}",
+  "audiobookPartsReady": "Je kunt alle delen van het luisterboek tegelijk opslaan of delen.",
   "audiobookExportProgressTitle": "Luisterboek maken",
   "@audiobookExportProgressTitle": {
     "description": "Title shown while exporting an audiobook."

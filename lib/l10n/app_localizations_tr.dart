@@ -2830,6 +2830,61 @@ class AppLocalizationsTr extends AppLocalizations {
       'Dosya Sonarpad Belgeler klasörüne kaydedildi.';
 
   @override
+  String get audiobookResumeTitle => 'Sesli kitap oluşturma işlemi kesildi';
+
+  @override
+  String audiobookResumeMessage(int percent) {
+    return 'Sesin %$percent kadarı oluşturuldu. İlk ayarlarla devam etmek ister misiniz?';
+  }
+
+  @override
+  String get audiobookRestart => 'Baştan başla';
+
+  @override
+  String get audiobookAnnouncement => 'Her parçanın başında duyuru';
+
+  @override
+  String get audiobookAnnouncementNone => 'Duyuru yok';
+
+  @override
+  String get audiobookAnnouncementTitle => 'Kitap başlığı';
+
+  @override
+  String get audiobookAnnouncementTitleNumber =>
+      'Kitap başlığı + parça numarası';
+
+  @override
+  String get audiobookAnnouncementFileName => 'Dosya adı';
+
+  @override
+  String get audiobookAnnouncementFileNameNumber =>
+      'Dosya adı + parça numarası';
+
+  @override
+  String audiobookAnnouncePart(String label, int number) {
+    return '$label, $number. parça';
+  }
+
+  @override
+  String get audiobookSplit => 'Sesli kitabı böl';
+
+  @override
+  String audiobookPartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bölüm',
+      one: '1 bölüm',
+      zero: 'Bölme',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get audiobookPartsReady =>
+      'Sesli kitabın tüm bölümlerini birlikte kaydedebilir veya paylaşabilirsiniz.';
+
+  @override
   String get audiobookExportProgressTitle => 'Sesli kitap oluşturuluyor';
 
   @override

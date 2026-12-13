@@ -1139,6 +1139,19 @@
   "@exportSavedInSonarpad": {
     "description": "Localized text for exportSavedInSonarpad."
   },
+  "audiobookResumeTitle": "Crearea cărții audio a fost întreruptă",
+  "audiobookResumeMessage": "S-a generat deja {percent}% din înregistrare. Vrei să continui cu setările inițiale?",
+  "audiobookRestart": "Începe de la început",
+  "audiobookAnnouncement": "Anunț la începutul fiecărei părți",
+  "audiobookAnnouncementNone": "Fără anunț",
+  "audiobookAnnouncementTitle": "Titlul cărții",
+  "audiobookAnnouncementTitleNumber": "Titlul cărții + numărul părții",
+  "audiobookAnnouncementFileName": "Numele fișierului",
+  "audiobookAnnouncementFileNameNumber": "Numele fișierului + numărul părții",
+  "audiobookAnnouncePart": "{label}, partea {number}",
+  "audiobookSplit": "Împarte cartea audio",
+  "audiobookPartCount": "{count, plural, =0{Fără împărțire} =1{1 parte} other{{count} părți}}",
+  "audiobookPartsReady": "Poți salva sau partaja toate părțile cărții audio simultan.",
   "audiobookExportProgressTitle": "Se creează cartea audio",
   "@audiobookExportProgressTitle": {
     "description": "Title shown while exporting an audiobook."

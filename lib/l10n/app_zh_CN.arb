@@ -1139,6 +1139,19 @@
   "@exportSavedInSonarpad": {
     "description": "Localized text for exportSavedInSonarpad."
   },
+  "audiobookResumeTitle": "有声书制作已中断",
+  "audiobookResumeMessage": "已生成 {percent}% 的音频。要按原设置继续吗？",
+  "audiobookRestart": "从头开始",
+  "audiobookAnnouncement": "每个分段开头的播报",
+  "audiobookAnnouncementNone": "不播报",
+  "audiobookAnnouncementTitle": "书名",
+  "audiobookAnnouncementTitleNumber": "书名 + 分段编号",
+  "audiobookAnnouncementFileName": "文件名",
+  "audiobookAnnouncementFileNameNumber": "文件名 + 分段编号",
+  "audiobookAnnouncePart": "{label}，第 {number} 部分",
+  "audiobookSplit": "拆分有声书",
+  "audiobookPartCount": "{count, plural, =0{不拆分} =1{1 部分} other{{count} 部分}}",
+  "audiobookPartsReady": "你可以一次保存或分享有声书的所有部分。",
   "audiobookExportProgressTitle": "正在创建有声书",
   "@audiobookExportProgressTitle": {
     "description": "Title shown while exporting an audiobook."

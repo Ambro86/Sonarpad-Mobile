@@ -1,11 +1,48 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sonarpad_mobile_starter/services/audiobook_export_service.dart';
 import 'package:sonarpad_mobile_starter/tts/edge_tts_bridge.dart';
 
 void main() {
   final tts = EdgeTtsBridge();
 
+  for (final count in [0, 1, 2, 4, 8]) {
+    test('audiobook split $count keeps all speech in order', () {
+      for (final text in [
+        'Uno due tre quattro cinque sei sette otto.',
+        '一。二。三。四。五。六。七。八。',
+        List.generate(
+          53,
+          (i) => 'Titolo $i. ${"frase. " * (i % 7)}',
+        ).join('\n\n'),
+      ]) {
+        final chunks = tts.splitTextForStreaming(text);
+        final groups = AudiobookExportService.groupChunks(chunks, count);
+        expect(groups.length, count == 0 ? 1 : count);
+        expect(groups.every((part) => part.isNotEmpty), isTrue);
+        expect(
+          groups.expand((part) => part).every((s) => s.trim().isNotEmpty),
+          isTrue,
+        );
+        expect(
+          groups.expand((part) => part).join().replaceAll(' ', ''),
+          chunks.join().replaceAll(' ', ''),
+        );
+        if (chunks.length >= count) {
+          expect(groups.expand((part) => part), orderedEquals(chunks));
+        }
+      }
+    });
+  }
+
+  test('does not split a word or create empty audio files', () {
+    expect(
+      () => AudiobookExportService.groupChunks(['Unica'], 2),
+      throwsA(isA<AudiobookTooShort>()),
+    );
+  });
+
   test('short clauses stay together up to and including 650 characters', () {
-    final text = 'Prima; poi: ancora, ' + 'a' * 629 + '.';
+    final text = 'Prima; poi: ancora, ${"a" * 629}.';
     expect(text.length, 650);
     expect(tts.splitTextForStreaming('Titolo\n\n$text'), ['Titolo', text]);
   });

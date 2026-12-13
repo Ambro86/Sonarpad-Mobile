@@ -1139,6 +1139,19 @@
   "@exportSavedInSonarpad": {
     "description": "Localized text for exportSavedInSonarpad."
   },
+  "audiobookResumeTitle": "Sesli kitap oluşturma işlemi kesildi",
+  "audiobookResumeMessage": "Sesin %{percent} kadarı oluşturuldu. İlk ayarlarla devam etmek ister misiniz?",
+  "audiobookRestart": "Baştan başla",
+  "audiobookAnnouncement": "Her parçanın başında duyuru",
+  "audiobookAnnouncementNone": "Duyuru yok",
+  "audiobookAnnouncementTitle": "Kitap başlığı",
+  "audiobookAnnouncementTitleNumber": "Kitap başlığı + parça numarası",
+  "audiobookAnnouncementFileName": "Dosya adı",
+  "audiobookAnnouncementFileNameNumber": "Dosya adı + parça numarası",
+  "audiobookAnnouncePart": "{label}, {number}. parça",
+  "audiobookSplit": "Sesli kitabı böl",
+  "audiobookPartCount": "{count, plural, =0{Bölme} =1{1 bölüm} other{{count} bölüm}}",
+  "audiobookPartsReady": "Sesli kitabın tüm bölümlerini birlikte kaydedebilir veya paylaşabilirsiniz.",
   "audiobookExportProgressTitle": "Sesli kitap oluşturuluyor",
   "@audiobookExportProgressTitle": {
     "description": "Title shown while exporting an audiobook."

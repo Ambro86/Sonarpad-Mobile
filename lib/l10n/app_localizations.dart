@@ -5209,6 +5209,84 @@ abstract class AppLocalizations {
   /// **'File salvato nei Documenti di Sonarpad.'**
   String get exportSavedInSonarpad;
 
+  /// No description provided for @audiobookResumeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Creazione audiolibro interrotta'**
+  String get audiobookResumeTitle;
+
+  /// No description provided for @audiobookResumeMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'È già stato generato il {percent}% dell’audio. Vuoi riprendere con le impostazioni originali?'**
+  String audiobookResumeMessage(int percent);
+
+  /// No description provided for @audiobookRestart.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricomincia dall’inizio'**
+  String get audiobookRestart;
+
+  /// No description provided for @audiobookAnnouncement.
+  ///
+  /// In it, this message translates to:
+  /// **'Annuncio all\'inizio di ogni parte'**
+  String get audiobookAnnouncement;
+
+  /// No description provided for @audiobookAnnouncementNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun annuncio'**
+  String get audiobookAnnouncementNone;
+
+  /// No description provided for @audiobookAnnouncementTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Titolo del libro'**
+  String get audiobookAnnouncementTitle;
+
+  /// No description provided for @audiobookAnnouncementTitleNumber.
+  ///
+  /// In it, this message translates to:
+  /// **'Titolo del libro + numero della parte'**
+  String get audiobookAnnouncementTitleNumber;
+
+  /// No description provided for @audiobookAnnouncementFileName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome del file'**
+  String get audiobookAnnouncementFileName;
+
+  /// No description provided for @audiobookAnnouncementFileNameNumber.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome del file + numero della parte'**
+  String get audiobookAnnouncementFileNameNumber;
+
+  /// No description provided for @audiobookAnnouncePart.
+  ///
+  /// In it, this message translates to:
+  /// **'{label}, parte {number}'**
+  String audiobookAnnouncePart(String label, int number);
+
+  /// No description provided for @audiobookSplit.
+  ///
+  /// In it, this message translates to:
+  /// **'Dividi audiolibro'**
+  String get audiobookSplit;
+
+  /// No description provided for @audiobookPartCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Nessuna divisione} =1{1 parte} other{{count} parti}}'**
+  String audiobookPartCount(int count);
+
+  /// No description provided for @audiobookPartsReady.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi salvare o condividere tutte le parti dell’audiolibro insieme.'**
+  String get audiobookPartsReady;
+
   /// Title shown while exporting an audiobook.
   ///
   /// In it, this message translates to:

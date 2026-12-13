@@ -3357,6 +3357,19 @@
   "@exportSavedInSonarpad": {
     "description": "Localized text for exportSavedInSonarpad."
   },
+  "audiobookResumeTitle": "Hörbucherstellung unterbrochen",
+  "audiobookResumeMessage": "{percent} % der Audiodaten wurden bereits erzeugt. Möchtest du mit den ursprünglichen Einstellungen fortfahren?",
+  "audiobookRestart": "Von vorn beginnen",
+  "audiobookAnnouncement": "Ansage am Anfang jedes Teils",
+  "audiobookAnnouncementNone": "Keine Ansage",
+  "audiobookAnnouncementTitle": "Buchtitel",
+  "audiobookAnnouncementTitleNumber": "Buchtitel + Teilenummer",
+  "audiobookAnnouncementFileName": "Dateiname",
+  "audiobookAnnouncementFileNameNumber": "Dateiname + Teilenummer",
+  "audiobookAnnouncePart": "{label}, Teil {number}",
+  "audiobookSplit": "Hörbuch aufteilen",
+  "audiobookPartCount": "{count, plural, =0{Keine Aufteilung} =1{1 Teil} other{{count} Teile}}",
+  "audiobookPartsReady": "Du kannst alle Teile des Hörbuchs zusammen speichern oder teilen.",
   "audiobookExportProgressTitle": "Hörbuch wird erstellt",
   "@audiobookExportProgressTitle": {
     "description": "Title shown while exporting an audiobook."
