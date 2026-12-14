@@ -137,6 +137,9 @@ class TravelStrings {
     'time_night': 'Notte, 00:00–05:59',
     'timeEmpty': 'Nessun viaggio in questa fascia oraria.',
     'showAllDay': 'Mostra tutto il giorno',
+    'filterByCarrier': 'Filtra i risultati per',
+    'applyCarrierFilter': 'Applica filtro',
+    'allCarriers': 'Tutte le compagnie e i servizi',
 
     'title': 'Ricerca viaggi',
     'italianOnly':
@@ -346,6 +349,9 @@ class TravelStrings {
     'time_night': 'Night, 00:00–05:59',
     'timeEmpty': 'No journeys in this time range.',
     'showAllDay': 'Show all day',
+    'filterByCarrier': 'Filter results by',
+    'applyCarrierFilter': 'Apply filter',
+    'allCarriers': 'All carriers and services',
 
     'italianOnly':
         'Travel search is currently available only with the Italian interface.',

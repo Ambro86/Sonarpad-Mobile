@@ -815,6 +815,105 @@ class _TravelCardsScreenState extends State<_TravelCardsScreen> {
   }
 }
 
+String _carrier(Map<String, dynamic> item) =>
+    item['carrierCode']?.toString().trim() ?? '';
+
+typedef _TravelPageHandler = bool Function(List<Map<String, dynamic>> items);
+
+class _TravelCarrierFilterScreen extends StatefulWidget {
+  const _TravelCarrierFilterScreen({
+    required this.items,
+    required this.selected,
+    required this.loadPages,
+  });
+
+  final List<Map<String, dynamic>> items;
+  final Set<String> selected;
+  final Future<void> Function(_TravelPageHandler)? loadPages;
+
+  @override
+  State<_TravelCarrierFilterScreen> createState() =>
+      _TravelCarrierFilterScreenState();
+}
+
+class _TravelCarrierFilterScreenState
+    extends State<_TravelCarrierFilterScreen> {
+  late final _selected = {...widget.selected};
+  final _options = <String>{};
+  bool _loading = false;
+  Object? _loadError;
+
+  @override
+  void initState() {
+    super.initState();
+    _options.addAll(
+      widget.items.map(_carrier).where((name) => name.isNotEmpty),
+    );
+    _options.addAll(widget.selected);
+    if (widget.loadPages != null) {
+      _loading = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_load());
+      });
+    }
+  }
+
+  Future<void> _load() async {
+    try {
+      await widget.loadPages!((items) {
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return false;
+        // Append new names without moving the switch under VoiceOver focus.
+        final before = _options.length;
+        _options.addAll(items.map(_carrier).where((name) => name.isNotEmpty));
+        if (_options.length != before) setState(() {});
+        return true;
+      });
+    } catch (e) {
+      _loadError = e;
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = _strings(context);
+    return _page(t.t('filterByCarrier'), [
+      for (final name in _options)
+        AccessibleListRow(
+          id: 'carrier-$name',
+          title: name,
+          kind: 'toggle',
+          toggleValue: _selected.contains(name),
+          onValueChanged: (value) => setState(() {
+            if (value == true) {
+              _selected.add(name);
+            } else {
+              _selected.remove(name);
+            }
+          }),
+        ),
+      if (_loading) _info('working', t.t('working')),
+      if (_loadError != null) _info('error', _error(t, _loadError!)),
+      if (!_loading && _loadError == null && _options.isEmpty)
+        _info('empty', t.t('filterNoResults')),
+      if (_options.isNotEmpty)
+        _action(
+          'apply-carriers',
+          t.t('applyCarrierFilter'),
+          () => Navigator.pop(context, _selected),
+          enabled: !_loading && _loadError == null,
+        ),
+      _action(
+        'all-carriers',
+        t.t('allCarriers'),
+        () => Navigator.pop(context, <String>{}),
+        enabled: !_loading && _loadError == null,
+      ),
+    ]);
+  }
+}
+
 class TravelResultsScreen extends StatefulWidget {
   const TravelResultsScreen({
     super.key,
@@ -835,6 +934,7 @@ class _TravelResultsScreenState extends State<TravelResultsScreen> {
   bool _busy = false;
   int _pageNumber = 1;
   List<Map<String, dynamic>>? _allItems;
+  Set<String> _carriers = {};
   TravelTimeBand get _band => widget.outbound == null
       ? widget.query.outboundTime
       : widget.query.inboundTime;
@@ -896,35 +996,61 @@ class _TravelResultsScreenState extends State<TravelResultsScreen> {
         if (!mounted) return;
       }
       if (_band != TravelTimeBand.all || _allItems != null) {
-        // Collect provider pages before local pagination; never filter only page 1.
-        final collected = <String, Map<String, dynamic>>{};
-        var data = _data!;
-        var nextPage = 1;
-        var complete = data['status'] == 'complete';
-        while (true) {
-          for (final item
-              in (data['items'] as List).cast<Map<String, dynamic>>()) {
-            collected[item['choice_id'].toString()] = item;
-          }
-          if (data['has_next'] != true) break;
-          data = await widget.service.results(
-            page: ++nextPage,
-            outbound: widget.outbound?['choice_id'] as String?,
-          );
-          if (!mounted) return;
-          complete = complete && data['status'] == 'complete';
-        }
-        setState(() {
-          _allItems = collected.values.toList();
-          _pageNumber = 1;
-          _data = {..._data!, 'status': complete ? 'complete' : 'polling'};
-        });
+        await _collectPages();
       }
     } catch (e) {
       if (mounted) setState(() => _errorText = _error(t, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  // Both filters use every result page, preserving the original choice IDs.
+  Future<void> _collectPages([_TravelPageHandler? onPage]) async {
+    final collected = <String, Map<String, dynamic>>{};
+    final current = _data!;
+    final currentPage = _pageNumber;
+    var complete = true;
+    for (var page = 1; ; page++) {
+      final data =
+          page == currentPage &&
+              (onPage == null || current['status'] == 'complete')
+          ? current
+          : await widget.service.results(
+              page: page,
+              outbound: widget.outbound?['choice_id'] as String?,
+            );
+      if (!mounted) return;
+      final items = (data['items'] as List).cast<Map<String, dynamic>>();
+      if (onPage != null && !onPage(items)) return;
+      for (final item in items) {
+        collected[item['choice_id'].toString()] = item;
+      }
+      complete = complete && data['status'] == 'complete';
+      if (data['has_next'] != true) break;
+    }
+    setState(() {
+      _allItems = collected.values.toList();
+      _data = {...current, 'status': complete ? 'complete' : 'polling'};
+    });
+  }
+
+  Future<void> _filterCarriers(List<Map<String, dynamic>> available) async {
+    if (_busy) return;
+    final result = await Navigator.of(context).push<Set<String>>(
+      MaterialPageRoute(
+        builder: (_) => _TravelCarrierFilterScreen(
+          items: available,
+          selected: _carriers,
+          loadPages: _allItems == null ? _collectPages : null,
+        ),
+      ),
+    );
+    if (!mounted || result == null) return;
+    setState(() {
+      _carriers = result;
+      _pageNumber = 1;
+    });
   }
 
   Future<void> _select(Map<String, dynamic> item) async {
@@ -979,7 +1105,11 @@ class _TravelResultsScreenState extends State<TravelResultsScreen> {
         _allItems ??
         (data?['items'] as List? ?? []).cast<Map<String, dynamic>>();
     final filtered = available
-        .where((item) => _band.matches(item['departureTime']))
+        .where(
+          (item) =>
+              _band.matches(item['departureTime']) &&
+              (_carriers.isEmpty || _carriers.contains(_carrier(item))),
+        )
         .toList();
     final items = _allItems == null
         ? filtered
@@ -999,6 +1129,17 @@ class _TravelResultsScreenState extends State<TravelResultsScreen> {
           (v) => unawaited(_changeTime(v)),
           enabled: !_busy,
         ),
+        if (_carriers.isNotEmpty ||
+            available.any((item) => _carrier(item).isNotEmpty) ||
+            data?['has_next'] == true ||
+            _pageNumber > 1)
+          _action(
+            'filter-carriers',
+            t.t('filterByCarrier'),
+            () => _filterCarriers(available),
+            subtitle: _carriers.isEmpty ? null : _carriers.join(', '),
+            enabled: !_busy,
+          ),
         if (_busy) _info('working', t.t('working')),
         if (_errorText != null) _info('error', _errorText!),
         if (data != null && data['status'] != 'complete')
@@ -1009,7 +1150,9 @@ class _TravelResultsScreenState extends State<TravelResultsScreen> {
             items.isEmpty)
           _info(
             'empty',
-            t.t(_band == TravelTimeBand.all ? 'empty' : 'timeEmpty'),
+            _carriers.isNotEmpty
+                ? t.t('filterNoResults')
+                : t.t(_band == TravelTimeBand.all ? 'empty' : 'timeEmpty'),
           ),
         if (_band != TravelTimeBand.all)
           _action(
