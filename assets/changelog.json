@@ -21,7 +21,8 @@
       "Ripristinato il funzionamento di SonarTube e SonarMusic in riproduzione, download e preparazione delle audiodescrizioni. Ora vengono gestiti correttamente gli stream con audio e video separati, selezionando la traccia audio originale. Migliorati il cambio traccia e la ripresa dai segnalibri, mantenendo sincronizzati audio e video.",
       "Corretto un problema per cui, condividendo un documento con Sonarpad da un’altra app, a volte si apriva solo l’app senza mostrare il documento.",
       "In Ricerca viaggi, sopra l’elenco trovi il pulsante «Filtra i risultati per». Puoi scegliere una o più compagnie o tipi di treno, come Frecciarossa, Italo e Regionale. Puoi combinare il filtro con la fascia oraria e fare scelte diverse per l’andata e il ritorno.",
-      "In Ricerca viaggi, i risultati e il riepilogo ora indicano, in ordine, dove cambiare treno o pullman e in quali aeroporti fare scalo. Se arrivi in una stazione e riparti da un’altra, trovi i nomi di entrambe."
+      "In Ricerca viaggi, i risultati e il riepilogo ora indicano, in ordine, dove cambiare treno o pullman e in quali aeroporti fare scalo. Se arrivi in una stazione e riparti da un’altra, trovi i nomi di entrambe.",
+      "In «Cerca luoghi e attività» e «Percorsi» puoi scegliere 20 nuove destinazioni in America Latina, tra cui Messico, Argentina, Colombia, Cile e Perù. I nomi sono nella lingua dell’app e Sonarpad ricorda il Paese scelto in ciascuna schermata."
     ],
     "it_extra": [
       "Puoi guardare i contenuti protetti di LA7 Play sul sito ufficiale di LA7 senza uscire da SonarPad. Su iPhone la puntata si apre direttamente in Safari. Tocca «Play» per avviare la riproduzione. Su Android, dopo la tua conferma, SonarPad apre la puntata nel browser interno e prova ad avviare la riproduzione automaticamente.",
@@ -46,7 +47,8 @@
       "Restored SonarTube and SonarMusic playback, downloads and video preparation for audio descriptions. Separate audio and video streams are now handled correctly, with the original audio track selected. Improved audio track switching and bookmark resume while keeping audio and video synchronized.",
       "Fixed an issue where sharing a document with Sonarpad from another app sometimes opened Sonarpad without displaying the document.",
       "In Travel search, use “Filter results by” above the list to select one or more train services, bus companies or airlines. You can combine this filter with a departure time range and make different choices for the outbound and return journeys.",
-      "Travel search results and the trip summary now list, in order, where to change trains or buses and which airports you’ll connect through. If you arrive at one station and leave from another, both names are shown."
+      "Travel search results and the trip summary now list, in order, where to change trains or buses and which airports you’ll connect through. If you arrive at one station and leave from another, both names are shown.",
+      "In “Find places and businesses” and “Routes”, you can now choose from 20 additional destinations in Latin America, including Mexico, Argentina, Colombia, Chile and Peru. Names appear in the app’s language, and Sonarpad remembers your country selection on each screen."
     ],
     "fr": [
       "Le dictionnaire en ligne recherche désormais en minuscules les mots saisis avec une majuscule initiale ou entièrement en majuscules. Par exemple, « Maison » et « MAISON » sont recherchés sous la forme « maison ».",
@@ -67,7 +69,8 @@
       "Rétablissement de la lecture, des téléchargements et de la préparation des vidéos pour les audiodescriptions dans SonarTube et SonarMusic. Les flux audio et vidéo séparés sont désormais correctement pris en charge, avec sélection de la piste audio originale. Amélioration du changement de piste et de la reprise depuis les signets, tout en maintenant la synchronisation audio et vidéo.",
       "Correction d’un problème qui, lors du partage d’un document avec Sonarpad depuis une autre application, ouvrait parfois Sonarpad sans afficher le document.",
       "Dans la recherche de voyages, utilisez « Filtrer les résultats par » au-dessus de la liste pour choisir un ou plusieurs types de trains ou compagnies de car ou d’avion. Vous pouvez aussi filtrer par plage horaire et faire des choix différents pour l’aller et le retour.",
-      "Les résultats de recherche et le récapitulatif du voyage indiquent désormais, dans l’ordre, où changer de train ou de car et dans quels aéroports faire escale. Si vous arrivez dans une gare et repartez d’une autre, les noms des deux gares sont indiqués."
+      "Les résultats de recherche et le récapitulatif du voyage indiquent désormais, dans l’ordre, où changer de train ou de car et dans quels aéroports faire escale. Si vous arrivez dans une gare et repartez d’une autre, les noms des deux gares sont indiqués.",
+      "Dans « Rechercher des lieux et des activités » et « Itinéraires », vous pouvez choisir 20 destinations supplémentaires en Amérique latine, dont le Mexique, l’Argentine, la Colombie, le Chili et le Pérou. Les noms s’affichent dans la langue de l’application et Sonarpad mémorise le pays choisi sur chaque écran."
     ],
     "es": [
       "El diccionario en línea ahora busca en minúsculas las palabras escritas con mayúscula inicial o enteramente en mayúsculas. Por ejemplo, tanto «Casa» como «CASA» se buscan como «casa».",
@@ -88,7 +91,8 @@
       "Restablecido el funcionamiento de SonarTube y SonarMusic en la reproducción, las descargas y la preparación de vídeos para audiodescripciones. Ahora se gestionan correctamente los flujos de audio y vídeo separados, seleccionando la pista de audio original. Mejorados el cambio de pista y la reanudación desde marcadores, manteniendo el audio y el vídeo sincronizados.",
       "Se ha corregido un problema por el que, al compartir un documento con Sonarpad desde otra aplicación, a veces se abría Sonarpad sin mostrar el documento.",
       "En la búsqueda de viajes, pulsa «Filtrar resultados por» encima de la lista para elegir uno o varios tipos de tren, empresas de autobuses o aerolíneas. Puedes combinar este filtro con la franja horaria y elegir opciones distintas para la ida y la vuelta.",
-      "Los resultados de la búsqueda y el resumen del viaje ahora indican, en orden, dónde cambiar de tren o autobús y en qué aeropuertos hacer escala. Si llegas a una estación y sales de otra, verás los nombres de ambas."
+      "Los resultados de la búsqueda y el resumen del viaje ahora indican, en orden, dónde cambiar de tren o autobús y en qué aeropuertos hacer escala. Si llegas a una estación y sales de otra, verás los nombres de ambas.",
+      "En «Buscar lugares y negocios» y «Rutas» ahora puedes elegir 20 destinos más de América Latina, entre ellos México, Argentina, Colombia, Chile y Perú. Los nombres aparecen en el idioma de la aplicación y Sonarpad recuerda el país que eliges en cada pantalla."
     ],
     "pt": [
       "O dicionário online passa a pesquisar em minúsculas as palavras escritas com inicial maiúscula ou só com maiúsculas. Por exemplo, «Casa» e «CASA» são pesquisadas como «casa».",
@@ -109,7 +113,8 @@
       "Restabelecido o funcionamento do SonarTube e do SonarMusic na reprodução, nas transferências e na preparação de vídeos para audiodescrições. Os fluxos de áudio e vídeo separados são agora tratados corretamente, com seleção da faixa de áudio original. Melhoradas a mudança de faixa e a retoma a partir dos marcadores, mantendo o áudio e o vídeo sincronizados.",
       "Foi corrigido um problema que, ao partilhar um documento com o Sonarpad a partir de outra aplicação, por vezes fazia com que o Sonarpad abrisse sem mostrar o documento.",
       "Na pesquisa de viagens, use «Filtrar resultados por» acima da lista para escolher um ou mais tipos de comboio, empresas de autocarros ou companhias aéreas. Pode combinar este filtro com o intervalo horário e escolher opções diferentes para a ida e a volta.",
-      "Os resultados da pesquisa e o resumo da viagem indicam agora, por ordem, onde mudar de comboio ou de autocarro e em que aeroportos fazer escala. Se chegar a uma estação e partir de outra, verá os nomes de ambas."
+      "Os resultados da pesquisa e o resumo da viagem indicam agora, por ordem, onde mudar de comboio ou de autocarro e em que aeroportos fazer escala. Se chegar a uma estação e partir de outra, verá os nomes de ambas.",
+      "Em «Pesquisar locais e empresas» e «Percursos», pode agora escolher mais 20 destinos na América Latina, incluindo o México, a Argentina, a Colômbia, o Chile e o Peru. Os nomes aparecem no idioma da aplicação e o Sonarpad memoriza o país escolhido em cada ecrã."
     ],
     "pt_BR": [
       "O dicionário on-line agora busca em minúsculas as palavras digitadas com inicial maiúscula ou inteiramente em maiúsculas. Por exemplo, tanto “Casa” quanto “CASA” são buscadas como “casa”.",
@@ -130,7 +135,8 @@
       "Restaurado o funcionamento do SonarTube e do SonarMusic na reprodução, nos downloads e na preparação de vídeos para audiodescrições. Agora os fluxos de áudio e vídeo separados são tratados corretamente, com seleção da faixa de áudio original. Melhoradas a troca de faixa e a retomada a partir dos marcadores, mantendo o áudio e o vídeo sincronizados.",
       "Corrigimos um problema que às vezes fazia o Sonarpad abrir sem exibir o documento compartilhado por outro aplicativo.",
       "Na busca de viagens, toque em “Filtrar resultados por” acima da lista para escolher um ou mais tipos de trem, empresas de ônibus ou companhias aéreas. Você pode combinar esse filtro com a faixa de horário e escolher opções diferentes para a ida e a volta.",
-      "Os resultados da busca e o resumo da viagem agora mostram, em ordem, onde trocar de trem ou ônibus e em quais aeroportos fazer conexão. Se você chegar a uma estação e sair de outra, verá os nomes das duas."
+      "Os resultados da busca e o resumo da viagem agora mostram, em ordem, onde trocar de trem ou ônibus e em quais aeroportos fazer conexão. Se você chegar a uma estação e sair de outra, verá os nomes das duas.",
+      "Em “Buscar lugares e empresas” e “Percursos”, você pode escolher mais 20 destinos na América Latina, incluindo México, Argentina, Colômbia, Chile e Peru. Os nomes aparecem no idioma do aplicativo e o Sonarpad lembra o país escolhido em cada tela."
     ],
     "pl": [
       "Słownik online wyszukuje teraz małymi literami słowa wpisane wielką literą lub samymi wielkimi literami. Na przykład „Dom” i „DOM” są wyszukiwane jako „dom”.",
@@ -151,7 +157,8 @@
       "Przywrócono odtwarzanie, pobieranie i przygotowywanie filmów do audiodeskrypcji w SonarTube i SonarMusic. Oddzielne strumienie audio i wideo są teraz obsługiwane prawidłowo, z wyborem oryginalnej ścieżki dźwiękowej. Ulepszono zmianę ścieżek i wznawianie od zakładek z zachowaniem synchronizacji dźwięku i obrazu.",
       "Naprawiono błąd, przez który po udostępnieniu dokumentu z innej aplikacji Sonarpad czasami uruchamiał się bez wyświetlenia dokumentu.",
       "W wyszukiwarce podróży wybierz „Filtruj wyniki według” nad listą, aby zaznaczyć jeden lub kilka rodzajów pociągów, przewoźników autobusowych lub linii lotniczych. Możesz połączyć ten filtr z przedziałem godzin odjazdu i wybrać inne opcje dla podróży w każdą stronę.",
-      "Wyniki wyszukiwania i podsumowanie podróży pokazują teraz po kolei, gdzie trzeba się przesiąść do innego pociągu lub autobusu i na których lotniskach są przesiadki. Jeśli przyjeżdżasz na jeden dworzec, a odjeżdżasz z innego, zobaczysz nazwy obu dworców."
+      "Wyniki wyszukiwania i podsumowanie podróży pokazują teraz po kolei, gdzie trzeba się przesiąść do innego pociągu lub autobusu i na których lotniskach są przesiadki. Jeśli przyjeżdżasz na jeden dworzec, a odjeżdżasz z innego, zobaczysz nazwy obu dworców.",
+      "W sekcjach „Szukaj miejsc i firm” oraz „Trasy” możesz teraz wybrać 20 nowych miejsc docelowych w Ameryce Łacińskiej, w tym Meksyk, Argentynę, Kolumbię, Chile i Peru. Nazwy są wyświetlane w języku aplikacji, a Sonarpad zapamiętuje kraj wybrany na każdym ekranie."
     ],
     "cs": [
       "Online slovník nyní hledá slova zadaná s velkým počátečním písmenem nebo samými velkými písmeny v podobě s malými písmeny. Například „Dům“ i „DŮM“ vyhledá jako „dům“.",
@@ -172,7 +179,8 @@
       "Obnoveno přehrávání, stahování a příprava videí pro audiopopis v SonarTube a SonarMusic. Samostatné zvukové a obrazové streamy jsou nyní správně zpracovány s výběrem původní zvukové stopy. Vylepšeno přepínání zvukových stop a pokračování od záložek při zachování synchronizace zvuku a obrazu.",
       "Opravena chyba, kvůli které se při sdílení dokumentu z jiné aplikace někdy otevřel Sonarpad, ale dokument se nezobrazil.",
       "Při vyhledávání spojení můžete tlačítkem „Filtrovat výsledky podle“ nad seznamem vybrat jeden či více druhů vlaků, autobusových dopravců nebo leteckých společností. Filtr můžete kombinovat s časovým rozmezím a nastavit ho zvlášť pro cestu tam a zpět.",
-      "Ve výsledcích vyhledávání a v přehledu cesty teď najdete v pořadí podle trasy místa přestupů na vlak či autobus i letiště, kde budete přestupovat. Pokud přijedete na jedno nádraží a odjíždíte z jiného, uvidíte názvy obou."
+      "Ve výsledcích vyhledávání a v přehledu cesty teď najdete v pořadí podle trasy místa přestupů na vlak či autobus i letiště, kde budete přestupovat. Pokud přijedete na jedno nádraží a odjíždíte z jiného, uvidíte názvy obou.",
+      "V částech „Hledat místa a firmy“ a „Trasy“ si nyní můžete vybrat dalších 20 destinací v Latinské Americe včetně Mexika, Argentiny, Kolumbie, Chile a Peru. Názvy se zobrazují v jazyce aplikace a Sonarpad si na každé obrazovce pamatuje zvolenou zemi."
     ],
     "de": [
       "Das Online-Wörterbuch sucht Wörter jetzt in Kleinschreibung, wenn sie mit einem Großbuchstaben beginnen oder ganz in Großbuchstaben eingegeben werden. So wird bei „Lesen“ und „LESEN“ nach „lesen“ gesucht.",
@@ -193,7 +201,8 @@
       "Wiedergabe, Downloads und die Vorbereitung von Videos für Audiodeskriptionen in SonarTube und SonarMusic funktionieren wieder. Getrennte Audio- und Videostreams werden jetzt korrekt verarbeitet und die Originaltonspur wird ausgewählt. Der Tonspurwechsel und die Wiedergabefortsetzung ab Lesezeichen wurden verbessert; Ton und Bild bleiben synchron.",
       "Ein Fehler wurde behoben, durch den sich beim Teilen eines Dokuments aus einer anderen App manchmal nur Sonarpad öffnete, ohne das Dokument anzuzeigen.",
       "Mit „Ergebnisse filtern nach“ über der Ergebnisliste der Reisesuche kannst du eine oder mehrere Zugarten, Busunternehmen oder Fluggesellschaften auswählen. Du kannst den Filter mit der Abfahrtszeit kombinieren und für Hin- und Rückreise unterschiedliche Optionen wählen.",
-      "Die Suchergebnisse und die Reiseübersicht zeigen jetzt in der Reihenfolge der Reise, wo du bei Bahn- und Busfahrten umsteigst und an welchen Flughäfen du den Anschlussflug nimmst. Wenn du an einem Bahnhof ankommst und von einem anderen weiterfährst, werden beide Namen angezeigt."
+      "Die Suchergebnisse und die Reiseübersicht zeigen jetzt in der Reihenfolge der Reise, wo du bei Bahn- und Busfahrten umsteigst und an welchen Flughäfen du den Anschlussflug nimmst. Wenn du an einem Bahnhof ankommst und von einem anderen weiterfährst, werden beide Namen angezeigt.",
+      "Unter „Orte und Unternehmen suchen“ und „Routen“ stehen 20 weitere Ziele in Lateinamerika zur Auswahl, darunter Mexiko, Argentinien, Kolumbien, Chile und Peru. Die Namen erscheinen in der Sprache der App. Sonarpad merkt sich für jede Ansicht das gewählte Land."
     ],
     "zh_CN": [
       "在线词典现在会将首字母大写或全部大写的单词转换为小写后再查询。例如，输入“House”或“HOUSE”都会查询“house”。",
@@ -214,7 +223,8 @@
       "恢复了 SonarTube 和 SonarMusic 的播放、下载以及音频描述视频准备功能。现在可以正确处理分离的音频和视频流，并选择视频的原始音轨。改进了音轨切换和从书签位置恢复播放，保持音画同步。",
       "修复了从其他应用向 Sonarpad 分享文档时，有时只打开 Sonarpad 却不显示文档的问题。",
       "在旅行搜索中，点按列表上方的“筛选搜索结果”，即可选择一种或多种列车类型、一家或多家长途客运公司或航空公司。你还可以结合出发时段进行筛选，并为去程和返程分别设置筛选条件。",
-      "旅行搜索结果和行程摘要现在会按行程顺序列出火车和长途客车的换乘站点以及航班的转机机场。如果到达站和下一程的出发站不同，两个站名都会显示。"
+      "旅行搜索结果和行程摘要现在会按行程顺序列出火车和长途客车的换乘站点以及航班的转机机场。如果到达站和下一程的出发站不同，两个站名都会显示。",
+      "“搜索地点和商家”和“路线”新增了 20 个拉丁美洲目的地，包括墨西哥、阿根廷、哥伦比亚、智利和秘鲁。名称以应用所用的语言显示，Sonarpad 会分别记住你在这两个页面上选择的国家或地区。"
     ],
     "uk": [
       "Онлайн-словник тепер шукає слова з малої літери, якщо їх введено з великої літери або повністю великими літерами. Наприклад, «Дім» і «ДІМ» шукаються як «дім».",
@@ -235,7 +245,8 @@
       "Відновлено відтворення, завантаження та підготовку відео для аудіоопису в SonarTube і SonarMusic. Окремі аудіо- та відеопотоки тепер обробляються правильно з вибором оригінальної звукової доріжки. Поліпшено перемикання доріжок і відновлення із закладок зі збереженням синхронізації звуку та зображення.",
       "Виправлено помилку, через яку під час передавання документа з іншої програми іноді відкривався Sonarpad, але сам документ не відображався.",
       "У пошуку подорожей натисніть «Фільтрувати результати за» над списком, щоб вибрати один або кілька типів поїздів, автобусних перевізників чи авіакомпаній. Цей фільтр можна поєднати з часом відправлення та налаштувати окремо для поїздок туди й назад.",
-      "У результатах пошуку та підсумку подорожі тепер послідовно вказано, де пересісти на інший поїзд чи автобус і в яких аеропортах будуть пересадки. Якщо ви прибуваєте на один вокзал, а вирушаєте з іншого, ви побачите назви обох."
+      "У результатах пошуку та підсумку подорожі тепер послідовно вказано, де пересісти на інший поїзд чи автобус і в яких аеропортах будуть пересадки. Якщо ви прибуваєте на один вокзал, а вирушаєте з іншого, ви побачите назви обох.",
+      "У розділах «Пошук місць і підприємств» і «Маршрути» тепер можна вибрати ще 20 напрямків у Латинській Америці, зокрема Мексику, Аргентину, Колумбію, Чилі та Перу. Назви відображаються мовою застосунку, а Sonarpad запам’ятовує вибрану країну окремо для кожного екрана."
     ],
     "ro": [
       "Dicționarul online caută acum cu litere mici cuvintele introduse cu inițială majusculă sau scrise integral cu majuscule. De exemplu, „Casă” și „CASĂ” sunt căutate ca „casă”.",
@@ -256,7 +267,8 @@
       "A fost restabilită funcționarea SonarTube și SonarMusic pentru redare, descărcări și pregătirea videoclipurilor pentru audiodescrieri. Fluxurile audio și video separate sunt acum gestionate corect, cu selectarea pistei audio originale. Au fost îmbunătățite schimbarea pistei și reluarea de la semnele de carte, menținând sincronizarea sunetului cu imaginea.",
       "Am remediat o problemă din cauza căreia, la partajarea unui document din altă aplicație, uneori se deschidea Sonarpad fără să afișeze documentul.",
       "În căutarea călătoriilor, apasă „Filtrează rezultatele după” deasupra listei pentru a selecta unul sau mai multe tipuri de tren, companii de autocare sau companii aeriene. Poți combina filtrul cu intervalul orar și poți alege opțiuni diferite pentru dus și întors.",
-      "Rezultatele căutării și rezumatul călătoriei arată acum, în ordine, unde schimbi trenul sau autocarul și pe ce aeroporturi faci escală. Dacă ajungi într-o stație și pleci din alta, vei vedea numele ambelor stații."
+      "Rezultatele căutării și rezumatul călătoriei arată acum, în ordine, unde schimbi trenul sau autocarul și pe ce aeroporturi faci escală. Dacă ajungi într-o stație și pleci din alta, vei vedea numele ambelor stații.",
+      "În „Caută locuri și firme” și „Rute” poți alege acum încă 20 de destinații din America Latină, printre care Mexic, Argentina, Columbia, Chile și Peru. Numele apar în limba aplicației, iar Sonarpad reține țara selectată pe fiecare ecran."
     ],
     "tr": [
       "Çevrimiçi sözlük, baş harfi büyük veya tamamı büyük harfle yazılan sözcükleri artık küçük harfe çevirerek arıyor. Örneğin “Işık” ve “IŞIK” yazıldığında “ışık” aranır.",
@@ -277,7 +289,8 @@
       "SonarTube ve SonarMusic oynatma, indirme ve sesli betimleme için video hazırlama işlevleri yeniden çalışır hâle getirildi. Ayrı ses ve video akışları artık doğru şekilde işleniyor ve özgün ses parçası seçiliyor. Ses parçası değiştirme ve yer imlerinden devam etme iyileştirildi; ses ve görüntü eşzamanlı tutuluyor.",
       "Başka bir uygulamadan Sonarpad ile belge paylaşıldığında bazen Sonarpad’in açılıp belgenin görüntülenmemesine neden olan sorun giderildi.",
       "Seyahat aramasında listenin üzerindeki “Sonuçları filtrele” düğmesiyle bir veya birden fazla tren türü, otobüs firması ya da hava yolu şirketi seçebilirsiniz. Bu filtreyi kalkış saati aralığıyla birlikte kullanabilir, gidiş ve dönüş için farklı seçimler yapabilirsiniz.",
-      "Arama sonuçlarında ve seyahat özetinde artık tren veya otobüs değiştirmeniz gereken yerler ve aktarma yapacağınız havalimanları yolculuk sırasına göre gösteriliyor. Bir istasyona varıp başka bir istasyondan yola devam ediyorsanız her ikisinin de adını görebilirsiniz."
+      "Arama sonuçlarında ve seyahat özetinde artık tren veya otobüs değiştirmeniz gereken yerler ve aktarma yapacağınız havalimanları yolculuk sırasına göre gösteriliyor. Bir istasyona varıp başka bir istasyondan yola devam ediyorsanız her ikisinin de adını görebilirsiniz.",
+      "“Yer ve işletme ara” ve “Rotalar” ekranlarına Latin Amerika’dan Meksika, Arjantin, Kolombiya, Şili ve Peru dâhil 20 yeni yer eklendi. Adlar uygulamanın dilinde gösterilir ve Sonarpad her ekranda seçtiğiniz ülkeyi ayrı ayrı hatırlar."
     ],
     "nl": [
       "Het online woordenboek zoekt woorden nu in kleine letters op als je ze met een beginhoofdletter of helemaal in hoofdletters invoert. Zo worden ‘Huis’ en ‘HUIS’ beide opgezocht als ‘huis’.",
@@ -298,7 +311,8 @@
       "Het afspelen, downloaden en voorbereiden van video’s voor audiodescriptie in SonarTube en SonarMusic werkt weer. Afzonderlijke audio- en videostreams worden nu correct verwerkt, waarbij de oorspronkelijke audiotrack wordt geselecteerd. Het wisselen van audiotrack en hervatten vanaf bladwijzers is verbeterd, met behoud van synchronisatie tussen geluid en beeld.",
       "Een probleem opgelost waarbij Sonarpad soms wel opende maar het document niet liet zien als je het vanuit een andere app deelde.",
       "Met ‘Resultaten filteren op’ boven de lijst met reizen kun je een of meer treintypen, busmaatschappijen of luchtvaartmaatschappijen kiezen. Je kunt dit filter combineren met een tijdvak voor vertrek en voor de heen- en terugreis verschillende keuzes maken.",
-      "In de zoekresultaten en het reisoverzicht zie je nu in volgorde waar je van trein of bus moet wisselen en op welke luchthavens je overstapt. Als je op het ene station aankomt en vanaf een ander station vertrekt, zie je beide namen."
+      "In de zoekresultaten en het reisoverzicht zie je nu in volgorde waar je van trein of bus moet wisselen en op welke luchthavens je overstapt. Als je op het ene station aankomt en vanaf een ander station vertrekt, zie je beide namen.",
+      "In ‘Plaatsen en bedrijven zoeken’ en ‘Routes’ kun je nu 20 extra bestemmingen in Latijns-Amerika kiezen, waaronder Mexico, Argentinië, Colombia, Chili en Peru. De namen verschijnen in de taal van de app en Sonarpad onthoudt per scherm welk land je hebt gekozen."
     ]
   },
   {

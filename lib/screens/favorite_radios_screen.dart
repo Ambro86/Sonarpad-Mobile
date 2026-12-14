@@ -128,6 +128,10 @@ class _FavoriteRadiosScreenState extends State<FavoriteRadiosScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final canSchedule = canScheduleRadioRecording(
+      l10n,
+      widget.recordingFeatureUnlocked,
+    );
     return Scaffold(
       appBar: SonarpadAppBar(
         title: Text(l10n.radioFavoritesButton),
@@ -170,7 +174,7 @@ class _FavoriteRadiosScreenState extends State<FavoriteRadiosScreen> {
                                       id: 'play_record',
                                       label: l10n.playAndRecord,
                                     ),
-                                  if (widget.recordingFeatureUnlocked)
+                                  if (canSchedule)
                                     AccessibleCustomAction(
                                       id: 'schedule_recording',
                                       label: l10n.radioScheduleDialogTitle,
@@ -184,11 +188,11 @@ class _FavoriteRadiosScreenState extends State<FavoriteRadiosScreen> {
                                       label: l10n.playAndRecord,
                                       icon: 'record',
                                     ),
-                                  if (widget.recordingFeatureUnlocked)
+                                  if (canSchedule)
                                     AccessibleVisualAction(
                                       id: 'schedule_recording',
                                       label: l10n.radioScheduleDialogTitle,
-                                      icon: 'record',
+                                      icon: 'calendar',
                                     ),
                                 ],
                               );
@@ -221,7 +225,7 @@ class _FavoriteRadiosScreenState extends State<FavoriteRadiosScreen> {
                               }
                               break;
                             case 'schedule_recording':
-                              if (widget.recordingFeatureUnlocked) {
+                              if (canSchedule) {
                                 await showRadioScheduleRecordingAction(context, station);
                               }
                               break;
@@ -251,6 +255,7 @@ class _FavoriteRadiosScreenState extends State<FavoriteRadiosScreen> {
                         padding: const EdgeInsets.only(bottom: 8),
                         child: RadioTile(
                           key: ValueKey('favorite_radio_tile_${station.streamUrl}'),
+                          recordingFeatureUnlocked: widget.recordingFeatureUnlocked,
                           station: station,
                           isFavorite: true,
                           isPlaying: false,
@@ -272,13 +277,6 @@ class _FavoriteRadiosScreenState extends State<FavoriteRadiosScreen> {
                               CustomSemanticsAction(
                                 label: l10n.playAndRecord,
                               ): () => _playAndRecord(station),
-                            if (widget.recordingFeatureUnlocked)
-                              CustomSemanticsAction(
-                                label: l10n.radioScheduleDialogTitle,
-                              ): () => showRadioScheduleRecordingAction(
-                                    context,
-                                    station,
-                                  ),
                           },
                           extraTrailingActions: [
                             if (widget.recordingFeatureUnlocked)
@@ -289,18 +287,6 @@ class _FavoriteRadiosScreenState extends State<FavoriteRadiosScreen> {
                                 tooltip: l10n.playAndRecord,
                                 onPressed: () => _playAndRecord(station),
                                 icon: const Icon(Icons.fiber_manual_record),
-                              ),
-                            if (widget.recordingFeatureUnlocked)
-                              IconButton(
-                                key: ValueKey(
-                                  'favorite_radio_schedule_${station.streamUrl}',
-                                ),
-                                tooltip: l10n.radioScheduleDialogTitle,
-                                onPressed: () => showRadioScheduleRecordingAction(
-                                  context,
-                                  station,
-                                ),
-                                icon: const Icon(Icons.schedule),
                               ),
                           ],
                         ),

@@ -7,7 +7,6 @@ import '../services/recent_routes_service.dart';
 import '../services/route_service.dart';
 import 'route_result_screen.dart';
 import '../utils/status_message.dart';
-import '../utils/country_name_helper.dart';
 import '../utils/route_country_options.dart';
 import '../widgets/universal_accessible_view.dart';
 
@@ -528,75 +527,11 @@ class _RouteScreenState extends State<RouteScreen> {
                   initialValue: _countryCode,
                   decoration: InputDecoration(labelText: l10n.routeCountry),
                   items: [
-                    DropdownMenuItem(
-                      value: 'it',
-                      child: Text(l10n.routeCountryItaly),
-                    ),
-                    DropdownMenuItem(
-                      value: 'fr',
-                      child: Text(l10n.routeCountryFrance),
-                    ),
-                    DropdownMenuItem(
-                      value: 'es',
-                      child: Text(l10n.routeCountrySpain),
-                    ),
-                    DropdownMenuItem(
-                      value: 'pt',
-                      child: Text(l10n.radioCountryOptionPt),
-                    ),
-                    DropdownMenuItem(
-                      value: 'br',
-                      child: Text(l10n.radioCountryOptionBr),
-                    ),
-                    DropdownMenuItem(
-                      value: 'pl',
-                      child: Text(l10n.radioCountryOptionPl),
-                    ),
-                    DropdownMenuItem(
-                      value: 'cz',
-                      child: Text(l10n.routeCountryCzechRepublic),
-                    ),
-                    DropdownMenuItem(
-                      value: 'au',
-                      child: Text(l10n.radioCountryOptionAu),
-                    ),
-                    DropdownMenuItem(
-                      value: 'ca',
-                      child: Text(l10n.radioCountryOptionCa),
-                    ),
-                    DropdownMenuItem(
-                      value: 'de',
-                      child: Text(l10n.radioCountryOptionDe),
-                    ),
-                    DropdownMenuItem(
-                      value: 'nl',
-                      child: Text(l10n.radioCountryOptionNl),
-                    ),
-                    DropdownMenuItem(
-                      value: 'gb',
-                      child: Text(l10n.radioCountryOptionGb),
-                    ),
-                    DropdownMenuItem(
-                      value: 'us',
-                      child: Text(l10n.radioCountryOptionUs),
-                    ),
-                    DropdownMenuItem(
-                      value: 'ua',
-                      child: Text(
-                        localizedCountryDisplayName(
-                          'UA',
-                          localeName: l10n.localeName,
-                        ),
+                    for (final country in routeCountryOptions(l10n))
+                      DropdownMenuItem(
+                        value: country.value.toString(),
+                        child: Text(country.label),
                       ),
-                    ),
-                    DropdownMenuItem(
-                      value: 'tr',
-                      child: Text(l10n.radioCountryOptionTr),
-                    ),
-                    DropdownMenuItem(
-                      value: 'cn',
-                      child: Text(l10n.chinaCountryName),
-                    ),
                   ],
                   onChanged: (val) {
                     if (val != null) {

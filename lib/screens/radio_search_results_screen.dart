@@ -8,7 +8,8 @@ import '../models/radio_station.dart';
 import '../services/radio_service.dart';
 import 'radio_player_screen.dart';
 import 'radio_screen.dart';
-import '../widgets/universal_accessible_view.dart'; // Per RadioTile
+import '../widgets/radio_recording_schedule_action.dart';
+import '../widgets/universal_accessible_view.dart';
 import '../utils/status_message.dart';
 
 class RadioSearchResultsScreen extends StatefulWidget {
@@ -278,6 +279,10 @@ class _RadioSearchResultsScreenState extends State<RadioSearchResultsScreen> {
   }
 
   Widget _buildResults(AppLocalizations l10n, RadioSearchPage page) {
+    final canSchedule = canScheduleRadioRecording(
+      l10n,
+      widget.recordingFeatureUnlocked,
+    );
     final visibleResults = page.items;
     if (_scrollNewPageResultsToTop &&
         useSharedAccessibleViewModel &&
@@ -329,6 +334,11 @@ class _RadioSearchResultsScreenState extends State<RadioSearchResultsScreen> {
                                 id: 'play_record',
                                 label: l10n.playAndRecord,
                               ),
+                            if (canSchedule)
+                              AccessibleCustomAction(
+                                id: 'schedule_recording',
+                                label: l10n.radioScheduleDialogTitle,
+                              ),
                           ],
                           visualActions: [
                             if (widget.recordingFeatureUnlocked)
@@ -336,6 +346,12 @@ class _RadioSearchResultsScreenState extends State<RadioSearchResultsScreen> {
                                 id: 'play_record',
                                 label: l10n.playAndRecord,
                                 icon: 'record',
+                              ),
+                            if (canSchedule)
+                              AccessibleVisualAction(
+                                id: 'schedule_recording',
+                                label: l10n.radioScheduleDialogTitle,
+                                icon: 'calendar',
                               ),
                           ],
                         );
@@ -358,6 +374,10 @@ class _RadioSearchResultsScreenState extends State<RadioSearchResultsScreen> {
                         event.action == 'play_record' &&
                         widget.recordingFeatureUnlocked) {
                       await _playAndRecord(station);
+                    } else if (event.type == 'customAction' &&
+                        event.action == 'schedule_recording' &&
+                        canSchedule) {
+                      await showRadioScheduleRecordingAction(context, station);
                     }
                   },
                 )
@@ -381,6 +401,7 @@ class _RadioSearchResultsScreenState extends State<RadioSearchResultsScreen> {
                         key: ValueKey(
                           'radio_search_result_tile_${station.streamUrl}',
                         ),
+                        recordingFeatureUnlocked: widget.recordingFeatureUnlocked,
                         station: station,
                         isFavorite: isFavorite,
                         isPlaying: false,

@@ -21,8 +21,8 @@ import '../services/audio_player_service.dart';
 import '../services/android_media_playback_service.dart';
 import '../services/global_recording_service.dart';
 import '../services/radio_service.dart';
-import '../services/raiplay_service.dart';
-import '../services/raiplay_sound_service.dart';
+import '../services/recording_feature_access.dart';
+import '../widgets/radio_recording_schedule_action.dart';
 import '../services/rai_native_player_service.dart';
 import '../services/tv_service.dart';
 import '../services/stream_diagnostics_service.dart';
@@ -275,12 +275,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
       if (mounted) await _stop();
     };
     _recordingTarget = widget.tvChannel == null
-        ? GlobalRecordingTarget(
-            id: 'radio:${widget.station.streamUrl}',
-            stationName: widget.station.name,
-            streamUrl: widget.station.streamUrl,
-            includeVideo: false,
-          )
+        ? radioRecordingTargetForStation(widget.station)
         : tvRecordingTargetForChannel(
             widget.tvChannel!,
             resolvedStreamUrl: widget.station.streamUrl,
@@ -307,7 +302,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
       _isVideoEnabled = await _settings.isVideoEnabled();
       _displayVideoInPortrait = await _settings.displayVideoInPortrait();
       _isFavorite = await _loadIsFavorite();
-      _isRecordingFeatureUnlocked = await _loadRecordingFeatureAccess();
+      _isRecordingFeatureUnlocked = await RecordingFeatureAccess.isUnlocked();
       _preferRaiAudioDescription =
           await _settings.preferRaiAudioDescription();
       if (widget.tvChannel == null) {
@@ -351,15 +346,6 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
 
   File? get _recordingOutput =>
       _recordingService.outputFor(_recordingTarget.id);
-
-  Future<bool> _loadRecordingFeatureAccess() async {
-    final code = await _settings.getTvSecretCode();
-    final trimmed = code.trim();
-    if (trimmed.isEmpty) return false;
-    return TvService().isSecretCodeValid(trimmed) ||
-        RaiPlayService().isSecretCodeValid(trimmed) ||
-        RaiPlaySoundService().isSecretCodeValid(trimmed);
-  }
 
   Future<bool> _loadIsFavorite() async {
     if (widget.tvChannel != null) {
@@ -2478,7 +2464,19 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     );
   }
 
+  bool get _canScheduleRecording => widget.tvChannel != null
+      ? _canRecordStream
+      : canScheduleRadioRecording(
+          AppLocalizations.of(context),
+          _isRecordingFeatureUnlocked,
+        );
+
   Future<void> _showScheduleRecordingDialog() async {
+    if (!_canScheduleRecording) return;
+    if (widget.tvChannel == null) {
+      await showRadioScheduleRecordingAction(context, widget.station);
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     if (_recordingService.hasAnyActiveRecording) {
       showStatusMessage(
@@ -3167,7 +3165,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
                         _recording ? l10n.stopRecording : l10n.startRecording,
                       ),
                     ),
-                  if (_canRecordStream)
+                  if (_canScheduleRecording)
                     OutlinedButton.icon(
                       onPressed: _loading || _recordingService.hasAnyActiveRecording
                           ? null
@@ -3357,7 +3355,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
           AccessibleListRow(id: 'pause_recording', kind: 'button', title: _recordingService.isPaused ? l10n.resumeRecording : l10n.pauseRecording, enabled: !_recordingService.isRecordingTransitioning),
         if (_canRecordStream)
           AccessibleListRow(id: 'record', title: _recording ? l10n.stopRecording : l10n.startRecording, kind: 'button', enabled: (!_loading || _recording) && !_anotherRecordingActive && !_recordingService.isRecordingTransitioning),
-        if (_canRecordStream)
+        if (_canScheduleRecording)
           AccessibleListRow(
             id: 'schedule',
             title: l10n.radioScheduleDialogTitle,
@@ -3604,7 +3602,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
                   label: Text(
                       _recording ? l10n.stopRecording : l10n.startRecording),
                 ),
-              if (_canRecordStream)
+              if (_canScheduleRecording)
                 OutlinedButton.icon(
                   onPressed: _loading || _recordingService.hasAnyActiveRecording
                       ? null

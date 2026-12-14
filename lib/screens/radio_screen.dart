@@ -6,9 +6,8 @@ import '../l10n/localized_dynamic_labels.dart';
 import '../models/radio_station.dart';
 import '../services/app_settings_service.dart';
 import '../services/radio_service.dart';
-import '../services/raiplay_service.dart';
-import '../services/raiplay_sound_service.dart';
-import '../services/tv_service.dart';
+import '../services/recording_feature_access.dart';
+import '../widgets/radio_recording_schedule_action.dart';
 import '../utils/country_name_helper.dart';
 import 'add_radio_screen.dart';
 import 'favorite_radios_screen.dart';
@@ -110,18 +109,9 @@ class _RadioScreenState extends State<RadioScreen> {
 
 
   Future<void> _loadRecordingFeatureAccess() async {
-    final code = await _settings.getTvSecretCode();
-    final isUnlocked = _isSonarpadExtraCodeValid(code);
+    final isUnlocked = await RecordingFeatureAccess.isUnlocked();
     if (!mounted) return;
     setState(() => _isRecordingFeatureUnlocked = isUnlocked);
-  }
-
-  bool _isSonarpadExtraCodeValid(String code) {
-    final trimmed = code.trim();
-    if (trimmed.isEmpty) return false;
-    return TvService().isSecretCodeValid(trimmed) ||
-        RaiPlayService().isSecretCodeValid(trimmed) ||
-        RaiPlaySoundService().isSecretCodeValid(trimmed);
   }
 
   Future<void> _resetFilters() async {
@@ -450,7 +440,9 @@ class _RadioScreenState extends State<RadioScreen> {
                     )));
                     break;
                   case 'recent':
-                    await Navigator.push(context, MaterialPageRoute(settings: const RouteSettings(name: '/radio/recent'), builder: (_) => const RecentRadiosScreen()));
+                    await Navigator.push(context, MaterialPageRoute(settings: const RouteSettings(name: '/radio/recent'), builder: (_) => RecentRadiosScreen(
+                      recordingFeatureUnlocked: _isRecordingFeatureUnlocked,
+                    )));
                     break;
                   case 'recordings':
                     await Navigator.push(context, MaterialPageRoute(settings: const RouteSettings(name: '/radio/recordings'), builder: (_) => const RadioRecordingsScreen()));
@@ -496,7 +488,9 @@ class _RadioScreenState extends State<RadioScreen> {
                 context,
                 MaterialPageRoute(
                   settings: const RouteSettings(name: '/radio/recent'),
-                  builder: (_) => const RecentRadiosScreen(),
+                  builder: (_) => RecentRadiosScreen(
+                    recordingFeatureUnlocked: _isRecordingFeatureUnlocked,
+                  ),
                 ),
               );
             },
@@ -815,6 +809,7 @@ class RadioTile extends StatelessWidget {
   final VoidCallback onToggleFavorite;
   final Map<CustomSemanticsAction, VoidCallback>? extraSemanticsActions;
   final List<Widget> extraTrailingActions;
+  final bool recordingFeatureUnlocked;
 
   const RadioTile({
     super.key,
@@ -825,11 +820,14 @@ class RadioTile extends StatelessWidget {
     required this.onToggleFavorite,
     this.extraSemanticsActions,
     this.extraTrailingActions = const [],
+    this.recordingFeatureUnlocked = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final canSchedule = canScheduleRadioRecording(l10n, recordingFeatureUnlocked);
+    void schedule() => showRadioScheduleRecordingAction(context, station);
     return MergeSemantics(
       child: Semantics(
         key: ValueKey('radio_tile_semantics_${station.streamUrl}'),
@@ -840,6 +838,8 @@ class RadioTile extends StatelessWidget {
                   ? l10n.radioRemoveFavorite
                   : l10n.radioAddFavorite): onToggleFavorite,
           ...?extraSemanticsActions,
+          if (canSchedule)
+            CustomSemanticsAction(label: l10n.radioScheduleDialogTitle): schedule,
         },
         label: station.accessibilityLabel,
         child: Card(
@@ -862,6 +862,13 @@ class RadioTile extends StatelessWidget {
                     icon: const Icon(Icons.play_arrow),
                   ),
                   ...extraTrailingActions,
+                  if (canSchedule)
+                    IconButton(
+                      key: ValueKey('radio_schedule_${station.streamUrl}'),
+                      tooltip: l10n.radioScheduleDialogTitle,
+                      onPressed: schedule,
+                      icon: const Icon(Icons.schedule),
+                    ),
                   IconButton(
                     tooltip: isFavorite
                         ? l10n.radioRemoveFavorite

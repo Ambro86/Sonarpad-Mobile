@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import '../utils/app_logger.dart';
+import '../utils/country_name_helper.dart';
 import 'dart:developer' as developer;
 import 'package:http/http.dart' as http;
 
@@ -223,7 +224,9 @@ class RouteService {
       case 'uk':
         return 'GBR';
       default:
-        return 'ITA';
+        return countryCode.length == 2
+            ? countryAlpha3Code(countryCode) ?? 'ITA'
+            : 'ITA';
     }
   }
 

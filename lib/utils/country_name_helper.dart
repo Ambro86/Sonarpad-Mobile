@@ -21,7 +21,7 @@ String localizedCountryDisplayName(
   final cached = _countryDisplayNameCache[cacheKey];
   if (cached != null) return cached;
 
-  final iso3Code = _toAlpha3Code(normalizedCode);
+  final iso3Code = countryAlpha3Code(normalizedCode);
   if (iso3Code != null) {
     try {
       // CountriesLocaleMapper works with ISO alpha-3 codes and is single-use:
@@ -100,7 +100,8 @@ String _countryNameLocale(String localeName) {
   return 'it';
 }
 
-String? _toAlpha3Code(String normalizedCode) {
+String? countryAlpha3Code(String code) {
+  final normalizedCode = code.trim().toUpperCase();
   if (normalizedCode.length == 3) return normalizedCode;
   try {
     return WorldCountry.maybeFromCodeShort(normalizedCode)?.code.toUpperCase();

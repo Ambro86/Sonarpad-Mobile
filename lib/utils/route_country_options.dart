@@ -18,12 +18,41 @@ String defaultRouteCountry(String code) => switch (code) {
   _ => 'it',
 };
 
+// Shared by places and routes. The departure zone can be changed for each trip.
+const _latinAmericaZones = {
+  'mx': 'America/Mexico_City',
+  'ar': 'America/Argentina/Buenos_Aires',
+  'bo': 'America/La_Paz',
+  'cl': 'America/Santiago',
+  'co': 'America/Bogota',
+  'cr': 'America/Costa_Rica',
+  'cu': 'America/Havana',
+  'ec': 'America/Guayaquil',
+  'sv': 'America/El_Salvador',
+  'gt': 'America/Guatemala',
+  'ht': 'America/Port-au-Prince',
+  'hn': 'America/Tegucigalpa',
+  'ni': 'America/Managua',
+  'pa': 'America/Panama',
+  'py': 'America/Asuncion',
+  'pe': 'America/Lima',
+  'pr': 'America/Puerto_Rico',
+  'do': 'America/Santo_Domingo',
+  'uy': 'America/Montevideo',
+  've': 'America/Caracas',
+};
+
 List<AccessibleOption> routeCountryOptions(AppLocalizations l10n) => [
   AccessibleOption(value: 'it', label: l10n.routeCountryItaly),
   AccessibleOption(value: 'fr', label: l10n.routeCountryFrance),
   AccessibleOption(value: 'es', label: l10n.routeCountrySpain),
   AccessibleOption(value: 'pt', label: l10n.radioCountryOptionPt),
   AccessibleOption(value: 'br', label: l10n.radioCountryOptionBr),
+  for (final code in _latinAmericaZones.keys)
+    AccessibleOption(
+      value: code,
+      label: localizedCountryDisplayName(code, localeName: l10n.localeName),
+    ),
   AccessibleOption(value: 'pl', label: l10n.radioCountryOptionPl),
   AccessibleOption(value: 'cz', label: l10n.routeCountryCzechRepublic),
   AccessibleOption(value: 'au', label: l10n.radioCountryOptionAu),
@@ -66,5 +95,5 @@ String defaultRouteTimeZone(String country) => switch (country.toLowerCase()) {
   'ro' => 'Europe/Bucharest',
   'tr' => 'Europe/Istanbul',
   'cn' => 'Asia/Shanghai',
-  _ => 'Europe/Rome',
+  _ => _latinAmericaZones[country.toLowerCase()] ?? 'Europe/Rome',
 };

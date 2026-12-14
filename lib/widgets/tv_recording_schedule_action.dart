@@ -289,6 +289,18 @@ Future<void> showTvScheduleRecordingAction(
 }) async {
   if (!await RecordingFeatureAccess.isUnlocked()) return;
   if (!context.mounted) return;
+  await showRecordingScheduleDialog(
+    context,
+    tvRecordingTargetForChannel(channel),
+    program: program,
+  );
+}
+
+Future<void> showRecordingScheduleDialog(
+  BuildContext context,
+  GlobalRecordingTarget target, {
+  TvProgram? program,
+}) async {
   final l10n = AppLocalizations.of(context);
   final recordingService = GlobalRecordingService.instance;
   if (recordingService.hasAnyActiveRecording) {
@@ -516,7 +528,7 @@ Future<void> showTvScheduleRecordingAction(
     final title = request.title.trim().isEmpty ? null : request.title.trim();
     try {
       await recordingService.schedule(
-        target: tvRecordingTargetForChannel(channel),
+        target: target,
         start: scheduledStart,
         end: scheduledEnd,
         title: title,

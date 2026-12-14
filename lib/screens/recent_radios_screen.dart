@@ -5,11 +5,14 @@ import '../models/radio_station.dart';
 import '../services/radio_service.dart';
 import 'radio_player_screen.dart';
 import 'radio_screen.dart';
+import '../widgets/radio_recording_schedule_action.dart';
 import '../widgets/universal_accessible_view.dart';
 import '../utils/status_message.dart';
 
 class RecentRadiosScreen extends StatefulWidget {
-  const RecentRadiosScreen({super.key});
+  const RecentRadiosScreen({super.key, this.recordingFeatureUnlocked = false});
+
+  final bool recordingFeatureUnlocked;
 
   @override
   State<RecentRadiosScreen> createState() => _RecentRadiosScreenState();
@@ -93,6 +96,10 @@ class _RecentRadiosScreenState extends State<RecentRadiosScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final canSchedule = canScheduleRadioRecording(
+      l10n,
+      widget.recordingFeatureUnlocked,
+    );
     return Scaffold(
       appBar: SonarpadAppBar(
         title: Text(l10n.recentRadios),
@@ -130,6 +137,19 @@ class _RecentRadiosScreenState extends State<RecentRadiosScreen> {
                                   id: 'favorite',
                                   label: isFavorite ? l10n.radioRemoveFavorite : l10n.radioAddFavorite,
                                 ),
+                                if (canSchedule)
+                                  AccessibleCustomAction(
+                                    id: 'schedule_recording',
+                                    label: l10n.radioScheduleDialogTitle,
+                                  ),
+                              ],
+                              visualActions: [
+                                if (canSchedule)
+                                  AccessibleVisualAction(
+                                    id: 'schedule_recording',
+                                    label: l10n.radioScheduleDialogTitle,
+                                    icon: 'calendar',
+                                  ),
                               ],
                             );
                           }).toList(),
@@ -145,6 +165,10 @@ class _RecentRadiosScreenState extends State<RecentRadiosScreen> {
                           await _play(station);
                         } else if (event.type == 'customAction' && event.action == 'favorite') {
                           await _toggleFavorite(station);
+                        } else if (event.type == 'customAction' &&
+                            event.action == 'schedule_recording' &&
+                            canSchedule) {
+                          await showRadioScheduleRecordingAction(context, station);
                         }
                       },
                     )
@@ -160,6 +184,7 @@ class _RecentRadiosScreenState extends State<RecentRadiosScreen> {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: RadioTile(
                         key: ValueKey('recent_radio_tile_${station.streamUrl}'),
+                        recordingFeatureUnlocked: widget.recordingFeatureUnlocked,
                         station: station,
                         isFavorite: isFavorite,
                         isPlaying: false,
