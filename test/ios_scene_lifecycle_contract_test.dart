@@ -19,6 +19,32 @@ void main() {
     expect(project, contains('SceneDelegate.swift in Sources'));
   });
 
+  test('iOS shares one local copy on both cold and warm file opens', () {
+    final scene = File('ios/Runner/SceneDelegate.swift').readAsStringSync();
+    final cold = scene.indexOf('willConnectTo session: UISceneSession');
+    final warm = scene.indexOf('openURLContexts URLContexts:');
+    expect(cold, greaterThan(0));
+    expect(warm, greaterThan(cold));
+    expect(scene.substring(cold, warm), contains('connectionOptions.urlContexts'));
+    for (final callback in [scene.substring(cold, warm), scene.substring(warm)]) {
+      expect(callback, contains('SonarpadSharedMediaPlugin.shared.handleSharedUrl(context.url)'));
+    }
+
+    final app = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+    final sharing = app.substring(app.indexOf('func handleSharedUrl('));
+    expect(sharing, contains('startAccessingSecurityScopedResource()'));
+    expect(sharing, contains('stopAccessingSecurityScopedResource()'));
+    expect(sharing, contains('NSFileCoordinator('));
+    expect(sharing, contains('copyItem(at: source, to: target)'));
+    expect(sharing, contains('for item in pendingItems { events(item) }'));
+
+    final dart = File('lib/main.dart').readAsStringSync();
+    expect(dart, contains("uri.scheme == 'file' && !Platform.isIOS"));
+    final drain = dart.substring(dart.indexOf('Future<void> _drainSharedFiles()'),
+        dart.indexOf('void _showSharedFileError()'));
+    expect(drain.indexOf('_seenSharedUris.remove(uri)'), greaterThan(drain.indexOf('finally {')));
+  });
+
   test('missing manifest is rejected instead of publishing a crashing app', () {
     final temp = Directory.systemTemp.createTempSync('sonarpad-scene-test-');
     try {

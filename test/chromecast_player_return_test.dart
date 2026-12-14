@@ -1,3 +1,5 @@
+import 'package:sonarpad_mobile_starter/models/podcast.dart';
+import 'package:sonarpad_mobile_starter/screens/podcast_episode_player_screen.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
 import 'package:sonarpad_mobile_starter/models/radio_station.dart';
 import 'package:sonarpad_mobile_starter/screens/radio_player_screen.dart';
@@ -133,6 +135,56 @@ void main() {
       await disposeTestPlayer(tester);
     });
   }
+  for (final (source, platform, videoOn) in [
+    ('sonartube', TargetPlatform.iOS, true),
+    ('sonarmusic', TargetPlatform.iOS, false),
+    ('sonartube', TargetPlatform.android, false),
+    ('sonarmusic', TargetPlatform.android, true),
+  ]) {
+    testWidgets('$source split tracks open the device list on $platform', (tester) async {
+      debugDefaultTargetPlatformOverride = platform;
+      final settings = AppSettingsService();
+      await settings.setVideoEnabled(videoOn);
+      const sound = 'https://example.org/italian.m3u8';
+      const picture = 'https://example.org/video.m3u8';
+      for (final enabled in [false, true]) {
+        await settings.setChromecastButtonEnabled(enabled);
+        await tester.runAsync(() async {
+          await tester.pumpWidget(MaterialApp(
+            locale: const Locale('it'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: PodcastEpisodePlayerScreen(
+              isVideoSupported: true,
+              episode: PodcastEpisode(
+                id: '$source:concert', title: 'Concerto', description: '',
+                audioUrl: sound, videoUrl: picture,
+              ),
+            ),
+          ));
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        });
+        await tester.pumpAndSettle();
+        final form = tester.widget<UniversalAccessibleList>(find.byType(UniversalAccessibleList).first);
+        final buttons = form.sections.expand((s) => s.rows).where((r) => r.id == 'chromecast');
+        expect(buttons.length, enabled ? 1 : 0);
+        if (enabled) {
+          expect(buttons.single.title, 'Trasmetti a un dispositivo');
+          expect(buttons.single.enabled, isTrue);
+          unawaited(Future<void>.value(form.onEvent!(
+            const AccessibleListEvent(type: 'activate', id: 'chromecast'))));
+          await tester.pumpAndSettle();
+          final cast = tester.widget<ChromecastScreen>(find.byType(ChromecastScreen));
+          expect(cast.media.url, videoOn ? picture : sound);
+          expect(cast.media.externalAudioUrl, videoOn ? sound : null);
+          expect(cast.media.mime, 'application/x-mpegURL');
+        }
+        await disposeTestPlayer(tester);
+      }
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
+
   testWidgets('Cast return reuses local audio and restores remote position', (
     tester,
   ) async {

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sonarpad_mobile_starter/widgets/universal_accessible_view.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
@@ -191,6 +192,54 @@ void main() {
     expect(await settings.isChromecastButtonEnabled(), isTrue);
     await settings.setChromecastButtonEnabled(false);
     expect(await AppSettingsService().isChromecastButtonEnabled(), isFalse);
+  });
+
+  testWidgets('AirPlay has accessible Back even with no devices', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    configureAccessibleRendererRuntime(useFlutterOnIos: true);
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      SystemChannels.platform_views,
+      (_) async => null,
+    );
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform_views, null),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ChromecastScreen(
+          media: const ChromecastMedia('https://example.org/a.mp3', 'audio/mpeg'),
+          title: 'Audio',
+          position: () => Duration.zero,
+          onStarted: () async => fail('Unexpected playback handoff'),
+          onPosition: (_) async {},
+          discoveryOverride: () => Stream.value([]),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(find.byType(ChromecastScreen)));
+    for (var attempt = 0; attempt < 2; attempt++) {
+      expect(find.text(l10n.castNoDevices), findsOneWidget);
+      await tester.tap(find.text(l10n.castAirPlay));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<UiKitView>(find.byType(UiKitView)).viewType,
+        'sonarpad/airplay',
+      );
+      if (attempt == 0) {
+        tester.semantics.tap(find.semantics.byLabel(l10n.back));
+      } else {
+        await tester.tap(find.byType(SonarpadBackButton));
+      }
+      await tester.pumpAndSettle();
+      expect(find.byType(UiKitView), findsNothing);
+      expect(find.text(l10n.castNoDevices), findsOneWidget);
+    }
+    debugDefaultTargetPlatformOverride = null;
   });
 
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {

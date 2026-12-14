@@ -1,3 +1,9 @@
+// ignore: depend_on_referenced_packages
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:sonarpad_mobile_starter/models/chromecast_media.dart';
+import 'package:sonarpad_mobile_starter/models/podcast.dart';
+import 'package:sonarpad_mobile_starter/models/media_audio_track.dart';
+import 'package:sonarpad_mobile_starter/services/sonartube_media_export_service.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -104,8 +110,58 @@ class ReceiverSocket extends Stream<Uint8List> implements Socket {
   }
 }
 
+class _CastCache extends PathProviderPlatform {
+  _CastCache(this.path);
+  final String path;
+  @override
+  Future<String?> getApplicationCachePath() async => path;
+}
+
 void main() {
   const device = ChromecastDevice('id', 'Receiver', 'localhost', 8009);
+  test('Cast serves a single HLS playlist with the selected language and video', () async {
+    final dir = await Directory.systemTemp.createTemp('cast_hls');
+    final original = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _CastCache(dir.path);
+    addTearDown(() async {
+      PathProviderPlatform.instance = original;
+      await dir.delete(recursive: true);
+    });
+    const it = 'https://example.org/api/manifest/hls_playlist/it?sig=a%2Bb&n=5';
+    const video = 'https://example.org/video.m3u8';
+    const episode = PodcastEpisode(
+      id: 'sonartube:music', title: 'Video', description: '',
+      audioUrl: 'https://example.org/en.m3u8', videoUrl: video,
+      audioTracks: [MediaAudioTrack(id: 'it', label: 'Italiano', url: it)],
+    );
+    final media = ChromecastMedia.fromEpisode(episode.withAudioTrack('it'), video: true)!;
+    final exporter = SonarTubeMediaExportService();
+    final path = await exporter.prepareCast(
+      videoUrl: media.url, audioUrl: media.externalAudioUrl!,
+      hls: media.mime == 'application/x-mpegURL', controller: SonarTubeMediaExportController(),
+    );
+    final receiver = ReceiverSocket();
+    final session = ChromecastSession(socketFactory: (_) async => receiver);
+    addTearDown(session.close);
+    await session.connect(device);
+    await session.load(url: File(path).uri.toString(), mime: media.mime,
+        title: 'Video', position: Duration.zero);
+    final client = HttpClient()..findProxy = (_) => 'DIRECT';
+    addTearDown(() => client.close(force: true));
+    final response = await (await client.getUrl(Uri.parse(receiver.content))).close();
+    expect(response.statusCode, 200);
+    expect(response.headers.contentType?.mimeType, 'application/x-mpegurl');
+    final body = await response.transform(utf8.decoder).join();
+    expect(body, startsWith('#EXTM3U'));
+    expect(body, contains('URI="$it"'));
+    expect(body, contains('AUDIO="audio"'));
+    expect(body, contains(video));
+    expect(body, isNot(contains('en.m3u8')));
+    await session.close();
+    await exporter.cleanup(path);
+    expect(await File(path).exists(), isFalse);
+  });
+
   test('local document LOAD streams the selected file and stops serving on close', () async {
     final dir = await Directory.systemTemp.createTemp('cast_test');
     addTearDown(() => dir.delete(recursive: true));

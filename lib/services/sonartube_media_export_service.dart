@@ -137,6 +137,43 @@ class SonarTubeMediaExportService {
     }
   }
 
+  /// A receiver takes a single URL. Keep the exact tracks that the user is
+  /// playing, without resolving the video again or downloading HLS segments.
+  Future<String> prepareCast({
+    required String videoUrl,
+    required String audioUrl,
+    required bool hls,
+    required SonarTubeMediaExportController controller,
+  }) async {
+    controller.ensureNotCancelled();
+    final dir = await _createOperationDirectory();
+    try {
+      if (hls) {
+        final playlist = File(p.join(dir.path, 'cast.m3u8'));
+        await playlist.writeAsString(
+          '#EXTM3U\n#EXT-X-VERSION:4\n'
+          '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Audio",DEFAULT=YES,AUTOSELECT=YES,URI="$audioUrl"\n'
+          '#EXT-X-STREAM-INF:BANDWIDTH=4000000,AUDIO="audio"\n'
+          '$videoUrl\n',
+        );
+        controller.ensureNotCancelled();
+        return playlist.path;
+      }
+      final output = p.join(dir.path, 'cast.mp4');
+      final args = _remuxArgs(
+        media: SonarTubeResolvedMedia(title: '', audioUrl: audioUrl, videoUrl: videoUrl),
+        outputPath: output, mp4: true,
+      );
+      if (!await _run(args, outputPath: output, container: 'cast-mp4', controller: controller)) {
+        throw const FileSystemException('Unable to prepare video for casting');
+      }
+      return output;
+    } catch (_) {
+      await _deleteDirectory(dir);
+      rethrow;
+    }
+  }
+
   /// Exports a real MP4. It first tries a lossless remux; if YouTube provides
   /// codecs that MP4 cannot contain, FFmpeg transcodes video/audio to codecs
   /// already used by Sonarpad's Convert Media feature.

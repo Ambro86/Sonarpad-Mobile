@@ -235,6 +235,7 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
   final _pendingSharedUris = Queue<Uri>();
   final _seenSharedUris = <Uri>{};
   bool _handlingSharedFile = false;
+  bool _sharedCopyFailed = false;
   Locale? _locale;
   SonarpadThemeMode? _themeMode;
   bool _changelogChecked = false;
@@ -343,35 +344,35 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
     if (Platform.environment.containsKey('FLUTTER_TEST')) return;
     try {
       final appLinks = AppLinks();
-      appLinks.getInitialLink().then((uri) {
-        if (uri != null && (uri.scheme == 'file' || ActivationLinkService.recognizes(uri))) {
+      void handleLink(Uri? uri) {
+        if (uri == null) return;
+        // iOS supplies a coordinated local copy via shared_media. Opening
+        // the original URL as well can race the copy or import it twice.
+        if (ActivationLinkService.recognizes(uri) ||
+            (uri.scheme == 'file' && !Platform.isIOS)) {
           _handleIncomingFile(uri);
         }
-      }).catchError((_) {});
-
-      _linkSubscription = appLinks.uriLinkStream.listen((uri) {
-        if (uri.scheme == 'file' || ActivationLinkService.recognizes(uri)) {
-          _handleIncomingFile(uri);
-        }
-      }, onError: (_) {});
+      }
+      appLinks.getInitialLink().then(handleLink).catchError((_) {});
+      _linkSubscription = appLinks.uriLinkStream.listen(handleLink, onError: (_) {});
     } catch (_) {}
   }
 
   void _initSharedMediaIntents() {
     if (Platform.environment.containsKey('FLUTTER_TEST')) return;
-    _sharedMediaChannel
-        .invokeMethod<String>('getInitialSharedFile')
-        .then((path) {
-      if (path == null || path.isEmpty) return;
-      _handleIncomingFile(Uri.file(path));
-    }).catchError((_) {});
-
-    _sharedMediaSubscription =
-        _sharedMediaEvents.receiveBroadcastStream().listen((event) {
-      final path = event?.toString() ?? '';
-      if (path.isEmpty) return;
-      _handleIncomingFile(Uri.file(path));
-    }, onError: (_) {});
+    void handlePath(dynamic path) {
+      if (path is String && path.isNotEmpty) _handleIncomingFile(Uri.file(path));
+    }
+    void handleError(Object error) {
+      if (error is! PlatformException || error.code != 'shared_file_copy') return;
+      unawaited(AppLogger.log('Shared file: native copy failed code=${error.details}'));
+      _sharedCopyFailed = true;
+      unawaited(_drainSharedFiles());
+    }
+    _sharedMediaChannel.invokeMethod<String>('getInitialSharedFile')
+        .then(handlePath).catchError(handleError);
+    _sharedMediaSubscription = _sharedMediaEvents.receiveBroadcastStream()
+        .listen(handlePath, onError: handleError);
   }
 
   void _handleIncomingFile(Uri uri) {
@@ -379,6 +380,7 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
       unawaited(ActivationLinkService.logContext('link_received'));
     }
     if (!_seenSharedUris.add(uri)) return;
+    if (uri.scheme == 'file') unawaited(AppLogger.log('Shared file: queued'));
     _pendingSharedUris.add(uri);
     unawaited(_drainSharedFiles());
   }
@@ -406,33 +408,40 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
             await _openIncomingFile(uri);
           }
         } catch (error) {
-          _seenSharedUris.remove(uri);
-          await AppLogger.log(ActivationLinkService.recognizes(uri)
+          unawaited(AppLogger.log(ActivationLinkService.recognizes(uri)
               ? 'Activation link: dialog failed'
-              : 'Shared file import failed: $error');
-          final context = _navigatorKey.currentState?.overlay?.context;
-          if (context != null && context.mounted) {
-            final l10n = AppLocalizations.of(context);
-            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-              SnackBar(content: Text(l10n.fileOpenError(l10n.technicalErrorGeneric))),
-            );
-          }
+              : 'Shared file import failed: ${error.runtimeType}'));
+          _showSharedFileError();
         } finally {
-          // Initial-link and stream duplicates are suppressed while processing;
-          // allow the same activation link again later, including after a failure.
-          if (ActivationLinkService.recognizes(uri)) _seenSharedUris.remove(uri);
+          // Only suppress duplicates while queued or being opened.
+          _seenSharedUris.remove(uri);
         }
+      }
+      if (_sharedCopyFailed) {
+        _sharedCopyFailed = false;
+        _showSharedFileError();
       }
     } finally {
       _handlingSharedFile = false;
     }
   }
 
+  void _showSharedFileError() {
+    final context = _navigatorKey.currentState?.overlay?.context;
+    if (context == null || !context.mounted) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(l10n.fileOpenError(l10n.technicalErrorGeneric))),
+    );
+  }
+
   Future<void> _openIncomingFile(Uri uri) async {
     try {
       final decodedPath = uri.toFilePath();
       final originalFile = File(decodedPath);
-      if (!await originalFile.exists()) return;
+      if (!await originalFile.exists()) {
+        throw const FileSystemException('Shared file unavailable');
+      }
 
       final basename = p.basename(originalFile.path);
       final displayName = _sharedMediaDisplayName(basename);
@@ -530,6 +539,7 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
       await lib.load();
       final doc = await lib.importFile(originalFile, originalName: displayName);
       await lib.add(doc);
+      unawaited(AppLogger.log('Shared file: document imported'));
 
       if (doc.extension.toLowerCase() == 'rar') {
         navigator.pushAndRemoveUntil(

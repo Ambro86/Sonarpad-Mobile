@@ -612,8 +612,11 @@ class _PodcastEpisodePlayerScreenState
     }
   }
 
-  ChromecastMedia? get _castMedia => ChromecastMedia.fromEpisode(_episode,
-      video: widget.isVideoSupported, localDocument: widget.localDocument);
+  ChromecastMedia? _castMediaFor(PodcastEpisode episode) =>
+      ChromecastMedia.fromEpisode(episode, video: widget.isVideoSupported,
+          videoEnabled: _isVideoEnabled, localDocument: widget.localDocument);
+
+  ChromecastMedia? get _castMedia => _castMediaFor(_episode);
 
   bool get _showCastButton => _showCast && _castMedia != null;
 
@@ -675,7 +678,7 @@ class _PodcastEpisodePlayerScreenState
     if (!mounted || !isActive() || !_hasNavigableNext) return null;
     final replacement = await widget.navigateEpisode!(1);
     if (!mounted || !isActive() || replacement == null) return null;
-    final media = ChromecastMedia.fromEpisode(replacement, video: widget.isVideoSupported);
+    final media = _castMediaFor(replacement);
     if (media == null) throw StateError('cast_next_media_unsupported');
     final previousId = _getStableId();
     // Discard the paused local position so it cannot overwrite the completed

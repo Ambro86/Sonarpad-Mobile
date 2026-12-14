@@ -298,7 +298,7 @@ class SonarpadSharedMediaPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
   static let shared = SonarpadSharedMediaPlugin()
 
   private var eventSink: FlutterEventSink?
-  private var pendingPath: String?
+  private var pendingItems: [Any] = []
 
   static func register(with registrar: FlutterPluginRegistrar) {
     let instance = SonarpadSharedMediaPlugin.shared
@@ -318,67 +318,70 @@ class SonarpadSharedMediaPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
 
   func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     if call.method == "getInitialSharedFile" {
-      let path = pendingPath
-      pendingPath = nil
-      result(path)
+      result(pendingItems.isEmpty ? nil : pendingItems.removeFirst())
     } else {
       result(FlutterMethodNotImplemented)
     }
   }
 
   func handleSharedUrl(_ url: URL) {
+    // Acquire the provider's permission while iOS is delivering the URL.
+    let didAccess = url.startAccessingSecurityScopedResource()
     DispatchQueue.global(qos: .userInitiated).async {
-      guard let path = self.copySharedFile(url) else { return }
-      DispatchQueue.main.async {
-        if let eventSink = self.eventSink {
-          eventSink(path)
-        } else {
-          self.pendingPath = path
+      defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
+      do {
+        let path = try self.copySharedFile(url)
+        DispatchQueue.main.async { self.deliver(path) }
+      } catch {
+        let code = (error as NSError).code
+        DispatchQueue.main.async {
+          self.deliver(FlutterError(code: "shared_file_copy", message: nil, details: code))
         }
       }
     }
   }
 
-  private func copySharedFile(_ url: URL) -> String? {
-    let didAccess = url.startAccessingSecurityScopedResource()
-    defer {
-      if didAccess {
-        url.stopAccessingSecurityScopedResource()
-      }
+  private func deliver(_ item: Any) {
+    if let eventSink = eventSink {
+      eventSink(item)
+    } else {
+      pendingItems.append(item)
     }
+  }
 
-    do {
-      let fileManager = FileManager.default
-      let cacheDir = try fileManager.url(
-        for: .cachesDirectory,
-        in: .userDomainMask,
-        appropriateFor: nil,
-        create: true
-      )
-      let targetDir = cacheDir.appendingPathComponent("shared_media", isDirectory: true)
-      try fileManager.createDirectory(at: targetDir, withIntermediateDirectories: true)
+  private func copySharedFile(_ url: URL) throws -> String {
+    let fileManager = FileManager.default
+    let cacheDir = try fileManager.url(
+      for: .cachesDirectory,
+      in: .userDomainMask,
+      appropriateFor: nil,
+      create: true
+    )
+    let targetDir = cacheDir.appendingPathComponent("shared_media", isDirectory: true)
+    try fileManager.createDirectory(at: targetDir, withIntermediateDirectories: true)
 
-      let originalName = url.lastPathComponent.isEmpty ? "shared_media" : url.lastPathComponent
-      let safeName = originalName.replacingOccurrences(of: "/", with: "_")
-      let target = targetDir.appendingPathComponent("\(UUID().uuidString)_\(safeName)")
+    let originalName = url.lastPathComponent.isEmpty ? "shared_media" : url.lastPathComponent
+    let safeName = originalName.replacingOccurrences(of: "/", with: "_")
+    let target = targetDir.appendingPathComponent("\(UUID().uuidString)_\(safeName)")
 
-      if fileManager.fileExists(atPath: target.path) {
-        try fileManager.removeItem(at: target)
-      }
-      try fileManager.copyItem(at: url, to: target)
-      return target.path
-    } catch {
-      print("SonarpadSharedMediaPlugin: failed to copy shared file: \(error)")
-      return nil
+    // File providers may need to download the document before it can be read.
+    var coordinationError: NSError?
+    var copyError: Error?
+    NSFileCoordinator(filePresenter: nil).coordinate(
+      readingItemAt: url, options: [], error: &coordinationError
+    ) { source in
+      do { try fileManager.copyItem(at: source, to: target) }
+      catch { copyError = error }
     }
+    if let error = coordinationError { throw error }
+    if let error = copyError { throw error }
+    return target.path
   }
 
   func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
     self.eventSink = events
-    if let pendingPath = pendingPath {
-      events(pendingPath)
-      self.pendingPath = nil
-    }
+    for item in pendingItems { events(item) }
+    pendingItems.removeAll()
     return nil
   }
 

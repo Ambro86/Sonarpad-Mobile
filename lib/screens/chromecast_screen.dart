@@ -10,6 +10,7 @@ import '../models/chromecast_media.dart';
 import '../services/chromecast_session.dart';
 import '../services/dlna_session.dart';
 import '../services/protected_wakelock.dart';
+import '../services/sonartube_media_export_service.dart';
 import '../utils/app_logger.dart';
 import '../widgets/universal_accessible_view.dart';
 
@@ -103,17 +104,26 @@ class _ChromecastScreenState extends State<ChromecastScreen>
   bool get _hasVolume => _device is! DlnaDevice || (_device as DlnaDevice).rendering != null;
 
   Future<void> _airPlay() async {
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).castAirPlay),
-        content: const SizedBox(height: 64, child: UiKitView(viewType: 'sonarpad/airplay')),
-        actions: [TextButton(onPressed: () => Navigator.pop(context),
-          child: Text(MaterialLocalizations.of(context).closeButtonLabel))],
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => Scaffold(
+          appBar: SonarpadAppBar(
+            leading: const SonarpadBackButton(),
+            title: Text(AppLocalizations.of(context).castAirPlay),
+          ),
+          body: const SafeArea(
+            child: Center(
+              child: SizedBox.square(
+                dimension: 64,
+                child: UiKitView(viewType: 'sonarpad/airplay'),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
+
   ChromecastDevice? _device;
   Timer? _searchTimer;
   bool _searching = true, _busy = false, _failed = false, _started = false;
@@ -257,6 +267,37 @@ class _ChromecastScreenState extends State<ChromecastScreen>
     }
   }
 
+  final _exporter = SonarTubeMediaExportService();
+  SonarTubeMediaExportController? _preparing;
+  String? _preparedFile;
+
+  Future<void> _releasePreparedMedia() async {
+    final controller = _preparing;
+    final path = _preparedFile;
+    _preparing = null;
+    _preparedFile = null;
+    await controller?.cancel();
+    if (path != null) await _exporter.cleanup(path);
+  }
+
+  Future<ChromecastMedia> _prepareMedia(ChromecastMedia media) async {
+    await _releasePreparedMedia();
+    final audio = media.externalAudioUrl;
+    if (audio == null || !mounted || _leaving) return media;
+    final controller = _preparing = SonarTubeMediaExportController();
+    final path = await _exporter.prepareCast(
+      videoUrl: media.url, audioUrl: audio,
+      hls: media.mime == 'application/x-mpegURL', controller: controller,
+    );
+    if (!mounted || _leaving || controller.isCancelled) {
+      await _exporter.cleanup(path);
+      throw const SonarTubeMediaExportCancelledException();
+    }
+    _preparing = null;
+    _preparedFile = path;
+    return ChromecastMedia(File(path).uri.toString(), media.mime);
+  }
+
   Future<void> _connect(ChromecastDevice device) async {
     if (_busy || _leaving) return;
     setState(() {
@@ -273,6 +314,8 @@ class _ChromecastScreenState extends State<ChromecastScreen>
       // Own a hold before pausing locally: the local player releases its lock.
       await _setKeepAwake(true);
       if (!mounted || _leaving) return;
+      final media = await _prepareMedia(widget.media);
+      if (!mounted || _leaving) return;
       await session.connect(device);
       if (!mounted || _leaving) return;
       // Pause locally before LOAD: some receivers ignore paused preloads.
@@ -286,8 +329,8 @@ class _ChromecastScreenState extends State<ChromecastScreen>
       await _localPause;
       if (!mounted || _leaving) return;
       await session.load(
-        url: widget.media.url,
-        mime: widget.media.mime,
+        url: media.url,
+        mime: media.mime,
         title: _title,
         position: handoffPosition,
         live: _live,
@@ -333,6 +376,7 @@ class _ChromecastScreenState extends State<ChromecastScreen>
       AppLogger.log('Cast: connect/load failed: ${e.runtimeType}');
       await _setKeepAwake(false);
       await session.close();
+      await _releasePreparedMedia();
       if (_localPaused && mounted && !_leaving) {
         _localPaused = false;
         try {
@@ -377,7 +421,9 @@ class _ChromecastScreenState extends State<ChromecastScreen>
         _formatRejected = false;
       });
       // Reuse the connected receiver; never hand playback back to the phone.
-      await session.load(url: next.media.url, mime: next.media.mime,
+      final media = await _prepareMedia(next.media);
+      if (!active()) return;
+      await session.load(url: media.url, mime: media.mime,
         title: next.title, position: Duration.zero, live: next.live);
       if (!active()) return;
       _completionHandled = false;
@@ -387,6 +433,7 @@ class _ChromecastScreenState extends State<ChromecastScreen>
       }
       AppLogger.log('Cast: autoplay loaded next item on the same receiver');
     } catch (error) {
+      await _releasePreparedMedia();
       AppLogger.log('Cast: autoplay failed: ${error.runtimeType}');
       if (active()) {
         setState(() {
@@ -507,6 +554,7 @@ class _ChromecastScreenState extends State<ChromecastScreen>
     );
     await _statusSubscription?.cancel();
     await _session?.close();
+    await _releasePreparedMedia();
     if (!_started && _localPaused) {
       _localPaused = false;
       try {
@@ -545,6 +593,7 @@ class _ChromecastScreenState extends State<ChromecastScreen>
     unawaited(_stopSearch());
     unawaited(_statusSubscription?.cancel());
     unawaited(_session?.close());
+    unawaited(_releasePreparedMedia());
     super.dispose();
   }
 
@@ -605,7 +654,7 @@ class _ChromecastScreenState extends State<ChromecastScreen>
                   id: 'device_${entry.key}',
                   title: entry.value.name,
                 ),
-              if (Platform.isIOS) AccessibleListRow(id: 'airplay', title: l10n.castAirPlay),
+              if (isIosPlatform) AccessibleListRow(id: 'airplay', title: l10n.castAirPlay),
               AccessibleListRow(id: 'retry', title: l10n.retry),
             ],
             if (remote) ...[
@@ -784,7 +833,7 @@ class _ChromecastScreenState extends State<ChromecastScreen>
                         title: Text(device.name),
                         onTap: () => _connect(device),
                       ),
-                    if (Platform.isIOS) ListTile(title: Text(l10n.castAirPlay), onTap: _airPlay),
+                    if (isIosPlatform) ListTile(title: Text(l10n.castAirPlay), onTap: _airPlay),
                     OutlinedButton(onPressed: _search, child: Text(l10n.retry)),
                   ],
                   if (remote) ...[

@@ -951,6 +951,8 @@ class _SonarMusicVideoInfoScreenState extends State<SonarMusicVideoInfoScreen> {
         else { _lines = lines; _page = 1; }
         _next = next;
       });
+    } on SonarTubeTranscriptUnavailableException {
+      if (mounted) setState(() => _lines = [AppLocalizations.of(context).sonarTubeNoTranscript]);
     } catch (e) { if (mounted) setState(() => _error = '$e'); }
     finally { if (mounted) setState(() => _loading = false); }
   }
