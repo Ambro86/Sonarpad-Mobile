@@ -149,11 +149,44 @@ String? travelJourneyDuration(Map<String, dynamic> item, TravelStrings t) {
   return '${t.t('journeyDuration')}: ${parts.join(' ')}';
 }
 
+String _journeyChanges(Map<String, dynamic> item, TravelStrings t) {
+  final count = item['stops']?.toString() ?? '?';
+  final summary = "${t.t('changes')}: $count";
+  final changes = item['changeovers'];
+  if (changes is! List || changes.length != int.tryParse(count)) return summary;
+
+  final parts = [summary];
+  for (final (index, change) in changes.indexed) {
+    if (change is! Map) return summary;
+    final arrival = change['arrival'];
+    final departure = change['departure'];
+    if (arrival is! String ||
+        departure is! String ||
+        arrival.trim().isEmpty ||
+        departure.trim().isEmpty) {
+      return summary;
+    }
+    final key = arrival != departure
+        ? 'changeStations'
+        : change['airport'] == true
+        ? 'changeAirport'
+        : 'changeAt';
+    parts.add(
+      t
+          .t(key)
+          .replaceAll('{n}', '${index + 1}')
+          .replaceAll('{arrival}', arrival)
+          .replaceAll('{departure}', departure),
+    );
+  }
+  return parts.join('. ');
+}
+
 String _journey(Map<String, dynamic> item, String currency, TravelStrings t) =>
     '${_time(item['departureTime'], t)} – ${_time(item['arrivalTime'], t)}. '
     '${item['departureStationName'] ?? ''} – ${item['arrivalStationName'] ?? ''}. '
     '${item['carrierCode'] ?? ''}. ${_money(item['totalPrice'] ?? item['price'], item['currency']?.toString() ?? currency, t)}. '
-    '${t.t('changes')}: ${item['stops'] ?? '?'}';
+    '${_journeyChanges(item, t)}';
 
 AccessibleListRow _timeBandRow(
   String id,

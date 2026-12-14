@@ -20,7 +20,8 @@
       "Se la creazione di un audiolibro si interrompe, torna in Documenti, scegli «Esporta» sullo stesso documento e seleziona di nuovo lo stesso formato (MP3 o M4B). Se l’audio già generato è ancora disponibile, puoi riprendere con le impostazioni originali o ricominciare dall’inizio.",
       "Ripristinato il funzionamento di SonarTube e SonarMusic in riproduzione, download e preparazione delle audiodescrizioni. Ora vengono gestiti correttamente gli stream con audio e video separati, selezionando la traccia audio originale. Migliorati il cambio traccia e la ripresa dai segnalibri, mantenendo sincronizzati audio e video.",
       "Corretto un problema per cui, condividendo un documento con Sonarpad da un’altra app, a volte si apriva solo l’app senza mostrare il documento.",
-      "In Ricerca viaggi, sopra l’elenco trovi il pulsante «Filtra i risultati per». Puoi scegliere una o più compagnie o tipi di treno, come Frecciarossa, Italo e Regionale. Puoi combinare il filtro con la fascia oraria e fare scelte diverse per l’andata e il ritorno."
+      "In Ricerca viaggi, sopra l’elenco trovi il pulsante «Filtra i risultati per». Puoi scegliere una o più compagnie o tipi di treno, come Frecciarossa, Italo e Regionale. Puoi combinare il filtro con la fascia oraria e fare scelte diverse per l’andata e il ritorno.",
+      "In Ricerca viaggi, i risultati e il riepilogo ora indicano, in ordine, dove cambiare treno o pullman e in quali aeroporti fare scalo. Se arrivi in una stazione e riparti da un’altra, trovi i nomi di entrambe."
     ],
     "it_extra": [
       "Puoi guardare i contenuti protetti di LA7 Play sul sito ufficiale di LA7 senza uscire da SonarPad. Su iPhone la puntata si apre direttamente in Safari. Tocca «Play» per avviare la riproduzione. Su Android, dopo la tua conferma, SonarPad apre la puntata nel browser interno e prova ad avviare la riproduzione automaticamente.",
@@ -44,7 +45,8 @@
       "If audiobook creation is interrupted, go back to Documents, choose Export on the same document and select the same format (MP3 or M4B). If the generated audio is still available, you can resume with the original settings or start over.",
       "Restored SonarTube and SonarMusic playback, downloads and video preparation for audio descriptions. Separate audio and video streams are now handled correctly, with the original audio track selected. Improved audio track switching and bookmark resume while keeping audio and video synchronized.",
       "Fixed an issue where sharing a document with Sonarpad from another app sometimes opened Sonarpad without displaying the document.",
-      "In Travel search, use “Filter results by” above the list to select one or more train services, bus companies or airlines. You can combine this filter with a departure time range and make different choices for the outbound and return journeys."
+      "In Travel search, use “Filter results by” above the list to select one or more train services, bus companies or airlines. You can combine this filter with a departure time range and make different choices for the outbound and return journeys.",
+      "Travel search results and the trip summary now list, in order, where to change trains or buses and which airports you’ll connect through. If you arrive at one station and leave from another, both names are shown."
     ],
     "fr": [
       "Le dictionnaire en ligne recherche désormais en minuscules les mots saisis avec une majuscule initiale ou entièrement en majuscules. Par exemple, « Maison » et « MAISON » sont recherchés sous la forme « maison ».",
@@ -64,7 +66,8 @@
       "Si la création d’un livre audio est interrompue, revenez dans Documents, choisissez « Exporter » pour le même document et sélectionnez le même format (MP3 ou M4B). Si l’audio généré est encore disponible, vous pouvez reprendre avec les réglages d’origine ou recommencer depuis le début.",
       "Rétablissement de la lecture, des téléchargements et de la préparation des vidéos pour les audiodescriptions dans SonarTube et SonarMusic. Les flux audio et vidéo séparés sont désormais correctement pris en charge, avec sélection de la piste audio originale. Amélioration du changement de piste et de la reprise depuis les signets, tout en maintenant la synchronisation audio et vidéo.",
       "Correction d’un problème qui, lors du partage d’un document avec Sonarpad depuis une autre application, ouvrait parfois Sonarpad sans afficher le document.",
-      "Dans la recherche de voyages, utilisez « Filtrer les résultats par » au-dessus de la liste pour choisir un ou plusieurs types de trains ou compagnies de car ou d’avion. Vous pouvez aussi filtrer par plage horaire et faire des choix différents pour l’aller et le retour."
+      "Dans la recherche de voyages, utilisez « Filtrer les résultats par » au-dessus de la liste pour choisir un ou plusieurs types de trains ou compagnies de car ou d’avion. Vous pouvez aussi filtrer par plage horaire et faire des choix différents pour l’aller et le retour.",
+      "Les résultats de recherche et le récapitulatif du voyage indiquent désormais, dans l’ordre, où changer de train ou de car et dans quels aéroports faire escale. Si vous arrivez dans une gare et repartez d’une autre, les noms des deux gares sont indiqués."
     ],
     "es": [
       "El diccionario en línea ahora busca en minúsculas las palabras escritas con mayúscula inicial o enteramente en mayúsculas. Por ejemplo, tanto «Casa» como «CASA» se buscan como «casa».",
@@ -84,7 +87,8 @@
       "Si se interrumpe la creación de un audiolibro, vuelve a Documentos, elige «Exportar» en el mismo documento y selecciona el mismo formato (MP3 o M4B). Si el audio generado sigue disponible, puedes reanudar la creación con los ajustes originales o empezar de nuevo.",
       "Restablecido el funcionamiento de SonarTube y SonarMusic en la reproducción, las descargas y la preparación de vídeos para audiodescripciones. Ahora se gestionan correctamente los flujos de audio y vídeo separados, seleccionando la pista de audio original. Mejorados el cambio de pista y la reanudación desde marcadores, manteniendo el audio y el vídeo sincronizados.",
       "Se ha corregido un problema por el que, al compartir un documento con Sonarpad desde otra aplicación, a veces se abría Sonarpad sin mostrar el documento.",
-      "En la búsqueda de viajes, pulsa «Filtrar resultados por» encima de la lista para elegir uno o varios tipos de tren, empresas de autobuses o aerolíneas. Puedes combinar este filtro con la franja horaria y elegir opciones distintas para la ida y la vuelta."
+      "En la búsqueda de viajes, pulsa «Filtrar resultados por» encima de la lista para elegir uno o varios tipos de tren, empresas de autobuses o aerolíneas. Puedes combinar este filtro con la franja horaria y elegir opciones distintas para la ida y la vuelta.",
+      "Los resultados de la búsqueda y el resumen del viaje ahora indican, en orden, dónde cambiar de tren o autobús y en qué aeropuertos hacer escala. Si llegas a una estación y sales de otra, verás los nombres de ambas."
     ],
     "pt": [
       "O dicionário online passa a pesquisar em minúsculas as palavras escritas com inicial maiúscula ou só com maiúsculas. Por exemplo, «Casa» e «CASA» são pesquisadas como «casa».",
@@ -104,7 +108,8 @@
       "Se a criação de um audiolivro for interrompida, volte a Documentos, escolha «Exportar» no mesmo documento e selecione o mesmo formato (MP3 ou M4B). Se o áudio gerado ainda estiver disponível, pode retomar com as definições originais ou recomeçar do início.",
       "Restabelecido o funcionamento do SonarTube e do SonarMusic na reprodução, nas transferências e na preparação de vídeos para audiodescrições. Os fluxos de áudio e vídeo separados são agora tratados corretamente, com seleção da faixa de áudio original. Melhoradas a mudança de faixa e a retoma a partir dos marcadores, mantendo o áudio e o vídeo sincronizados.",
       "Foi corrigido um problema que, ao partilhar um documento com o Sonarpad a partir de outra aplicação, por vezes fazia com que o Sonarpad abrisse sem mostrar o documento.",
-      "Na pesquisa de viagens, use «Filtrar resultados por» acima da lista para escolher um ou mais tipos de comboio, empresas de autocarros ou companhias aéreas. Pode combinar este filtro com o intervalo horário e escolher opções diferentes para a ida e a volta."
+      "Na pesquisa de viagens, use «Filtrar resultados por» acima da lista para escolher um ou mais tipos de comboio, empresas de autocarros ou companhias aéreas. Pode combinar este filtro com o intervalo horário e escolher opções diferentes para a ida e a volta.",
+      "Os resultados da pesquisa e o resumo da viagem indicam agora, por ordem, onde mudar de comboio ou de autocarro e em que aeroportos fazer escala. Se chegar a uma estação e partir de outra, verá os nomes de ambas."
     ],
     "pt_BR": [
       "O dicionário on-line agora busca em minúsculas as palavras digitadas com inicial maiúscula ou inteiramente em maiúsculas. Por exemplo, tanto “Casa” quanto “CASA” são buscadas como “casa”.",
@@ -124,7 +129,8 @@
       "Se a criação de um audiolivro for interrompida, volte a Documentos, escolha “Exportar” no mesmo documento e selecione o mesmo formato (MP3 ou M4B). Se o áudio gerado ainda estiver disponível, você pode retomar com as configurações originais ou recomeçar do início.",
       "Restaurado o funcionamento do SonarTube e do SonarMusic na reprodução, nos downloads e na preparação de vídeos para audiodescrições. Agora os fluxos de áudio e vídeo separados são tratados corretamente, com seleção da faixa de áudio original. Melhoradas a troca de faixa e a retomada a partir dos marcadores, mantendo o áudio e o vídeo sincronizados.",
       "Corrigimos um problema que às vezes fazia o Sonarpad abrir sem exibir o documento compartilhado por outro aplicativo.",
-      "Na busca de viagens, toque em “Filtrar resultados por” acima da lista para escolher um ou mais tipos de trem, empresas de ônibus ou companhias aéreas. Você pode combinar esse filtro com a faixa de horário e escolher opções diferentes para a ida e a volta."
+      "Na busca de viagens, toque em “Filtrar resultados por” acima da lista para escolher um ou mais tipos de trem, empresas de ônibus ou companhias aéreas. Você pode combinar esse filtro com a faixa de horário e escolher opções diferentes para a ida e a volta.",
+      "Os resultados da busca e o resumo da viagem agora mostram, em ordem, onde trocar de trem ou ônibus e em quais aeroportos fazer conexão. Se você chegar a uma estação e sair de outra, verá os nomes das duas."
     ],
     "pl": [
       "Słownik online wyszukuje teraz małymi literami słowa wpisane wielką literą lub samymi wielkimi literami. Na przykład „Dom” i „DOM” są wyszukiwane jako „dom”.",
@@ -144,7 +150,8 @@
       "Jeśli tworzenie audiobooka zostanie przerwane, wróć do Dokumentów, wybierz „Eksportuj” dla tego samego dokumentu i wskaż ten sam format (MP3 lub M4B). Jeśli wygenerowane nagranie jest nadal dostępne, możesz wznowić pracę z pierwotnymi ustawieniami lub zacząć od początku.",
       "Przywrócono odtwarzanie, pobieranie i przygotowywanie filmów do audiodeskrypcji w SonarTube i SonarMusic. Oddzielne strumienie audio i wideo są teraz obsługiwane prawidłowo, z wyborem oryginalnej ścieżki dźwiękowej. Ulepszono zmianę ścieżek i wznawianie od zakładek z zachowaniem synchronizacji dźwięku i obrazu.",
       "Naprawiono błąd, przez który po udostępnieniu dokumentu z innej aplikacji Sonarpad czasami uruchamiał się bez wyświetlenia dokumentu.",
-      "W wyszukiwarce podróży wybierz „Filtruj wyniki według” nad listą, aby zaznaczyć jeden lub kilka rodzajów pociągów, przewoźników autobusowych lub linii lotniczych. Możesz połączyć ten filtr z przedziałem godzin odjazdu i wybrać inne opcje dla podróży w każdą stronę."
+      "W wyszukiwarce podróży wybierz „Filtruj wyniki według” nad listą, aby zaznaczyć jeden lub kilka rodzajów pociągów, przewoźników autobusowych lub linii lotniczych. Możesz połączyć ten filtr z przedziałem godzin odjazdu i wybrać inne opcje dla podróży w każdą stronę.",
+      "Wyniki wyszukiwania i podsumowanie podróży pokazują teraz po kolei, gdzie trzeba się przesiąść do innego pociągu lub autobusu i na których lotniskach są przesiadki. Jeśli przyjeżdżasz na jeden dworzec, a odjeżdżasz z innego, zobaczysz nazwy obu dworców."
     ],
     "cs": [
       "Online slovník nyní hledá slova zadaná s velkým počátečním písmenem nebo samými velkými písmeny v podobě s malými písmeny. Například „Dům“ i „DŮM“ vyhledá jako „dům“.",
@@ -164,7 +171,8 @@
       "Pokud se vytváření audioknihy přeruší, vraťte se do Dokumentů, u stejného dokumentu zvolte „Exportovat“ a vyberte stejný formát (MP3 nebo M4B). Pokud je vytvořená nahrávka stále k dispozici, můžete pokračovat s původním nastavením nebo začít od začátku.",
       "Obnoveno přehrávání, stahování a příprava videí pro audiopopis v SonarTube a SonarMusic. Samostatné zvukové a obrazové streamy jsou nyní správně zpracovány s výběrem původní zvukové stopy. Vylepšeno přepínání zvukových stop a pokračování od záložek při zachování synchronizace zvuku a obrazu.",
       "Opravena chyba, kvůli které se při sdílení dokumentu z jiné aplikace někdy otevřel Sonarpad, ale dokument se nezobrazil.",
-      "Při vyhledávání spojení můžete tlačítkem „Filtrovat výsledky podle“ nad seznamem vybrat jeden či více druhů vlaků, autobusových dopravců nebo leteckých společností. Filtr můžete kombinovat s časovým rozmezím a nastavit ho zvlášť pro cestu tam a zpět."
+      "Při vyhledávání spojení můžete tlačítkem „Filtrovat výsledky podle“ nad seznamem vybrat jeden či více druhů vlaků, autobusových dopravců nebo leteckých společností. Filtr můžete kombinovat s časovým rozmezím a nastavit ho zvlášť pro cestu tam a zpět.",
+      "Ve výsledcích vyhledávání a v přehledu cesty teď najdete v pořadí podle trasy místa přestupů na vlak či autobus i letiště, kde budete přestupovat. Pokud přijedete na jedno nádraží a odjíždíte z jiného, uvidíte názvy obou."
     ],
     "de": [
       "Das Online-Wörterbuch sucht Wörter jetzt in Kleinschreibung, wenn sie mit einem Großbuchstaben beginnen oder ganz in Großbuchstaben eingegeben werden. So wird bei „Lesen“ und „LESEN“ nach „lesen“ gesucht.",
@@ -184,7 +192,8 @@
       "Wenn die Hörbucherstellung unterbrochen wird, gehe zurück zu „Dokumente“, wähle für dasselbe Dokument „Exportieren“ und erneut dasselbe Format (MP3 oder M4B). Sind die erzeugten Audiodaten noch vorhanden, kannst du mit den ursprünglichen Einstellungen fortfahren oder von vorn beginnen.",
       "Wiedergabe, Downloads und die Vorbereitung von Videos für Audiodeskriptionen in SonarTube und SonarMusic funktionieren wieder. Getrennte Audio- und Videostreams werden jetzt korrekt verarbeitet und die Originaltonspur wird ausgewählt. Der Tonspurwechsel und die Wiedergabefortsetzung ab Lesezeichen wurden verbessert; Ton und Bild bleiben synchron.",
       "Ein Fehler wurde behoben, durch den sich beim Teilen eines Dokuments aus einer anderen App manchmal nur Sonarpad öffnete, ohne das Dokument anzuzeigen.",
-      "Mit „Ergebnisse filtern nach“ über der Ergebnisliste der Reisesuche kannst du eine oder mehrere Zugarten, Busunternehmen oder Fluggesellschaften auswählen. Du kannst den Filter mit der Abfahrtszeit kombinieren und für Hin- und Rückreise unterschiedliche Optionen wählen."
+      "Mit „Ergebnisse filtern nach“ über der Ergebnisliste der Reisesuche kannst du eine oder mehrere Zugarten, Busunternehmen oder Fluggesellschaften auswählen. Du kannst den Filter mit der Abfahrtszeit kombinieren und für Hin- und Rückreise unterschiedliche Optionen wählen.",
+      "Die Suchergebnisse und die Reiseübersicht zeigen jetzt in der Reihenfolge der Reise, wo du bei Bahn- und Busfahrten umsteigst und an welchen Flughäfen du den Anschlussflug nimmst. Wenn du an einem Bahnhof ankommst und von einem anderen weiterfährst, werden beide Namen angezeigt."
     ],
     "zh_CN": [
       "在线词典现在会将首字母大写或全部大写的单词转换为小写后再查询。例如，输入“House”或“HOUSE”都会查询“house”。",
@@ -204,7 +213,8 @@
       "如果有声书制作中断，请返回“文档”，对同一文档选择“导出”，再选择相同的格式（MP3 或 M4B）。如果已生成的音频仍然可用，你可以按原设置继续制作或从头开始。",
       "恢复了 SonarTube 和 SonarMusic 的播放、下载以及音频描述视频准备功能。现在可以正确处理分离的音频和视频流，并选择视频的原始音轨。改进了音轨切换和从书签位置恢复播放，保持音画同步。",
       "修复了从其他应用向 Sonarpad 分享文档时，有时只打开 Sonarpad 却不显示文档的问题。",
-      "在旅行搜索中，点按列表上方的“筛选搜索结果”，即可选择一种或多种列车类型、一家或多家长途客运公司或航空公司。你还可以结合出发时段进行筛选，并为去程和返程分别设置筛选条件。"
+      "在旅行搜索中，点按列表上方的“筛选搜索结果”，即可选择一种或多种列车类型、一家或多家长途客运公司或航空公司。你还可以结合出发时段进行筛选，并为去程和返程分别设置筛选条件。",
+      "旅行搜索结果和行程摘要现在会按行程顺序列出火车和长途客车的换乘站点以及航班的转机机场。如果到达站和下一程的出发站不同，两个站名都会显示。"
     ],
     "uk": [
       "Онлайн-словник тепер шукає слова з малої літери, якщо їх введено з великої літери або повністю великими літерами. Наприклад, «Дім» і «ДІМ» шукаються як «дім».",
@@ -224,7 +234,8 @@
       "Якщо створення аудіокниги перервано, поверніться до розділу «Документи», виберіть «Експортувати» для того самого документа й укажіть той самий формат (MP3 або M4B). Якщо створене аудіо ще доступне, можна продовжити з початковими налаштуваннями або почати спочатку.",
       "Відновлено відтворення, завантаження та підготовку відео для аудіоопису в SonarTube і SonarMusic. Окремі аудіо- та відеопотоки тепер обробляються правильно з вибором оригінальної звукової доріжки. Поліпшено перемикання доріжок і відновлення із закладок зі збереженням синхронізації звуку та зображення.",
       "Виправлено помилку, через яку під час передавання документа з іншої програми іноді відкривався Sonarpad, але сам документ не відображався.",
-      "У пошуку подорожей натисніть «Фільтрувати результати за» над списком, щоб вибрати один або кілька типів поїздів, автобусних перевізників чи авіакомпаній. Цей фільтр можна поєднати з часом відправлення та налаштувати окремо для поїздок туди й назад."
+      "У пошуку подорожей натисніть «Фільтрувати результати за» над списком, щоб вибрати один або кілька типів поїздів, автобусних перевізників чи авіакомпаній. Цей фільтр можна поєднати з часом відправлення та налаштувати окремо для поїздок туди й назад.",
+      "У результатах пошуку та підсумку подорожі тепер послідовно вказано, де пересісти на інший поїзд чи автобус і в яких аеропортах будуть пересадки. Якщо ви прибуваєте на один вокзал, а вирушаєте з іншого, ви побачите назви обох."
     ],
     "ro": [
       "Dicționarul online caută acum cu litere mici cuvintele introduse cu inițială majusculă sau scrise integral cu majuscule. De exemplu, „Casă” și „CASĂ” sunt căutate ca „casă”.",
@@ -244,7 +255,8 @@
       "Dacă se întrerupe crearea unei cărți audio, revino la Documente, alege „Exportă” pentru același document și selectează același format (MP3 sau M4B). Dacă înregistrarea generată este încă disponibilă, poți continua cu setările inițiale sau poți începe de la început.",
       "A fost restabilită funcționarea SonarTube și SonarMusic pentru redare, descărcări și pregătirea videoclipurilor pentru audiodescrieri. Fluxurile audio și video separate sunt acum gestionate corect, cu selectarea pistei audio originale. Au fost îmbunătățite schimbarea pistei și reluarea de la semnele de carte, menținând sincronizarea sunetului cu imaginea.",
       "Am remediat o problemă din cauza căreia, la partajarea unui document din altă aplicație, uneori se deschidea Sonarpad fără să afișeze documentul.",
-      "În căutarea călătoriilor, apasă „Filtrează rezultatele după” deasupra listei pentru a selecta unul sau mai multe tipuri de tren, companii de autocare sau companii aeriene. Poți combina filtrul cu intervalul orar și poți alege opțiuni diferite pentru dus și întors."
+      "În căutarea călătoriilor, apasă „Filtrează rezultatele după” deasupra listei pentru a selecta unul sau mai multe tipuri de tren, companii de autocare sau companii aeriene. Poți combina filtrul cu intervalul orar și poți alege opțiuni diferite pentru dus și întors.",
+      "Rezultatele căutării și rezumatul călătoriei arată acum, în ordine, unde schimbi trenul sau autocarul și pe ce aeroporturi faci escală. Dacă ajungi într-o stație și pleci din alta, vei vedea numele ambelor stații."
     ],
     "tr": [
       "Çevrimiçi sözlük, baş harfi büyük veya tamamı büyük harfle yazılan sözcükleri artık küçük harfe çevirerek arıyor. Örneğin “Işık” ve “IŞIK” yazıldığında “ışık” aranır.",
@@ -264,7 +276,8 @@
       "Sesli kitap oluşturma işlemi kesilirse Belgeler bölümüne dönün, aynı belge için Dışa Aktar seçeneğini ve aynı biçimi (MP3 veya M4B) seçin. Oluşturulan ses hâlâ kullanılabiliyorsa ilk ayarlarla devam edebilir veya baştan başlayabilirsiniz.",
       "SonarTube ve SonarMusic oynatma, indirme ve sesli betimleme için video hazırlama işlevleri yeniden çalışır hâle getirildi. Ayrı ses ve video akışları artık doğru şekilde işleniyor ve özgün ses parçası seçiliyor. Ses parçası değiştirme ve yer imlerinden devam etme iyileştirildi; ses ve görüntü eşzamanlı tutuluyor.",
       "Başka bir uygulamadan Sonarpad ile belge paylaşıldığında bazen Sonarpad’in açılıp belgenin görüntülenmemesine neden olan sorun giderildi.",
-      "Seyahat aramasında listenin üzerindeki “Sonuçları filtrele” düğmesiyle bir veya birden fazla tren türü, otobüs firması ya da hava yolu şirketi seçebilirsiniz. Bu filtreyi kalkış saati aralığıyla birlikte kullanabilir, gidiş ve dönüş için farklı seçimler yapabilirsiniz."
+      "Seyahat aramasında listenin üzerindeki “Sonuçları filtrele” düğmesiyle bir veya birden fazla tren türü, otobüs firması ya da hava yolu şirketi seçebilirsiniz. Bu filtreyi kalkış saati aralığıyla birlikte kullanabilir, gidiş ve dönüş için farklı seçimler yapabilirsiniz.",
+      "Arama sonuçlarında ve seyahat özetinde artık tren veya otobüs değiştirmeniz gereken yerler ve aktarma yapacağınız havalimanları yolculuk sırasına göre gösteriliyor. Bir istasyona varıp başka bir istasyondan yola devam ediyorsanız her ikisinin de adını görebilirsiniz."
     ],
     "nl": [
       "Het online woordenboek zoekt woorden nu in kleine letters op als je ze met een beginhoofdletter of helemaal in hoofdletters invoert. Zo worden ‘Huis’ en ‘HUIS’ beide opgezocht als ‘huis’.",
@@ -284,7 +297,8 @@
       "Als het maken van een luisterboek wordt onderbroken, ga je terug naar Documenten. Kies bij hetzelfde document ‘Exporteren’ en selecteer hetzelfde formaat (MP3 of M4B). Als de aangemaakte audio nog beschikbaar is, kun je doorgaan met de oorspronkelijke instellingen of opnieuw beginnen.",
       "Het afspelen, downloaden en voorbereiden van video’s voor audiodescriptie in SonarTube en SonarMusic werkt weer. Afzonderlijke audio- en videostreams worden nu correct verwerkt, waarbij de oorspronkelijke audiotrack wordt geselecteerd. Het wisselen van audiotrack en hervatten vanaf bladwijzers is verbeterd, met behoud van synchronisatie tussen geluid en beeld.",
       "Een probleem opgelost waarbij Sonarpad soms wel opende maar het document niet liet zien als je het vanuit een andere app deelde.",
-      "Met ‘Resultaten filteren op’ boven de lijst met reizen kun je een of meer treintypen, busmaatschappijen of luchtvaartmaatschappijen kiezen. Je kunt dit filter combineren met een tijdvak voor vertrek en voor de heen- en terugreis verschillende keuzes maken."
+      "Met ‘Resultaten filteren op’ boven de lijst met reizen kun je een of meer treintypen, busmaatschappijen of luchtvaartmaatschappijen kiezen. Je kunt dit filter combineren met een tijdvak voor vertrek en voor de heen- en terugreis verschillende keuzes maken.",
+      "In de zoekresultaten en het reisoverzicht zie je nu in volgorde waar je van trein of bus moet wisselen en op welke luchthavens je overstapt. Als je op het ene station aankomt en vanaf een ander station vertrekt, zie je beide namen."
     ]
   },
   {
