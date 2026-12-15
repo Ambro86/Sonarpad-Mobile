@@ -74,6 +74,47 @@ void main() {
       );
     },
   );
+  for (final video in [false, true]) {
+    test('cancel only the pending ${video ? "TV" : "radio"} row', () async {
+      final service = GlobalRecordingService.forTesting(wakeLock: wakeLock);
+      addTearDown(() => service.cancelSchedule());
+      final station = video
+          ? target()
+          : const GlobalRecordingTarget(
+              id: 'radio:test',
+              stationName: 'Test radio',
+              streamUrl: 'https://example.test/live.mp3',
+              includeVideo: false,
+            );
+      final start = DateTime.now().add(const Duration(hours: 1));
+      await service.schedule(
+        target: station,
+        start: start,
+        end: start.add(const Duration(hours: 1)),
+      );
+      final old = service.pendingScheduledOutput(includeVideo: video)!;
+      await service.schedule(
+        target: station,
+        start: start.add(const Duration(minutes: 5)),
+        end: start.add(const Duration(hours: 1)),
+      );
+      final current = service.pendingScheduledOutput(includeVideo: video)!;
+      expect(service.cancelPendingScheduleForOutput(old), isFalse);
+      expect(service.cancelPendingScheduleForOutput(File('saved.mp3')), isFalse);
+      expect(service.hasPendingScheduleFor(station.id), isTrue);
+      var refreshes = 0;
+      service.addListener(() => refreshes++);
+      expect(service.cancelPendingScheduleForOutput(current), isTrue);
+      expect(service.cancelPendingScheduleForOutput(current), isFalse);
+      expect(refreshes, 1);
+      expect(service.pendingScheduledOutput(includeVideo: video), isNull);
+      await settle();
+      expect(awake, isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.containsKey(GlobalRecordingService.scheduleStorageKey), isFalse);
+    });
+  }
+
   test(
     'restart restores future schedule and all TV resolver metadata',
     () async {
@@ -142,6 +183,9 @@ void main() {
       await restored.restoreSchedule();
       await settle();
       expect(starts, 1);
+      final row = restored.pendingScheduledOutput(includeVideo: true)!;
+      expect(restored.cancelPendingScheduleForOutput(row), isFalse);
+      expect(restored.hasAnySchedule, isTrue);
       expect(announcements, 0);
       firstMedia();
       expect(announcements, 1);

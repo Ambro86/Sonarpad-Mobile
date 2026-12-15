@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/radio_station.dart';
@@ -42,15 +43,21 @@ class _RecentRadiosScreenState extends State<RecentRadiosScreen> {
     });
   }
 
-  Future<void> _play(RadioStation station) async {
+  Future<void> _play(
+    RadioStation station, {
+    bool autoStartRecording = false,
+  }) async {
     await Navigator.push(
       context,
       MaterialPageRoute(
         settings: const RouteSettings(name: '/radio/player'),
-        builder: (_) => RadioPlayerScreen(station: station),
+        builder: (_) => RadioPlayerScreen(
+          station: station,
+          autoStartRecording: autoStartRecording,
+        ),
       ),
     );
-    await _loadRadios();
+    if (mounted) await _loadRadios();
   }
 
   Future<void> _toggleFavorite(RadioStation station) async {
@@ -96,7 +103,7 @@ class _RecentRadiosScreenState extends State<RecentRadiosScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final canSchedule = canScheduleRadioRecording(
+    final canRecord = canScheduleRadioRecording(
       l10n,
       widget.recordingFeatureUnlocked,
     );
@@ -137,14 +144,25 @@ class _RecentRadiosScreenState extends State<RecentRadiosScreen> {
                                   id: 'favorite',
                                   label: isFavorite ? l10n.radioRemoveFavorite : l10n.radioAddFavorite,
                                 ),
-                                if (canSchedule)
+                                if (canRecord)
+                                  AccessibleCustomAction(
+                                    id: 'play_record',
+                                    label: l10n.playAndRecord,
+                                  ),
+                                if (canRecord)
                                   AccessibleCustomAction(
                                     id: 'schedule_recording',
                                     label: l10n.radioScheduleDialogTitle,
                                   ),
                               ],
                               visualActions: [
-                                if (canSchedule)
+                                if (canRecord)
+                                  AccessibleVisualAction(
+                                    id: 'play_record',
+                                    label: l10n.playAndRecord,
+                                    icon: 'record',
+                                  ),
+                                if (canRecord)
                                   AccessibleVisualAction(
                                     id: 'schedule_recording',
                                     label: l10n.radioScheduleDialogTitle,
@@ -166,8 +184,12 @@ class _RecentRadiosScreenState extends State<RecentRadiosScreen> {
                         } else if (event.type == 'customAction' && event.action == 'favorite') {
                           await _toggleFavorite(station);
                         } else if (event.type == 'customAction' &&
+                            event.action == 'play_record' &&
+                            canRecord) {
+                          await _play(station, autoStartRecording: true);
+                        } else if (event.type == 'customAction' &&
                             event.action == 'schedule_recording' &&
-                            canSchedule) {
+                            canRecord) {
                           await showRadioScheduleRecordingAction(context, station);
                         }
                       },
@@ -190,6 +212,22 @@ class _RecentRadiosScreenState extends State<RecentRadiosScreen> {
                         isPlaying: false,
                         onPlay: () => _play(station),
                         onToggleFavorite: () => _toggleFavorite(station),
+                        extraSemanticsActions: {
+                          if (canRecord)
+                            CustomSemanticsAction(label: l10n.playAndRecord):
+                                () => _play(station, autoStartRecording: true),
+                        },
+                        extraTrailingActions: [
+                          if (canRecord)
+                            IconButton(
+                              key: ValueKey(
+                                'recent_radio_play_record_${station.streamUrl}',
+                              ),
+                              tooltip: l10n.playAndRecord,
+                              onPressed: () => _play(station, autoStartRecording: true),
+                              icon: const Icon(Icons.fiber_manual_record),
+                            ),
+                        ],
                       ),
                     );
                   },

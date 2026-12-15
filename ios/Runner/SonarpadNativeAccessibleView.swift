@@ -1650,6 +1650,7 @@ final class SonarpadNativeListView: NSObject, FlutterPlatformView, UITableViewDa
     case "home": return "house"
     case "podcast_add": return "dot.radiowaves.left.and.right"
     case "remove": return "trash"
+    case "cancel": return "xmark.circle"
     case "move_up": return "arrow.up"
     case "move_down": return "arrow.down"
     case "calendar": return "calendar"

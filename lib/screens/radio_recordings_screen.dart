@@ -10,10 +10,7 @@ import '../l10n/app_localizations.dart';
 import '../models/podcast.dart';
 import '../services/global_recording_service.dart';
 import '../services/radio_recording_service.dart';
-import '../services/app_settings_service.dart';
-import '../services/raiplay_service.dart';
-import '../services/raiplay_sound_service.dart';
-import '../services/tv_service.dart';
+import '../services/recording_feature_access.dart';
 import '../utils/status_message.dart';
 import '../widgets/recording_selection_dialog.dart';
 import '../widgets/universal_accessible_view.dart';
@@ -30,10 +27,14 @@ class RadioRecordingsScreen extends StatefulWidget {
 class _RadioRecordingsScreenState extends State<RadioRecordingsScreen> {
   final _globalRecordingService = GlobalRecordingService.instance;
   final _service = RadioRecordingService();
-  final _settings = AppSettingsService();
   late Future<List<File>> _future;
   bool _isAccessChecked = false;
   bool _isAccessAllowed = false;
+
+  bool get _canAccessRecordings => RecordingFeatureAccess.canAccessRecordings(
+        AppLocalizations.of(context).localeName,
+        _isAccessAllowed,
+      );
 
   @override
   void initState() {
@@ -55,12 +56,7 @@ class _RadioRecordingsScreenState extends State<RadioRecordingsScreen> {
   }
 
   Future<void> _checkAccess() async {
-    final code = await _settings.getTvSecretCode();
-    final trimmed = code.trim();
-    final isAllowed = trimmed.isNotEmpty &&
-        (TvService().isSecretCodeValid(trimmed) ||
-            RaiPlayService().isSecretCodeValid(trimmed) ||
-            RaiPlaySoundService().isSecretCodeValid(trimmed));
+    final isAllowed = await RecordingFeatureAccess.isUnlocked();
     if (!mounted) return;
     setState(() {
       _isAccessAllowed = isAllowed;
@@ -71,8 +67,8 @@ class _RadioRecordingsScreenState extends State<RadioRecordingsScreen> {
   void _reload() {
     setState(() {
       _future = _loadRecordings();
-    _checkAccess();
     });
+    _checkAccess();
   }
 
   Future<List<File>> _loadRecordings() async {
@@ -184,6 +180,16 @@ class _RadioRecordingsScreenState extends State<RadioRecordingsScreen> {
     }
   }
 
+  void _cancelScheduledRecording(File file) {
+    if (!mounted || !_canAccessRecordings) return;
+    if (_globalRecordingService.cancelPendingScheduleForOutput(file)) {
+      showStatusMessage(
+        context,
+        AppLocalizations.of(context).radioScheduledRecordingCancelled,
+      );
+    }
+  }
+
   Future<void> _shareRecording(File file) async {
     await _shareRecordings([file]);
   }
@@ -238,7 +244,7 @@ class _RadioRecordingsScreenState extends State<RadioRecordingsScreen> {
           IconButton(
             icon: const Icon(Icons.playlist_add_check),
             tooltip: l10n.selectRecordings,
-            onPressed: _isAccessAllowed ? _selectAndShareRecordings : null,
+            onPressed: _canAccessRecordings ? _selectAndShareRecordings : null,
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -249,7 +255,7 @@ class _RadioRecordingsScreenState extends State<RadioRecordingsScreen> {
       ),
       body: !_isAccessChecked
           ? Center(child: CircularProgressIndicator(semanticsLabel: l10n.loading))
-          : !_isAccessAllowed
+          : !_canAccessRecordings
               ? Center(child: Text(l10n.noRecordings))
               : FutureBuilder<List<File>>(
         future: _future,
@@ -287,6 +293,11 @@ class _RadioRecordingsScreenState extends State<RadioRecordingsScreen> {
                               id: 'open',
                               label: l10n.openItem,
                             ),
+                            if (isPending)
+                              AccessibleCustomAction(
+                                id: 'cancel_schedule',
+                                label: l10n.radioScheduleCancelAction,
+                              ),
                             if (!isPending) ...[
                               AccessibleCustomAction(
                                 id: 'share',
@@ -300,7 +311,13 @@ class _RadioRecordingsScreenState extends State<RadioRecordingsScreen> {
                             ],
                           ],
                           visualActions: isPending
-                              ? const []
+                              ? [
+                                  AccessibleVisualAction(
+                                    id: 'cancel_schedule',
+                                    label: l10n.radioScheduleCancelAction,
+                                    icon: 'cancel',
+                                  ),
+                                ]
                               : [
                                   AccessibleVisualAction(
                                     id: 'rename',
@@ -320,6 +337,9 @@ class _RadioRecordingsScreenState extends State<RadioRecordingsScreen> {
                 final file = files[index];
                 if (event.type == 'activate' || (event.type == 'customAction' && event.action == 'open')) {
                   _openRecording(file);
+                } else if (event.type == 'customAction' &&
+                    event.action == 'cancel_schedule') {
+                  _cancelScheduledRecording(file);
                 } else if (event.type == 'customAction' && event.action == 'share') {
                   await _shareRecording(file);
                 } else if (event.type == 'customAction' && event.action == 'rename') {
@@ -344,6 +364,10 @@ class _RadioRecordingsScreenState extends State<RadioRecordingsScreen> {
                 customSemanticsActions: {
                   CustomSemanticsAction(label: l10n.openItem): () =>
                       _openRecording(file),
+                  if (isPending)
+                    CustomSemanticsAction(
+                      label: l10n.radioScheduleCancelAction,
+                    ): () => _cancelScheduledRecording(file),
                   if (!isPending) ...{
                     CustomSemanticsAction(label: l10n.share): () =>
                         _shareRecording(file),
@@ -359,7 +383,13 @@ class _RadioRecordingsScreenState extends State<RadioRecordingsScreen> {
                   title: Text(name),
                   subtitle: status == null ? null : Text(status),
                   trailing: isPending
-                      ? null
+                      ? ExcludeSemantics(
+                          child: IconButton(
+                            icon: const Icon(Icons.cancel_outlined),
+                            tooltip: l10n.radioScheduleCancelAction,
+                            onPressed: () => _cancelScheduledRecording(file),
+                          ),
+                        )
                       : ExcludeSemantics(
                     child: Row(
                       mainAxisSize: MainAxisSize.min,

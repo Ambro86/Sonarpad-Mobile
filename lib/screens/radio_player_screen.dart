@@ -2464,12 +2464,10 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     );
   }
 
-  bool get _canScheduleRecording => widget.tvChannel != null
-      ? _canRecordStream
-      : canScheduleRadioRecording(
-          AppLocalizations.of(context),
-          _isRecordingFeatureUnlocked,
-        );
+  bool get _canScheduleRecording => RecordingFeatureAccess.canAccessRecordings(
+        AppLocalizations.of(context).localeName,
+        _isRecordingFeatureUnlocked,
+      );
 
   Future<void> _showScheduleRecordingDialog() async {
     if (!_canScheduleRecording) return;
@@ -2671,6 +2669,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   }
 
   void _cancelScheduledRecording({bool showMessage = true}) {
+    if (!mounted || !_hasPendingScheduledRecording) return;
     final cancelled =
         _recordingService.cancelSchedule(targetId: _recordingTarget.id);
     if (showMessage && cancelled && mounted) {
@@ -2696,6 +2695,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   }
 
   String? get _scheduledRecordingSummary {
+    if (!_canScheduleRecording) return null;
     final start =
         _recordingService.scheduledStartFor(_recordingTarget.id);
     final end = _recordingService.scheduledEndFor(_recordingTarget.id);
@@ -2716,6 +2716,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   }
 
   bool get _hasPendingScheduledRecording =>
+      _canScheduleRecording &&
       _recordingService.hasPendingScheduleFor(_recordingTarget.id);
 
   bool get _useNativeTvPlayback =>

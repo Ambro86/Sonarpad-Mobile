@@ -9,7 +9,10 @@ import 'tv_recording_schedule_action.dart';
 bool canScheduleRadioRecording(
   AppLocalizations l10n,
   bool recordingFeatureUnlocked,
-) => l10n.localeName == 'it' && recordingFeatureUnlocked;
+) => RecordingFeatureAccess.canAccessRecordings(
+  l10n.localeName,
+  recordingFeatureUnlocked,
+);
 
 GlobalRecordingTarget radioRecordingTargetForStation(RadioStation station) =>
     GlobalRecordingTarget(

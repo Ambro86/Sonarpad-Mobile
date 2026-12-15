@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
+import 'package:sonarpad_mobile_starter/services/recording_feature_access.dart';
 
 void main() {
   test('global recording service exposes active output state', () {
@@ -39,6 +41,42 @@ void main() {
     }
   });
 
+  test('recording access requires both Italian and a valid code', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final language = locale.languageCode;
+      expect(RecordingFeatureAccess.canAccessRecordings(language, false), isFalse);
+      expect(RecordingFeatureAccess.canAccessRecordings(language, true), language == 'it');
+    }
+  });
+
+  test('the player hides pending schedules and guards cancellation', () {
+    final player = File('lib/screens/radio_player_screen.dart')
+        .readAsStringSync()
+        .replaceAll(RegExp(r'\s+'), ' ');
+    expect(player, contains('_canScheduleRecording => RecordingFeatureAccess.canAccessRecordings('));
+    expect(player, contains('_hasPendingScheduledRecording => _canScheduleRecording &&'));
+    expect(player, contains('if (!mounted || !_hasPendingScheduledRecording) return;'));
+    expect(player, contains('_scheduledRecordingSummary { if (!_canScheduleRecording) return null;'));
+  });
+
+  test('pending radio and TV rows expose one cancel action and a visual button', () {
+    for (final kind in ['radio', 'tv']) {
+      final source = File('lib/screens/${kind}_recordings_screen.dart')
+          .readAsStringSync()
+          .replaceAll(RegExp(r'\s+'), ' ');
+      expect(source, contains('await RecordingFeatureAccess.isUnlocked()'));
+      expect(source, contains('_canAccessRecordings => RecordingFeatureAccess.canAccessRecordings('));
+      expect(source, contains(': !_canAccessRecordings ? Center(child: Text(l10n.noRecordings))'));
+      expect(source, contains('if (!mounted || !_canAccessRecordings) return;'));
+      expect(source, contains("if (isPending) AccessibleCustomAction( id: 'cancel_schedule', label: l10n.radioScheduleCancelAction,"));
+      expect(source, contains("visualActions: isPending ? [ AccessibleVisualAction( id: 'cancel_schedule', label: l10n.radioScheduleCancelAction,"));
+      expect(source, contains("event.action == 'cancel_schedule') { _cancelScheduledRecording(file);"));
+      expect(source, contains('if (isPending) CustomSemanticsAction( label: l10n.radioScheduleCancelAction,'));
+      expect(source, contains('trailing: isPending ? ExcludeSemantics( child: IconButton('));
+      expect(source, contains('_globalRecordingService.cancelPendingScheduleForOutput(file)'));
+    }
+  });
+
   test('every locale contains recording-in-progress messages', () {
     final files = Directory('lib/l10n')
         .listSync()
@@ -49,6 +87,8 @@ void main() {
       for (final key in [
         'recordingInProgressStatus',
         'scheduledRecordingPendingStatus',
+        'radioScheduleCancelAction',
+        'radioScheduledRecordingCancelled',
         'scheduledRecordingInProgressStatus',
         'recordingCannotOpenBeforeScheduledStart',
         'recordingCannotOpenWhileInProgress',

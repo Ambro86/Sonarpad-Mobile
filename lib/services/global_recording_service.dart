@@ -292,6 +292,15 @@ class GlobalRecordingService extends ChangeNotifier {
     );
   }
 
+  bool cancelPendingScheduleForOutput(File file) {
+    // A row can outlive its timer or be replaced by a newer schedule.
+    if (_scheduledStartTimer?.isActive != true ||
+        file.path != _pendingScheduledOutputPath) {
+      return false;
+    }
+    return cancelSchedule();
+  }
+
   bool cancelSchedule({String? targetId}) {
     if (_scheduledTarget == null) return false;
     if (targetId != null && _scheduledTarget?.id != targetId) return false;

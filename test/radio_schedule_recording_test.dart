@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
+import 'package:sonarpad_mobile_starter/screens/favorite_radios_screen.dart';
 import 'package:sonarpad_mobile_starter/screens/recent_radios_screen.dart';
 import 'package:sonarpad_mobile_starter/widgets/universal_accessible_view.dart';
 import 'package:sonarpad_mobile_starter/models/radio_station.dart';
@@ -40,30 +41,78 @@ void main() {
 
   for (final language in ['it', 'en']) {
     for (final unlocked in [true, false]) {
-      testWidgets('recent radio actions for $language, unlocked=$unlocked', (
-        tester,
-      ) async {
-        SharedPreferences.setMockInitialValues({
-          'sonarpad_radio_recent': [jsonEncode(station.toJson())],
-        });
-        await tester.pumpWidget(
-          app(language, RecentRadiosScreen(recordingFeatureUnlocked: unlocked)),
+      for (final (name, screen) in [
+        ('recent', RecentRadiosScreen(recordingFeatureUnlocked: unlocked)),
+        ('favorites', FavoriteRadiosScreen(recordingFeatureUnlocked: unlocked)),
+      ]) {
+        testWidgets(
+          '$name radio actions for $language, unlocked=$unlocked',
+          (tester) async {
+            SharedPreferences.setMockInitialValues({
+              'sonarpad_radio_recent': [jsonEncode(station.toJson())],
+              'sonarpad_radio_favorites': [jsonEncode(station.toJson())],
+            });
+            await tester.pumpWidget(app(language, screen));
+            await tester.pumpAndSettle();
+            final count = language == 'it' && unlocked ? 1 : 0;
+            final l10n = AppLocalizations.of(
+              tester.element(find.byType(screen.runtimeType)),
+            );
+            final commands = {
+              'play_record': l10n.playAndRecord,
+              'schedule_recording': l10n.radioScheduleDialogTitle,
+            };
+            if (useSharedAccessibleViewModel) {
+              final list = tester.widget<UniversalAccessibleList>(
+                find.byType(UniversalAccessibleList),
+              );
+              final row = list.sections
+                  .expand((s) => s.rows)
+                  .singleWhere((r) => r.id == station.streamUrl);
+              for (final entry in commands.entries) {
+                final labels = List.filled(count, entry.value);
+                expect(
+                  row.actions
+                      .where((a) => a.id == entry.key)
+                      .map((a) => a.label),
+                  labels,
+                );
+                expect(
+                  row.visualActions
+                      .where((a) => a.id == entry.key)
+                      .map((a) => a.label),
+                  labels,
+                );
+              }
+            } else {
+              final node = tester.getSemantics(
+                find.byKey(
+                  const ValueKey(
+                    'radio_tile_semantics_https://example.org/radio',
+                  ),
+                ),
+              );
+              final ids =
+                  node.getSemanticsData().customSemanticsActionIds ?? [];
+              final labels = ids.map(
+                (id) => CustomSemanticsAction.getAction(id)?.label,
+              );
+              for (final title in commands.values) {
+                expect(find.byTooltip(title), findsNWidgets(count));
+                expect(find.bySemanticsLabel(title), findsNothing);
+                expect(
+                  labels.where((label) => label == title),
+                  hasLength(count),
+                );
+              }
+            }
+          },
+          variant: const TargetPlatformVariant({
+            TargetPlatform.android,
+            TargetPlatform.windows,
+          }),
         );
-        await tester.pumpAndSettle();
-        final list = tester.widget<UniversalAccessibleList>(
-          find.byType(UniversalAccessibleList),
-        );
-        final row = list.sections.single.rows.single;
-        final count = language == 'it' && unlocked ? 1 : 0;
-        expect(
-          row.actions.where((a) => a.id == 'schedule_recording'),
-          hasLength(count),
-        );
-        expect(
-          row.visualActions.where((a) => a.id == 'schedule_recording'),
-          hasLength(count),
-        );
-      }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+      }
 
       testWidgets('radio scheduling action for $language, unlocked=$unlocked', (
         tester,

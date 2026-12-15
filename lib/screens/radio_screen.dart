@@ -197,6 +197,10 @@ class _RadioScreenState extends State<RadioScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final canAccessRecordings = canScheduleRadioRecording(
+      l10n,
+      _isRecordingFeatureUnlocked,
+    );
     final countryItems = _countryOptions
         .map((country) => MapEntry(
               'country:${country.code}',
@@ -233,7 +237,7 @@ class _RadioScreenState extends State<RadioScreen> {
                   rows: [
                     AccessibleListRow(id: 'favorites', title: l10n.radioFavoritesButton, kind: 'action'),
                     AccessibleListRow(id: 'recent', title: l10n.recentRadios, kind: 'action'),
-                    if (_isRecordingFeatureUnlocked)
+                    if (canAccessRecordings)
                       AccessibleListRow(id: 'recordings', title: l10n.recordings, kind: 'action'),
                   ],
                 ),
@@ -445,6 +449,7 @@ class _RadioScreenState extends State<RadioScreen> {
                     )));
                     break;
                   case 'recordings':
+                    if (!canAccessRecordings) return;
                     await Navigator.push(context, MaterialPageRoute(settings: const RouteSettings(name: '/radio/recordings'), builder: (_) => const RadioRecordingsScreen()));
                     break;
                   case 'reset_filters': _resetFilters(); break;
@@ -503,7 +508,7 @@ class _RadioScreenState extends State<RadioScreen> {
               ],
             ),
           ),
-          if (_isRecordingFeatureUnlocked) ...[
+          if (canAccessRecordings) ...[
             const SizedBox(height: 8),
             // Non nascondere questo pulsante quando l'utente inizia a digitare.
             // In iOS con VoiceOver, la rimozione del blocco sopra il campo

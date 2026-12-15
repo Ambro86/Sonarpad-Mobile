@@ -8,6 +8,9 @@ import 'tv_service.dart';
 class RecordingFeatureAccess {
   const RecordingFeatureAccess._();
 
+  static bool canAccessRecordings(String localeName, bool unlocked) =>
+      localeName == 'it' && unlocked;
+
   static bool isCodeValid(String code) {
     final trimmed = code.trim();
     if (trimmed.isEmpty) return false;

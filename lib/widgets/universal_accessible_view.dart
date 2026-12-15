@@ -1841,6 +1841,7 @@ class _UniversalAccessibleListState extends State<UniversalAccessibleList> {
         'home' => Icons.home_outlined,
         'podcast_add' => Icons.podcasts,
         'remove' => Icons.delete_outline,
+        'cancel' => Icons.cancel_outlined,
         'move_up' => Icons.arrow_upward,
         'move_down' => Icons.arrow_downward,
         'calendar' => Icons.calendar_today,

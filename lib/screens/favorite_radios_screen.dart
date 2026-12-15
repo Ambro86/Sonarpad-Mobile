@@ -128,7 +128,7 @@ class _FavoriteRadiosScreenState extends State<FavoriteRadiosScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final canSchedule = canScheduleRadioRecording(
+    final canRecord = canScheduleRadioRecording(
       l10n,
       widget.recordingFeatureUnlocked,
     );
@@ -169,12 +169,12 @@ class _FavoriteRadiosScreenState extends State<FavoriteRadiosScreen> {
                                   if (index > 0) AccessibleCustomAction(id: 'move_up', label: l10n.moveUp),
                                   if (index < _favorites.length - 1) AccessibleCustomAction(id: 'move_down', label: l10n.moveDown),
                                   AccessibleCustomAction(id: 'move_position', label: l10n.moveToPosition),
-                                  if (widget.recordingFeatureUnlocked)
+                                  if (canRecord)
                                     AccessibleCustomAction(
                                       id: 'play_record',
                                       label: l10n.playAndRecord,
                                     ),
-                                  if (canSchedule)
+                                  if (canRecord)
                                     AccessibleCustomAction(
                                       id: 'schedule_recording',
                                       label: l10n.radioScheduleDialogTitle,
@@ -182,13 +182,13 @@ class _FavoriteRadiosScreenState extends State<FavoriteRadiosScreen> {
                                 ],
                                 visualActions: [
                                   if (_favorites.length > 1) AccessibleVisualAction(id: 'sort_favorites', label: l10n.favoritesSortAlphabetically, icon: 'list'),
-                                  if (widget.recordingFeatureUnlocked)
+                                  if (canRecord)
                                     AccessibleVisualAction(
                                       id: 'play_record',
                                       label: l10n.playAndRecord,
                                       icon: 'record',
                                     ),
-                                  if (canSchedule)
+                                  if (canRecord)
                                     AccessibleVisualAction(
                                       id: 'schedule_recording',
                                       label: l10n.radioScheduleDialogTitle,
@@ -220,12 +220,12 @@ class _FavoriteRadiosScreenState extends State<FavoriteRadiosScreen> {
                             case 'move_down': await _handleAction(_RadioAction.moveDown, index); break;
                             case 'move_position': await _handleAction(_RadioAction.moveToPosition, index); break;
                             case 'play_record':
-                              if (widget.recordingFeatureUnlocked) {
+                              if (canRecord) {
                                 await _playAndRecord(station);
                               }
                               break;
                             case 'schedule_recording':
-                              if (canSchedule) {
+                              if (canRecord) {
                                 await showRadioScheduleRecordingAction(context, station);
                               }
                               break;
@@ -273,13 +273,13 @@ class _FavoriteRadiosScreenState extends State<FavoriteRadiosScreen> {
                             CustomSemanticsAction(label: l10n.moveToPosition):
                                 () => _handleAction(
                                     _RadioAction.moveToPosition, index),
-                            if (widget.recordingFeatureUnlocked)
+                            if (canRecord)
                               CustomSemanticsAction(
                                 label: l10n.playAndRecord,
                               ): () => _playAndRecord(station),
                           },
                           extraTrailingActions: [
-                            if (widget.recordingFeatureUnlocked)
+                            if (canRecord)
                               IconButton(
                                 key: ValueKey(
                                   'favorite_radio_play_record_${station.streamUrl}',

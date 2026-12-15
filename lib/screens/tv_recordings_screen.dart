@@ -35,6 +35,11 @@ class _TvRecordingsScreenState extends State<TvRecordingsScreen> {
   bool _isAccessChecked = false;
   bool _isAccessAllowed = false;
 
+  bool get _canAccessRecordings => RecordingFeatureAccess.canAccessRecordings(
+        AppLocalizations.of(context).localeName,
+        _isAccessAllowed,
+      );
+
   @override
   void initState() {
     super.initState();
@@ -147,6 +152,16 @@ class _TvRecordingsScreenState extends State<TvRecordingsScreen> {
     );
   }
 
+  void _cancelScheduledRecording(File file) {
+    if (!mounted || !_canAccessRecordings) return;
+    if (_globalRecordingService.cancelPendingScheduleForOutput(file)) {
+      showStatusMessage(
+        context,
+        AppLocalizations.of(context).radioScheduledRecordingCancelled,
+      );
+    }
+  }
+
   Future<void> _shareRecording(File file) async {
     await _shareRecordings([file]);
   }
@@ -253,7 +268,7 @@ class _TvRecordingsScreenState extends State<TvRecordingsScreen> {
           IconButton(
             icon: const Icon(Icons.playlist_add_check),
             tooltip: l10n.selectRecordings,
-            onPressed: _isAccessAllowed ? _selectAndShareRecordings : null,
+            onPressed: _canAccessRecordings ? _selectAndShareRecordings : null,
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -264,7 +279,7 @@ class _TvRecordingsScreenState extends State<TvRecordingsScreen> {
       ),
       body: !_isAccessChecked
           ? Center(child: CircularProgressIndicator(semanticsLabel: l10n.loading))
-          : !_isAccessAllowed
+          : !_canAccessRecordings
               ? Center(child: Text(l10n.noRecordings))
               : FutureBuilder<List<File>>(
         future: _future,
@@ -305,6 +320,11 @@ class _TvRecordingsScreenState extends State<TvRecordingsScreen> {
                               id: 'open',
                               label: l10n.openItem,
                             ),
+                            if (isPending)
+                              AccessibleCustomAction(
+                                id: 'cancel_schedule',
+                                label: l10n.radioScheduleCancelAction,
+                              ),
                             if (!isPending) ...[
                               if (canCreateAi)
                                 AccessibleCustomAction(
@@ -323,7 +343,13 @@ class _TvRecordingsScreenState extends State<TvRecordingsScreen> {
                             ],
                           ],
                           visualActions: isPending
-                              ? const []
+                              ? [
+                                  AccessibleVisualAction(
+                                    id: 'cancel_schedule',
+                                    label: l10n.radioScheduleCancelAction,
+                                    icon: 'cancel',
+                                  ),
+                                ]
                               : [
                                   if (canCreateAi)
                                     AccessibleVisualAction(
@@ -349,6 +375,9 @@ class _TvRecordingsScreenState extends State<TvRecordingsScreen> {
                 final file = files[index];
                 if (event.type == 'activate' || (event.type == 'customAction' && event.action == 'open')) {
                   _openRecording(file);
+                } else if (event.type == 'customAction' &&
+                    event.action == 'cancel_schedule') {
+                  _cancelScheduledRecording(file);
                 } else if (event.type == 'customAction' &&
                     event.action == 'ai_audiodescription') {
                   await _createAiAudiodescription(file);
@@ -378,6 +407,10 @@ class _TvRecordingsScreenState extends State<TvRecordingsScreen> {
                 customSemanticsActions: {
                   CustomSemanticsAction(label: l10n.openItem): () =>
                       _openRecording(file),
+                  if (isPending)
+                    CustomSemanticsAction(
+                      label: l10n.radioScheduleCancelAction,
+                    ): () => _cancelScheduledRecording(file),
                   if (!isPending) ...{
                     if (canCreateAi)
                       CustomSemanticsAction(
@@ -397,7 +430,13 @@ class _TvRecordingsScreenState extends State<TvRecordingsScreen> {
                   title: Text(name),
                   subtitle: status == null ? null : Text(status),
                   trailing: isPending
-                      ? null
+                      ? ExcludeSemantics(
+                          child: IconButton(
+                            icon: const Icon(Icons.cancel_outlined),
+                            tooltip: l10n.radioScheduleCancelAction,
+                            onPressed: () => _cancelScheduledRecording(file),
+                          ),
+                        )
                       : ExcludeSemantics(
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
