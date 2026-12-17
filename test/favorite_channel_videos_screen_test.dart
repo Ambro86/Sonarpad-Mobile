@@ -18,7 +18,7 @@ class FakeLatest extends FavoriteChannelVideosService {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   for (final music in [false,true]) {
-    testWidgets('latest ${music ? 'music' : 'tube'} videos retain accessible secondary actions', (tester) async {
+    testWidgets('latest ${music ? 'music' : 'tube'} videos expose only public secondary actions without a code', (tester) async {
       await tester.pumpWidget(MaterialApp(locale: const Locale('it'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -27,7 +27,7 @@ void main() {
       await tester.pumpAndSettle();
       final list=tester.widget<UniversalAccessibleList>(find.byType(UniversalAccessibleList));
       final row=list.sections.expand((s)=>s.rows).singleWhere((r)=>r.title=='Latest upload');
-      expect(row.actions.map((a)=>a.id), contains('create_ai_audiodescription'));
+      expect(row.actions.map((a)=>a.id), isNot(contains('create_ai_audiodescription')));
       expect(row.actions.map((a)=>a.id), contains(music ? 'transcript' : 'transcribe_video'));
       expect(row.actions.map((a)=>a.id), contains(music ? 'share' : 'share_video'));
       expect(find.text('Ultimi video dai preferiti'), findsOneWidget);
