@@ -1590,6 +1590,7 @@ class NewsService {
       );
       final tinyfishGoogleNewsResult = await _tryFetchTinyfishArticleContent(
         resolvedUrl,
+        googleArticle: article,
       );
       final tinyfishGoogleNewsContent = tinyfishGoogleNewsResult.content;
       if (tinyfishGoogleNewsContent != null &&
@@ -1726,6 +1727,7 @@ class NewsService {
     final tinyfishResult = await _tryFetchTinyfishArticleContent(
       targetUrl,
       fallbackAttempt: true,
+      googleArticle: _isGoogleNewsArticleUrl(targetUrl) ? article : null,
     );
     final tinyfishContent = tinyfishResult.content;
     if (tinyfishContent != null && tinyfishContent.text.trim().length >= 100) {
@@ -1867,6 +1869,7 @@ class NewsService {
   Future<_TinyfishArticleFetchResult> _tryFetchTinyfishArticleContent(
     String articleUrl, {
     bool fallbackAttempt = false,
+    NewsArticle? googleArticle,
   }) async {
     try {
       unawaited(
@@ -1877,6 +1880,9 @@ class NewsService {
       final uri = Uri.parse(_tinyfishArticleFetchUrl).replace(
         queryParameters: {
           'url': articleUrl,
+          // The RSS parser separates Google's publisher suffix from the title.
+          if (googleArticle != null)
+            'rss_title': '${googleArticle.title} - ${googleArticle.source}',
           if (fallbackAttempt) 'fallback': '1',
         },
       );
@@ -2328,7 +2334,10 @@ class NewsService {
               link: link,
               fallback: '$title|$pubDateRaw|$index',
             ),
-            title: _cleanGoogleTitle(title),
+            title: _cleanGoogleTitle(
+              title,
+              googleRss: _isGoogleNewsArticleUrl(link),
+            ),
             link: link,
             summary: description,
             source: _cleanFeedText(source),
@@ -2571,8 +2580,9 @@ class NewsService {
     }
   }
 
-  String _cleanGoogleTitle(String title) {
-    final cleaned = _cleanFeedText(title);
+  String _cleanGoogleTitle(String title, {bool googleRss = false}) {
+    // Keep literal words like Portuguese "em" for exact publisher searches.
+    final cleaned = _cleanFeedText(title, preserveWords: googleRss);
     final idx = cleaned.lastIndexOf(' - ');
     if (idx > 0) return cleaned.substring(0, idx).trim();
     return cleaned.trim();
@@ -2582,12 +2592,11 @@ class NewsService {
     return _cleanFeedText(value);
   }
 
-  String _cleanFeedText(String value) {
+  String _cleanFeedText(String value, {bool preserveWords = false}) {
     if (value.trim().isEmpty) return '';
     final parsedText = html_parser.parse(value).body?.text ?? value;
-    return HtmlReaderService.cleanText(
-      parsedText,
-    ).replaceAll('\u0080', '€').replaceAll(RegExp(r'\s+'), ' ').trim();
+    final text = preserveWords ? parsedText : HtmlReaderService.cleanText(parsedText);
+    return text.replaceAll('\u0080', '€').replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
   String _cleanRssDescription(String value) {

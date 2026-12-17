@@ -114,6 +114,56 @@ void main() {
     expect(articles.single.title, 'Offerta 280€');
   });
 
+  test('Google 429 passes headline and publisher to the article reader', () async {
+    const google = 'https://news.google.com/rss/articles/story';
+    const publisher = 'https://cpb.org.br/noticias/corrida/';
+    const title = 'Corrida em São Paulo';
+    const source = 'Comitê Paralímpico Brasileiro';
+    final service = NewsService(
+      client: MockClient((request) async {
+        final uri = request.url;
+        if (uri.queryParameters['policy'] == '1') {
+          return http.Response('{"ok":true,"tinyfish_fallback_only":false}', 200);
+        }
+        if (uri.toString() == google) return http.Response('', 429);
+        if (uri.path == '/rss/search') {
+          return http.Response(
+            '<rss><channel><item><title>$title - $source</title>'
+            '<link>$google</link><source>$source</source></item></channel></rss>',
+            200,
+            headers: {'content-type': 'application/xml; charset=utf-8'},
+          );
+        }
+        expect(uri.host, 'sonarpad.com');
+        expect(uri.queryParameters['url'], google);
+        expect(uri.queryParameters['rss_title'], '$title - $source');
+        return http.Response(
+          jsonEncode({
+            'ok': true,
+            'format': 'text',
+            'markdown': 'A corrida reuniu atletas de todo o Brasil. ' * 6,
+            'final_url': publisher,
+          }),
+          200,
+        );
+      }),
+    );
+    await service.loadTinyfishFallbackOnlyPolicyForSession();
+    final articles = await service.fetchSourceNews(
+      NewsRssSource(
+        name: 'Fixture',
+        uri: Uri.parse('https://news.google.com/rss/search?q=teste'),
+      ),
+    );
+    expect(articles.single.title, title);
+    final result = await service.fetchArticleContent(
+      articles.single,
+      language: NewsLanguage.portugueseBrazil,
+    );
+    expect(result.url, publisher);
+    expect(result.text, contains('todo o Brasil'));
+  });
+
   test('Python plain text retains all Unicode and literal punctuation',
       () async {
     const content =
@@ -130,6 +180,7 @@ void main() {
         }
         expect(request.url.host, 'sonarpad.com');
         expect(request.url.queryParameters['url'], 'https://example.org/story');
+        expect(request.url.queryParameters.containsKey('rss_title'), isFalse);
         return http.Response(
           jsonEncode({
             'ok': true,
