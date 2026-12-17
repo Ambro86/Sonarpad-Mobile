@@ -214,6 +214,7 @@ void main() {
           media: const ChromecastMedia('https://example.org/a.mp3', 'audio/mpeg'),
           title: 'Audio',
           position: () => Duration.zero,
+          extraFeaturesUnlocked: true,
           onStarted: () async => fail('Unexpected playback handoff'),
           onPosition: (_) async {},
           discoveryOverride: () => Stream.value([]),

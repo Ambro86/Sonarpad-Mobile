@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../services/online_ai_audiodescription_source_service.dart';
 import '../services/sonartube_media_export_service.dart';
 import '../services/sonartube_service.dart';
+import '../services/recording_feature_access.dart';
 import '../utils/app_logger.dart';
 import '../utils/status_message.dart';
 import '../screens/create_ai_audiodescription_screen.dart';
@@ -19,6 +20,7 @@ Future<void> createAiAudiodescriptionFromSonarTube(
   required SonarTubeItem item,
 }) async {
   if (item.kind != SonarTubeItemKind.video || item.isLive) return;
+  if (!await RecordingFeatureAccess.isUnlocked() || !context.mounted) return;
   await _prepareAndOpenAiAudiodescription(
     context,
     includeSourceVideoWithProjectOutput: true,

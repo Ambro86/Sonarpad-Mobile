@@ -244,7 +244,7 @@ class _SonarTubeScreenState extends State<SonarTubeScreen> {
   bool _canCreateAiAudiodescription(
     AppLocalizations l10n,
     SonarTubeItem item,
-  ) => item.kind == SonarTubeItemKind.video && !item.isLive;
+  ) => _saveMediaUnlocked && item.kind == SonarTubeItemKind.video && !item.isLive;
 
   Future<void> _saveMedia(SonarTubeItem item) async {
     if (!mounted || item.kind != SonarTubeItemKind.video || item.isLive) return;
@@ -3362,7 +3362,7 @@ class _SonarTubeRecentVideosScreenState
   bool _canCreateAiAudiodescription(
     AppLocalizations l10n,
     SonarTubeItem item,
-  ) => item.kind == SonarTubeItemKind.video && !item.isLive;
+  ) => _saveMediaUnlocked && item.kind == SonarTubeItemKind.video && !item.isLive;
 
   Future<void> _saveMedia(SonarTubeItem item) async {
     if (!mounted || item.isLive) return;
@@ -3806,7 +3806,7 @@ class _SonarTubeFavoritesScreenState extends State<_SonarTubeFavoritesScreen> {
   bool _canCreateAiAudiodescription(
     AppLocalizations l10n,
     SonarTubeItem item,
-  ) => item.kind == SonarTubeItemKind.video && !item.isLive;
+  ) => _saveMediaUnlocked && item.kind == SonarTubeItemKind.video && !item.isLive;
 
   Future<void> _saveMedia(SonarTubeItem item) async {
     if (!mounted || item.kind != SonarTubeItemKind.video || item.isLive) return;

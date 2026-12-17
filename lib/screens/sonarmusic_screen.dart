@@ -345,7 +345,7 @@ class _SonarMusicScreenState extends State<SonarMusicScreen> {
     await saveSonarTubeMediaWithDestination(context,
       service: _exportAdapter, item: item.toVideoItem());
   }
-  bool _canCreateAd(SonarMusicItem item) => item.playable;
+  bool _canCreateAd(SonarMusicItem item) => _unlocked && item.playable;
 
   Future<void> _createAd(SonarMusicItem item) async {
     // Both songs and music videos expose a playable YouTube video ID.

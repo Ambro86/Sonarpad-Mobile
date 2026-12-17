@@ -90,7 +90,8 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   RadioSongRecognition? _songRequest;
   String? _songResult;
   String _recognizedTitle = '';
-  bool get _showSongRecognition => (Platform.isIOS || Platform.isAndroid) && widget.tvChannel == null && !widget.isVideoSupported;
+  bool get _showSongRecognition => _isRecordingFeatureUnlocked &&
+      (Platform.isIOS || Platform.isAndroid) && widget.tvChannel == null && !widget.isVideoSupported;
 
   void _cancelSongRecognition() {
     final request = _songRequest;
@@ -132,6 +133,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   }
 
   Future<void> _searchRecognizedSong() async {
+    if (!_showSongRecognition) return;
     final title = _recognizedTitle;
     if (title.isEmpty || ModalRoute.of(context)?.isCurrent != true) return;
     await _stop();
@@ -163,6 +165,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
       final result = await Navigator.push<ChromecastReturn>(context,
         MaterialPageRoute(settings: const RouteSettings(name: '/radio/chromecast'),
           builder: (_) => ChromecastScreen(media: media, title: widget.station.name,
+            extraFeaturesUnlocked: _isRecordingFeatureUnlocked,
             live: true, position: () => Duration.zero,
             onStarted: () async {
               wasPlayingBeforeCast = _isVideoPlaying || _audio.isPlaying;

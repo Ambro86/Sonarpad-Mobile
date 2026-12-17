@@ -7,7 +7,36 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/services/dailyemotion.dart';
 import 'package:sonarpad_mobile_starter/services/dailyemotion_library.dart';
 
+import 'package:sonarpad_mobile_starter/utils/home_item_catalog.dart';
+import 'package:sonarpad_mobile_starter/services/home_customization_service.dart';
+
 void main() {
+  test('DailyEmotion requires a valid code in every locale', () {
+    for (final italian in [false, true]) {
+      for (final unlocked in [false, true]) {
+        final items = availableHomeItemIds(
+          isItalian: italian,
+          isTvCodeValid: unlocked,
+          isRaiPlayValid: false,
+          isRaiPlaySoundCodeValid: false,
+        );
+        expect(items.contains(HomeItemIds.dailyEmotion), unlocked);
+      }
+    }
+  });
+
+  testWidgets('Direct DailyEmotion route closes without a code', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(MaterialApp(
+      home: const Scaffold(body: Text('Home')),
+      routes: {'/dailyemotion': (_) => const DailyEmotionScreen()},
+    ));
+    Navigator.of(tester.element(find.text('Home'))).pushNamed('/dailyemotion');
+    await tester.pumpAndSettle();
+    expect(find.byType(DailyEmotionScreen), findsNothing);
+    expect(find.text('Home'), findsOneWidget);
+  });
+
   testWidgets(
     'channel favorite actions persist and refresh after leaving the channel',
     (tester) async {

@@ -20,8 +20,10 @@ class ChromecastMedia {
     required bool video,
     bool localDocument = false,
     bool videoEnabled = true,
+    bool allowSplitTracks = false,
   }) {
     if (video && episode.videoUrl != null && episode.videoUrl != episode.audioUrl) {
+      if (!allowSplitTracks) return null;
       final id = episode.id ?? '';
       if (!id.startsWith('sonartube:') && !id.startsWith('sonarmusic:')) return null;
       if (!videoEnabled) return fromEpisode(episode, video: false);

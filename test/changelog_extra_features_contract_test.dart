@@ -4,6 +4,28 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('Online media extras stay out of public release notes', () {
+    final entries = (jsonDecode(File('assets/changelog.json').readAsStringSync())
+            as List)
+        .cast<Map<String, dynamic>>();
+    final current = entries.singleWhere((e) => e['version'] == '0.5.6');
+    final previous = entries.singleWhere((e) => e['version'] == '0.5.2');
+    for (final item in ['DailyEmotion', 'Shazam', 'AirPlay', 'SonarMusic']) {
+      expect(current['it_extra'], contains(contains(item)));
+    }
+    expect(previous['it_extra'], contains(contains('SonarMusic')));
+    for (final entry in [current, previous]) {
+      for (final field in entry.entries) {
+        if (field.key == 'it_extra' || field.value is! List) continue;
+        final notes = (field.value as List).cast<String>();
+        for (final note in notes) {
+          expect(note, isNot(matches(RegExp('DailyEmotion|Shazam|DLNA|AirPlay'))));
+          if (entry == current) expect(note, isNot(contains('SonarMusic')));
+        }
+      }
+    }
+  });
+
 
   test('0.5.1 past TV programme recording fix is Italian extra only', () {
     final decoded = jsonDecode(File('assets/changelog.json').readAsStringSync());

@@ -36,6 +36,7 @@ class ChromecastScreen extends StatefulWidget {
     required this.onStarted,
     required this.onPosition,
     this.live = false,
+    this.extraFeaturesUnlocked = false,
     this.initialSpeed = 1,
     this.onStartFailed,
     this.discoveryOverride,
@@ -53,6 +54,7 @@ class ChromecastScreen extends StatefulWidget {
   final Future<void> Function() onStarted;
   final Future<void> Function(Duration) onPosition;
   final bool live;
+  final bool extraFeaturesUnlocked;
   final double initialSpeed;
   final Future<void> Function()? onStartFailed;
 
@@ -104,6 +106,7 @@ class _ChromecastScreenState extends State<ChromecastScreen>
   bool get _hasVolume => _device is! DlnaDevice || (_device as DlnaDevice).rendering != null;
 
   Future<void> _airPlay() async {
+    if (!widget.extraFeaturesUnlocked || !isIosPlatform) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (context) => Scaffold(
@@ -200,14 +203,16 @@ class _ChromecastScreenState extends State<ChromecastScreen>
       );
       return;
     }
-    final dlna = _dlna = DlnaDiscovery();
-    unawaited(dlna.start((device) {
-      if (mounted && !_leaving && generation == _searchGeneration) {
-        setState(() => _devices[device.id] = device);
-      }
-    }).catchError((Object error) {
-      AppLogger.log('DLNA discovery: ${error.runtimeType}');
-    }));
+    if (widget.extraFeaturesUnlocked) {
+      final dlna = _dlna = DlnaDiscovery();
+      unawaited(dlna.start((device) {
+        if (mounted && !_leaving && generation == _searchGeneration) {
+          setState(() => _devices[device.id] = device);
+        }
+      }).catchError((Object error) {
+        AppLogger.log('DLNA discovery: ${error.runtimeType}');
+      }));
+    }
     _searchTimer = Timer(const Duration(seconds: 15), () {
       if (!mounted || generation != _searchGeneration) return;
       setState(() => _searching = false);
@@ -654,7 +659,7 @@ class _ChromecastScreenState extends State<ChromecastScreen>
                   id: 'device_${entry.key}',
                   title: entry.value.name,
                 ),
-              if (isIosPlatform) AccessibleListRow(id: 'airplay', title: l10n.castAirPlay),
+              if (widget.extraFeaturesUnlocked && isIosPlatform) AccessibleListRow(id: 'airplay', title: l10n.castAirPlay),
               AccessibleListRow(id: 'retry', title: l10n.retry),
             ],
             if (remote) ...[
@@ -833,7 +838,7 @@ class _ChromecastScreenState extends State<ChromecastScreen>
                         title: Text(device.name),
                         onTap: () => _connect(device),
                       ),
-                    if (isIosPlatform) ListTile(title: Text(l10n.castAirPlay), onTap: _airPlay),
+                    if (widget.extraFeaturesUnlocked && isIosPlatform) ListTile(title: Text(l10n.castAirPlay), onTap: _airPlay),
                     OutlinedButton(onPressed: _search, child: Text(l10n.retry)),
                   ],
                   if (remote) ...[

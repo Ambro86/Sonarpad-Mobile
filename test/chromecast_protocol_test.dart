@@ -134,7 +134,7 @@ void main() {
       audioUrl: 'https://example.org/en.m3u8', videoUrl: video,
       audioTracks: [MediaAudioTrack(id: 'it', label: 'Italiano', url: it)],
     );
-    final media = ChromecastMedia.fromEpisode(episode.withAudioTrack('it'), video: true)!;
+    final media = ChromecastMedia.fromEpisode(episode.withAudioTrack('it'), video: true, allowSplitTracks: true)!;
     final exporter = SonarTubeMediaExportService();
     final path = await exporter.prepareCast(
       videoUrl: media.url, audioUrl: media.externalAudioUrl!,

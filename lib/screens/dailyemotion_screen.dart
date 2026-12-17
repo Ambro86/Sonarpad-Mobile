@@ -5,6 +5,7 @@ import '../l10n/localized_dynamic_labels.dart';
 import '../models/media_playback_speed.dart';
 import '../models/podcast.dart';
 import '../services/app_settings_service.dart';
+import '../services/recording_feature_access.dart';
 import '../services/dailyemotion.dart';
 import '../services/dailyemotion_library.dart';
 import '../utils/app_logger.dart';
@@ -50,7 +51,23 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
   @override
   void initState() {
     super.initState();
-    if (!home) load();
+    if (home) {
+      _checkAccess();
+    } else {
+      load();
+    }
+  }
+
+  bool _unlocked = false;
+
+  Future<void> _checkAccess() async {
+    final unlocked = await RecordingFeatureAccess.isUnlocked();
+    if (!mounted) return;
+    if (!unlocked) {
+      Navigator.of(context).maybePop();
+      return;
+    }
+    setState(() => _unlocked = true);
   }
 
   Future<void> load() async {
@@ -372,6 +389,7 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (home && !_unlocked) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     final title = home
         ? 'DailyEmotion'

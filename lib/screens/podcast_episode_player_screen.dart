@@ -19,6 +19,7 @@ import '../services/sonartube_service.dart' show SonarTubePlaybackUnavailable;
 import '../utils/status_message.dart';
 import 'package:intl/intl.dart';
 import '../services/app_settings_service.dart';
+import '../services/recording_feature_access.dart';
 import '../services/audio_player_service.dart';
 import '../services/android_video_playback_service.dart';
 import '../services/podcast_service.dart';
@@ -157,6 +158,7 @@ class _PodcastEpisodePlayerScreenState
       mediaPlaybackSpeeds[index.clamp(0, mediaPlaybackSpeeds.length - 1).toInt()];
 
   bool _showCast = false; // Wait for the saved preference before exposing the button.
+  bool _extraFeaturesUnlocked = false;
   bool _castRouteOpen = false;
   bool _casting = false;
   bool _loaded = false;
@@ -614,6 +616,7 @@ class _PodcastEpisodePlayerScreenState
 
   ChromecastMedia? _castMediaFor(PodcastEpisode episode) =>
       ChromecastMedia.fromEpisode(episode, video: widget.isVideoSupported,
+          allowSplitTracks: _extraFeaturesUnlocked,
           videoEnabled: _isVideoEnabled, localDocument: widget.localDocument);
 
   ChromecastMedia? get _castMedia => _castMediaFor(_episode);
@@ -640,6 +643,7 @@ class _PodcastEpisodePlayerScreenState
       final result = await Navigator.push<ChromecastReturn>(context,
         MaterialPageRoute(settings: const RouteSettings(name: '/player/chromecast'),
           builder: (_) => ChromecastScreen(media: media, title: _episode.title,
+            extraFeaturesUnlocked: _extraFeaturesUnlocked,
             live: _episode.isLive,
             initialSpeed: _playbackSpeed,
             nextMedia: widget.autoNavigateNext ? _nextChromecastMedia : null,
@@ -1875,12 +1879,14 @@ class _PodcastEpisodePlayerScreenState
       _settings.loadSeekSliderStep(),
       _settings.loadMediaVolume(),
       _settings.isChromecastButtonEnabled(),
+      RecordingFeatureAccess.isUnlocked(),
     ]);
     final step = results[0] as int;
     final volume = (results[1] as double).clamp(0.0, 1.0).toDouble();
     if (mounted) {
       setState(() {
         _showCast = results[2] as bool;
+        _extraFeaturesUnlocked = results[3] as bool;
         _seekStep = step;
         _accessibleVolume = volume;
         _accessibleVolumeLoaded = true;

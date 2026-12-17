@@ -54,7 +54,7 @@ void main() {
     expect(source, contains('controller?.ensureNotCancelled()'));
   });
 
-  test('SonarTube AI audio description is available in every locale without code', () {
+  test('SonarTube AI audio description is available in every locale with a valid code', () {
     final screen = File('lib/screens/sonartube_screen.dart').readAsStringSync();
 
     final guards = RegExp(
@@ -62,7 +62,7 @@ void main() {
     ).allMatches(screen).toList();
     expect(guards, hasLength(3));
     for (final guard in guards) {
-      expect(guard.group(1), 'item.kind == SonarTubeItemKind.video && !item.isLive');
+      expect(guard.group(1), '_saveMediaUnlocked && item.kind == SonarTubeItemKind.video && !item.isLive');
     }
     expect(screen, contains("id: 'create_ai_audiodescription'"));
     expect(screen, contains('createAiAudiodescriptionFromSonarTube('));

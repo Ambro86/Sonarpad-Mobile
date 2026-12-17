@@ -1,3 +1,4 @@
+import 'package:sonarpad_mobile_starter/models/chromecast_media.dart';
 import 'package:sonarpad_mobile_starter/models/podcast.dart';
 import 'package:sonarpad_mobile_starter/screens/podcast_episode_player_screen.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
@@ -141,7 +142,7 @@ void main() {
     ('sonartube', TargetPlatform.android, false),
     ('sonarmusic', TargetPlatform.android, true),
   ]) {
-    testWidgets('$source split tracks open the device list on $platform', (tester) async {
+    testWidgets('$source split tracks require a code on $platform', (tester) async {
       debugDefaultTargetPlatformOverride = platform;
       final settings = AppSettingsService();
       await settings.setVideoEnabled(videoOn);
@@ -167,18 +168,18 @@ void main() {
         await tester.pumpAndSettle();
         final form = tester.widget<UniversalAccessibleList>(find.byType(UniversalAccessibleList).first);
         final buttons = form.sections.expand((s) => s.rows).where((r) => r.id == 'chromecast');
-        expect(buttons.length, enabled ? 1 : 0);
-        if (enabled) {
-          expect(buttons.single.title, 'Trasmetti a un dispositivo');
-          expect(buttons.single.enabled, isTrue);
-          unawaited(Future<void>.value(form.onEvent!(
-            const AccessibleListEvent(type: 'activate', id: 'chromecast'))));
-          await tester.pumpAndSettle();
-          final cast = tester.widget<ChromecastScreen>(find.byType(ChromecastScreen));
-          expect(cast.media.url, videoOn ? picture : sound);
-          expect(cast.media.externalAudioUrl, videoOn ? sound : null);
-          expect(cast.media.mime, 'application/x-mpegURL');
-        }
+        expect(buttons, isEmpty);
+        final media = ChromecastMedia.fromEpisode(
+          tester.widget<PodcastEpisodePlayerScreen>(
+            find.byType(PodcastEpisodePlayerScreen),
+          ).episode,
+          video: true,
+          videoEnabled: videoOn,
+          allowSplitTracks: true,
+        )!;
+        expect(media.url, videoOn ? picture : sound);
+        expect(media.externalAudioUrl, videoOn ? sound : null);
+        expect(media.mime, 'application/x-mpegURL');
         await disposeTestPlayer(tester);
       }
       debugDefaultTargetPlatformOverride = null;

@@ -16,7 +16,8 @@ Set<String> availableHomeItemIds({
     HomeItemIds.podcasts,
     HomeItemIds.podcastRecorder,
     HomeItemIds.sonarTube,
-    HomeItemIds.dailyEmotion,
+    if (isTvCodeValid || isRaiPlayValid || isRaiPlaySoundCodeValid)
+      HomeItemIds.dailyEmotion,
     HomeItemIds.sonarMusic,
     HomeItemIds.createAiAudioDescription,
     HomeItemIds.convertMedia,
