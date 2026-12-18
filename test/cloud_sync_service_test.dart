@@ -50,6 +50,12 @@ class MemoryCollections extends CloudSyncCollections {
   }
 }
 
+// The real adapter can emit duplicate IDs before the wire format is checked.
+class _RawLocalCollections extends MemoryCollections {
+  @override
+  Future<CloudState> read() async => value;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() {
@@ -71,8 +77,9 @@ void main() {
             return http.Response('{"group_id":"g","sequence":0}', 200);
           }
           bodies.add(r.body);
-          if (fail)
+          if (fail) {
             return http.Response('{"error":"service_unavailable"}', 503);
+          }
           final body = jsonDecode(r.body) as Map;
           return http.Response(
             jsonEncode({
@@ -185,6 +192,158 @@ void main() {
     },
   );
 
+  group('local request recovery', () {
+    final a = {
+      'id': 'a',
+      'data': {'name': 'A'},
+    };
+    final b = {
+      'id': 'b',
+      'data': {'name': 'B'},
+    };
+    final duplicate = {
+      'radio': [a, a],
+    };
+    late MemoryCollections collections;
+    late List<Map> requests;
+    late CloudSyncApi api;
+
+    void seed({bool stale = false, bool response = false}) {
+      SharedPreferences.setMockInitialValues({
+        'sonarpad_cloud_sync_v1': jsonEncode({
+          'group_id': 'g',
+          'sequence': 4,
+          'baseline': {
+            'radio': [a],
+          },
+          if (stale) ...{
+            'pending': {'sequence': 5, 'baseline': {}, 'state': duplicate},
+            'pending_local_state': duplicate,
+          },
+          if (response) 'response': {'group_id': 'g', 'sequence': 5},
+        }),
+      });
+      FlutterSecureStorage.setMockInitialValues({
+        'sonarpad_cloud_sync_token': 'a' * 64,
+      });
+    }
+
+    setUp(() {
+      collections = MemoryCollections();
+      requests = [];
+      api = CloudSyncApi(
+        logger: (_) async {},
+        client: MockClient((r) async {
+          final body = jsonDecode(r.body) as Map;
+          requests.add(body);
+          return http.Response(
+            jsonEncode({
+              'group_id': 'g',
+              'sequence': body['sequence'],
+              'state': body['state'],
+            }),
+            200,
+          );
+        }),
+      );
+      addTearDown(api.close);
+    });
+
+    test(
+      'automatic retry rebuilds an invalid journal with current edits',
+      () async {
+        seed(stale: true);
+        collections.value = {
+          'radio': [a, b],
+        };
+        final service = CloudSyncService(api: api, collections: collections);
+        await service.automaticTick();
+        expect(CloudSyncService.automaticFailed, isFalse);
+        expect(requests.single['sequence'], 5);
+        expect(requests.single['baseline'], {
+          'radio': [a],
+        });
+        expect(requests.single['state'], {
+          'radio': [a, b],
+        });
+        expect(collections.value['radio'], [a, b]);
+        final meta = await service.metadata();
+        expect(meta['pending'], isNull);
+        expect(meta['pending_local_state'], isNull);
+        expect(meta['sequence'], 5);
+      },
+    );
+
+    test(
+      'duplicate IDs do not stall upload or merge or remove other favorites',
+      () async {
+        seed();
+        final local = _RawLocalCollections();
+        local.value = {
+          'radio': [a, b, a],
+        };
+        final service = CloudSyncService(api: api, collections: local);
+        await service.synchronize();
+        expect(requests.single['state'], {
+          'radio': [a, b],
+        });
+        expect(local.value['radio'], [a, b]);
+        expect((await service.metadata())['pending'], isNull);
+        expect(() => parseCloudState(duplicate), throwsFormatException);
+      },
+    );
+
+    test(
+      'duplicate bookmarks keep the newest position across retries',
+      () async {
+        seed(stale: true);
+        final local = _RawLocalCollections();
+        Map<String, dynamic> bookmark(int time, int position) => {
+          'id': 'episode',
+          'data': {'updated_at': time, 'position_seconds': position},
+        };
+        final newest = bookmark(120, 45);
+        local.value = {
+          'radio': [a],
+          'podcast_bookmarks': [bookmark(10, 70), newest, bookmark(50, 90)],
+        };
+        final service = CloudSyncService(api: api, collections: local);
+        await service.automaticTick();
+        expect(requests.single['state']['podcast_bookmarks'], [newest]);
+        expect(local.value['podcast_bookmarks'], [newest]);
+        expect(CloudSyncService.automaticFailed, isFalse);
+      },
+    );
+
+    test('never replaces a journal with a saved server response', () async {
+      seed(stale: true, response: true);
+      final service = CloudSyncService(api: api, collections: collections);
+      final original = await service.metadata();
+      await expectLater(service.synchronize(), throwsFormatException);
+      expect(await service.metadata(), original);
+      expect(requests, isEmpty);
+    });
+
+    test(
+      'malformed local items are not journaled or treated as deletions',
+      () async {
+        seed();
+        final local = _RawLocalCollections();
+        local.value = {
+          'radio': [
+            a,
+            {'id': 'bad'},
+          ],
+        };
+        final service = CloudSyncService(api: api, collections: local);
+        await expectLater(service.synchronize(), throwsFormatException);
+        expect((await service.metadata())['pending'], isNull);
+        expect(requests, isEmpty);
+        expect(local.value['radio'], hasLength(2));
+      },
+    );
+  });
+
   test('pending request survives failure and retries identical body', () async {
     final collections = MemoryCollections();
     final requests = <String>[];
@@ -230,8 +389,9 @@ void main() {
     final api = CloudSyncApi(
       logger: (_) async {},
       client: MockClient((r) async {
-        if (r.url.queryParameters['action'] == 'create')
+        if (r.url.queryParameters['action'] == 'create') {
           return http.Response('{"group_id":"g","sequence":0}', 200);
+        }
         uploads++;
         return http.Response(
           jsonEncode({
@@ -434,11 +594,12 @@ void main() {
       final api = CloudSyncApi(
         logger: (_) async {},
         client: MockClient((r) async {
-          if (r.url.queryParameters['action'] == 'create')
+          if (r.url.queryParameters['action'] == 'create') {
             return http.Response(
               '{"group_id":"g","device_id":"a","sequence":0}',
               200,
             );
+          }
           final body = jsonDecode(r.body) as Map;
           requests.add(body);
           if (requests.length == 1) throw StateError('offline');

@@ -69,7 +69,7 @@ class CloudSyncService {
           meta['sync_collections'] == false) {
         return;
       }
-      final local = _selected(await collections.read(), meta);
+      final local = _localSnapshot(_selected(await collections.read(), meta));
       final baseline = _selected(
         collections.project(parseCloudState(meta['baseline'] ?? {})),
         meta,
@@ -226,6 +226,31 @@ class CloudSyncService {
         entry.key: entry.value,
   };
 
+  // Different local URLs may map to the same cloud ID. Preserve list order and
+  // use the last edit, just as mergeCloudState does. Never relax server parsing.
+  CloudState _localSnapshot(CloudState state) {
+    for (final entry in state.entries) {
+      final unique = <String, Map<String, dynamic>>{};
+      for (final row in entry.value) {
+        final id = row['id'];
+        if (id is! String || row['data'] is! Map) {
+          throw const FormatException('Invalid local cloud item');
+        }
+        final previous = unique[id];
+        if (previous != null && entry.key == 'podcast_bookmarks') {
+          final oldTime = previous['data']['updated_at'];
+          final newTime = row['data']['updated_at'];
+          if (oldTime is int && newTime is int && oldTime > newTime) continue;
+        }
+        unique[id] = row;
+      }
+      if (unique.length != entry.value.length) {
+        state[entry.key] = unique.values.toList();
+      }
+    }
+    return state;
+  }
+
   Future<CloudState> _guardDeletions(
     Map<String, dynamic> meta,
     String direction,
@@ -315,35 +340,55 @@ class CloudSyncService {
       meta.remove('blocked_before_send');
       meta.remove('pending_local_state');
     }
-    _stage = 'prepare_request';
-    var pending = meta['pending'] as Map?;
+    _stage = 'validate_pending';
+    final saved = meta['pending'];
+    Map? pending;
+    late CloudState before;
+    late CloudState outgoing;
+    if (saved != null) {
+      try {
+        if (saved is! Map) {
+          throw const FormatException('Invalid pending request');
+        }
+        before = parseCloudState(saved['baseline']);
+        outgoing = parseCloudState(saved['state']);
+        pending = saved;
+      } on FormatException {
+        // Older versions journaled snapshots before validating them. Such a
+        // request could not pass the pre-send check. Never discard a response.
+        if (meta['response'] != null) rethrow;
+        meta.remove('pending_local_state');
+        await AppLogger.log(
+          '[CloudSync] invalid_pending rebuilding_from_local',
+        );
+      }
+    }
     if (pending == null) {
-      final local = _selected(await collections.read(), meta);
+      _stage = 'read_local';
+      final local = _localSnapshot(_selected(await collections.read(), meta));
       if (local.isEmpty) throw const CloudSyncApiException('empty_scope');
+      _stage = 'read_deletions';
       final events = (await CloudSyncDeletions.read())
           .where((e) => e['group_id'] == meta['group_id'])
           .toList();
+      _stage = 'prepare_request';
+      before = _selected(parseCloudState(meta['baseline'] ?? {}), meta);
+      outgoing = parseCloudState(local);
       pending = {
         'explicit_deletions': _explicitDeletions(events),
         'deletion_events': events,
         'schema_version': 1,
         'sequence': (meta['sequence'] as int? ?? 0) + 1,
-        'baseline': _selected(parseCloudState(meta['baseline'] ?? {}), meta),
+        'baseline': before,
         'state': local,
       };
       meta['pending'] = pending;
-      await _save(meta);
     }
-    final before = parseCloudState(pending['baseline']);
+    _stage = 'prepare_request';
     // A repaired wire snapshot must not turn into a new local deletion during
     // the response merge. Keep the original snapshot in the local journal only.
     meta['pending_local_state'] ??= pending['state'];
-    final sent = await _guardDeletions(
-      meta,
-      'outgoing',
-      before,
-      parseCloudState(pending['state']),
-    );
+    final sent = await _guardDeletions(meta, 'outgoing', before, outgoing);
     pending['state'] = sent;
     await _save(meta);
     if (meta['response'] == null &&
@@ -387,9 +432,9 @@ class CloudSyncService {
     await CollectionStorage.run(() async {
       _stage = 'merge_local';
       final allCurrent = await collections.read();
-      final local = <String, List<Map<String, dynamic>>>{
+      final local = _localSnapshot({
         for (final key in sent.keys) key: allCurrent[key] ?? [],
-      };
+      });
       final base = parseCloudState(meta['pending_local_state']);
       final current = await _guardDeletions(
         meta,
