@@ -16,6 +16,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Restore approved media sources for iOS 0.5.6
+        run: python3 tools/prepare_ios_218.py
 
       - name: Verify iOS scene lifecycle configuration
         run: python3 tools/verify_ios_scene_manifest.py
@@ -34,7 +39,9 @@ jobs:
           cache: true
 
       - name: Install Flutter dependencies
-        run: flutter pub get
+        run: |
+          flutter pub get
+          flutter gen-l10n
 
       - name: Prepare ONNX Runtime 1.15.1 for SwiftPM
         run: python3 scripts/prepare_onnxruntime_ios.py
