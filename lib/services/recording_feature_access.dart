@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'app_settings_service.dart';
 import 'raiplay_service.dart';
 import 'raiplay_sound_service.dart';
@@ -7,6 +9,12 @@ import 'tv_service.dart';
 /// the user has explicitly unlocked Sonarpad extra features.
 class RecordingFeatureAccess {
   const RecordingFeatureAccess._();
+
+  static bool get requiresOnlineMediaCode =>
+      defaultTargetPlatform == TargetPlatform.iOS;
+
+  static bool canAccessOnlineMedia(bool unlocked) =>
+      !requiresOnlineMediaCode || unlocked;
 
   static bool canAccessRecordings(String localeName, bool unlocked) =>
       localeName == 'it' && unlocked;

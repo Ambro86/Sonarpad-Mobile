@@ -44,6 +44,7 @@ import 'screens/news_screen.dart';
 import 'screens/cinema_screen.dart';
 import 'screens/podcast_screen.dart';
 import 'screens/sonartube_screen.dart';
+import 'widgets/online_media_access.dart';
 import 'screens/dailyemotion_screen.dart';
 import 'screens/sonarmusic_screen.dart';
 import 'screens/radio_screen.dart';
@@ -639,12 +640,12 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
       routes: {
         '/documents': (_) => const DocumentsScreen(),
         '/news': (_) => const NewsScreen(),
-        '/cinema': (_) => const CinemaScreen(),
+        '/cinema': (_) => const OnlineMediaAccess(child: CinemaScreen()),
         '/meteo': (_) => const WeatherScreen(),
         '/podcasts': (_) => const PodcastScreen(),
-        '/sonartube': (_) => const SonarTubeScreen(),
+        '/sonartube': (_) => const OnlineMediaAccess(child: SonarTubeScreen()),
         '/dailyemotion': (_) => const DailyEmotionScreen(),
-        '/sonarmusic': (_) => const SonarMusicScreen(),
+        '/sonarmusic': (_) => const OnlineMediaAccess(child: SonarMusicScreen()),
         '/convert_media': (_) => const ConvertMediaScreen(),
         '/create_ai_audiodescription': (_) => const CreateAiAudiodescriptionScreen(),
         '/edit_audio_description_project': (_) => const AudioDescriptionProjectEditorScreen(),

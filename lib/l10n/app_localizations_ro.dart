@@ -5809,6 +5809,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get sharedVideoOpen => 'Deschide videoclipul';
 
   @override
+  String get videoTypeUnavailable =>
+      'Acest tip de videoclip nu poate fi deschis.';
+
+  @override
   String get developerReportEmailOptional => 'Email (opțional, pentru răspuns)';
 
   @override

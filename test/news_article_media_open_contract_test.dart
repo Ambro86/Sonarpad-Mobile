@@ -30,6 +30,26 @@ void main() {
     );
   });
 
+  test('TGcom checks iOS access before stopping speech or resolving video', () {
+    final action = File('lib/screens/news_webview_screen.dart')
+        .readAsStringSync()
+        .split('Future<void> _openTgcomVideo() async {')
+        .last
+        .split('Future<void> _openArticleAudio')
+        .first;
+    expect(action, contains('if (RecordingFeatureAccess.requiresOnlineMediaCode)'));
+    final check = action.indexOf('await RecordingFeatureAccess.isUnlocked()');
+    final denial = action.indexOf('if (!unlocked)');
+    final message = action.indexOf('showStatusMessage(context, AppLocalizations.of(context).videoTypeUnavailable)');
+    final stop = action.indexOf('await _stopReading()');
+    expect(check, greaterThanOrEqualTo(0));
+    expect(denial, greaterThan(check));
+    expect(message, greaterThan(denial));
+    expect(stop, greaterThan(message));
+    expect(action.substring(message, stop), contains('return;'));
+    expect(action.indexOf('_tgcomVideoService.resolve(video)'), greaterThan(stop));
+  });
+
   test('ordinary news articles cannot auto-open arbitrary embedded media', () {
     final source = File(
       'lib/screens/news_webview_screen.dart',

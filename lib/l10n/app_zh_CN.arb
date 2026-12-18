@@ -4955,6 +4955,7 @@
   },
   "importVideoFromGallery": "从图库选择",
   "sharedVideoOpen": "打开视频",
+  "videoTypeUnavailable": "无法打开此类视频。",
   "developerReportEmailOptional": "电子邮件（可选，用于回复）",
   "developerReportEmailInvalid": "请输入有效的电子邮件地址，或将此字段留空。",
   "convertMediaDestination": "转换文件的保存位置",

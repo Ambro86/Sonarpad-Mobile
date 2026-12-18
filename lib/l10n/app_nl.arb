@@ -6533,6 +6533,7 @@
   },
   "importVideoFromGallery": "Uit galerij kiezen",
   "sharedVideoOpen": "Video openen",
+  "videoTypeUnavailable": "Dit type video kan niet worden geopend.",
   "developerReportEmailOptional": "E-mail (optioneel, voor een antwoord)",
   "developerReportEmailInvalid": "Voer een geldig e-mailadres in of laat het veld leeg.",
   "convertMediaDestination": "Bestemming voor geconverteerd bestand",

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -106,7 +107,7 @@ void main() {
   });
 
   testWidgets(
-    'cinema loads its localized trailer and keeps shared playback and URL refresh',
+    'cinema blocks locked iOS trailers and preserves Android playback and refresh',
     (tester) async {
       final requests = <Uri>[];
       var resolutions = 0;
@@ -126,6 +127,21 @@ void main() {
         final routes = _Routes();
         await tester.pumpWidget(_app(routes));
         await tester.pumpAndSettle();
+        if (defaultTargetPlatform == TargetPlatform.iOS) {
+          expect(requests, isEmpty);
+          expect(resolutions, 0);
+          expect(
+            find.byKey(const ValueKey('accessible_row_trailer')),
+            findsNothing,
+          );
+          expect(
+            find.byKey(const ValueKey('accessible_row_trailer_loading')),
+            findsNothing,
+          );
+          expect(routes.trailer, isNull);
+          await tester.pumpWidget(const SizedBox());
+          return;
+        }
         expect(requests, hasLength(1));
         expect(requests.single.queryParameters['language'], 'it-IT');
         expect(requests.single.queryParameters['movie_id'], '42');

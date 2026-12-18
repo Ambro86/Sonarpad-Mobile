@@ -45,6 +45,13 @@ class _CinemaDetailScreenState extends State<CinemaDetailScreen> {
 
   Future<void> _loadTrailer(String localeName) async {
     try {
+      if (RecordingFeatureAccess.requiresOnlineMediaCode &&
+          !await RecordingFeatureAccess.isUnlocked()) {
+        if (mounted && _trailerLocaleName == localeName) {
+          setState(() => _loadingTrailer = false);
+        }
+        return;
+      }
       final url = await _service.getTrailerUrl(
         widget.movie.id,
         languageCode: localeName,

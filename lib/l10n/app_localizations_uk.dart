@@ -5772,6 +5772,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sharedVideoOpen => 'Відкрити відео';
 
   @override
+  String get videoTypeUnavailable => 'Неможливо відкрити відео такого типу.';
+
+  @override
   String get developerReportEmailOptional =>
       'Email (необов’язково, для відповіді)';
 

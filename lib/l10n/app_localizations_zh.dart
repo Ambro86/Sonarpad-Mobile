@@ -5557,6 +5557,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedVideoOpen => '打开视频';
 
   @override
+  String get videoTypeUnavailable => '无法打开此类视频。';
+
+  @override
   String get developerReportEmailOptional => '电子邮件（可选，用于回复）';
 
   @override
@@ -11677,6 +11680,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get sharedVideoOpen => '打开视频';
+
+  @override
+  String get videoTypeUnavailable => '无法打开此类视频。';
 
   @override
   String get developerReportEmailOptional => '电子邮件（可选，用于回复）';

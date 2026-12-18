@@ -4958,6 +4958,7 @@
   },
   "importVideoFromGallery": "Vybrat z galerie",
   "sharedVideoOpen": "Otevřít video",
+  "videoTypeUnavailable": "Tento typ videa nelze otevřít.",
   "developerReportEmailOptional": "E-mail (nepovinný, pro odpověď)",
   "developerReportEmailInvalid": "Zadejte platnou e-mailovou adresu nebo ponechte pole prázdné.",
   "convertMediaDestination": "Cíl převedených souborů",

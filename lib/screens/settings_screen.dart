@@ -1110,7 +1110,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
 
+  String? _onlineMediaHint(AppLocalizations l10n) =>
+      RecordingFeatureAccess.requiresOnlineMediaCode
+          ? '${l10n.sonarTubeTitle}, SonarMusic, DailyEmotion, ${l10n.cinemaTitle}'
+          : null;
+
+  bool get _canUseSonarTube =>
+      RecordingFeatureAccess.canAccessOnlineMedia(_extraFeaturesUnlocked);
+
   Future<void> _openSonarTubePlayerActionsSettings() async {
+    if (!_canUseSonarTube) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         settings: const RouteSettings(
@@ -1460,11 +1469,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               toggleValue: _preferRaiAudioDescription,
               valueLabel: toggleLabel(_preferRaiAudioDescription),
             ),
-          AccessibleListRow(
-            id: 'sonartube_player_actions',
-            title: l10n.settingsSonarTubePlayerActions,
-            kind: 'button',
-          ),
+          if (_canUseSonarTube)
+            AccessibleListRow(
+              id: 'sonartube_player_actions',
+              title: l10n.settingsSonarTubePlayerActions,
+              kind: 'button',
+            ),
           AccessibleListRow(
             id: 'home_customization',
             title: l10n.settingsHomeCustomization,
@@ -1505,6 +1515,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             AccessibleListRow(
               id: 'tv_secret_code',
               title: l10n.settingsSecretCode,
+              subtitle: _onlineMediaHint(l10n),
               kind: 'textField',
               value: _tvSecretCodeController.text,
               secure: true,
@@ -2482,17 +2493,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 12),
                     ],
-                    ListTile(
-                      key: const ValueKey(
-                        'settings-sonartube-player-actions',
+                    if (_canUseSonarTube) ...[
+                      ListTile(
+                        key: const ValueKey(
+                          'settings-sonartube-player-actions',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.smart_display_outlined),
+                        title: Text(l10n.settingsSonarTubePlayerActions),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: _openSonarTubePlayerActionsSettings,
                       ),
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.smart_display_outlined),
-                      title: Text(l10n.settingsSonarTubePlayerActions),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: _openSonarTubePlayerActionsSettings,
-                    ),
-                    const SizedBox(height: 12),
+                      const SizedBox(height: 12),
+                    ],
                     ListTile(
                       key: const ValueKey('settings-home-customization'),
                       contentPadding: EdgeInsets.zero,
@@ -2619,6 +2632,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         controller: _tvSecretCodeController,
                         decoration: InputDecoration(
                           labelText: l10n.settingsSecretCode,
+                          helperText: _onlineMediaHint(l10n),
+                          helperMaxLines: 3,
                           border: const OutlineInputBorder(),
                         ),
                         obscureText: true,

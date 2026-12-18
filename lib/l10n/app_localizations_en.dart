@@ -5763,6 +5763,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharedVideoOpen => 'Open video';
 
   @override
+  String get videoTypeUnavailable => 'This type of video cannot be opened.';
+
+  @override
   String get developerReportEmailOptional => 'Email (optional, for a reply)';
 
   @override

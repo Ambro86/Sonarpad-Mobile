@@ -1,6 +1,7 @@
 import '../l10n/app_localizations.dart';
 import '../l10n/travel_strings.dart';
 import '../services/home_customization_service.dart';
+import '../services/recording_feature_access.dart';
 
 Set<String> availableHomeItemIds({
   required bool isItalian,
@@ -8,6 +9,8 @@ Set<String> availableHomeItemIds({
   required bool isRaiPlayValid,
   required bool isRaiPlaySoundCodeValid,
 }) {
+  final unlocked = isTvCodeValid || isRaiPlayValid || isRaiPlaySoundCodeValid;
+  final onlineMedia = RecordingFeatureAccess.canAccessOnlineMedia(unlocked);
   final ids = <String>{
     HomeItemIds.documents,
     HomeItemIds.calendar,
@@ -15,15 +18,16 @@ Set<String> availableHomeItemIds({
     HomeItemIds.weather,
     HomeItemIds.podcasts,
     HomeItemIds.podcastRecorder,
-    HomeItemIds.sonarTube,
-    if (isTvCodeValid || isRaiPlayValid || isRaiPlaySoundCodeValid)
-      HomeItemIds.dailyEmotion,
-    HomeItemIds.sonarMusic,
+    if (onlineMedia) ...[
+      HomeItemIds.sonarTube,
+      if (unlocked) HomeItemIds.dailyEmotion,
+      HomeItemIds.sonarMusic,
+    ],
     HomeItemIds.createAiAudioDescription,
     HomeItemIds.convertMedia,
     HomeItemIds.mediaCutter,
     HomeItemIds.mediaJoin,
-    HomeItemIds.cinema,
+    if (onlineMedia) HomeItemIds.cinema,
     HomeItemIds.radio,
     HomeItemIds.wikipedia,
     HomeItemIds.onlineDictionary,
@@ -53,7 +57,7 @@ Set<String> availableHomeItemIds({
       ids.add(HomeItemIds.raiPlaySound);
       ids.add(HomeItemIds.audioDescriptions);
     }
-    if (isTvCodeValid || isRaiPlayValid || isRaiPlaySoundCodeValid) {
+    if (unlocked) {
       ids.add(HomeItemIds.sonarpadAudioDescriptions);
     }
   }

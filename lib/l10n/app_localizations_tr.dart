@@ -5790,6 +5790,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sharedVideoOpen => 'Videoyu aç';
 
   @override
+  String get videoTypeUnavailable => 'Bu tür videolar açılamıyor.';
+
+  @override
   String get developerReportEmailOptional =>
       'E-posta (isteğe bağlı, yanıt için)';
 

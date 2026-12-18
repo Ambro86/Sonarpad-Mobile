@@ -4955,6 +4955,7 @@
   },
   "importVideoFromGallery": "Alege din galerie",
   "sharedVideoOpen": "Deschide videoclipul",
+  "videoTypeUnavailable": "Acest tip de videoclip nu poate fi deschis.",
   "developerReportEmailOptional": "Email (opțional, pentru răspuns)",
   "developerReportEmailInvalid": "Introdu o adresă de email validă sau lasă câmpul gol.",
   "convertMediaDestination": "Destinația fișierelor convertite",

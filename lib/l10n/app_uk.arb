@@ -6533,6 +6533,7 @@
   },
   "importVideoFromGallery": "Вибрати з галереї",
   "sharedVideoOpen": "Відкрити відео",
+  "videoTypeUnavailable": "Неможливо відкрити відео такого типу.",
   "developerReportEmailOptional": "Email (необов’язково, для відповіді)",
   "developerReportEmailInvalid": "Введіть коректну адресу електронної пошти або залиште поле порожнім.",
   "convertMediaDestination": "Місце збереження перетворених файлів",

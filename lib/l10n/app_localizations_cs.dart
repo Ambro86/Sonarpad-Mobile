@@ -5781,6 +5781,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get sharedVideoOpen => 'Otevřít video';
 
   @override
+  String get videoTypeUnavailable => 'Tento typ videa nelze otevřít.';
+
+  @override
   String get developerReportEmailOptional => 'E-mail (nepovinný, pro odpověď)';
 
   @override

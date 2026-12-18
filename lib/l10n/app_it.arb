@@ -6533,6 +6533,7 @@
   },
   "importVideoFromGallery": "Scegli dalla galleria",
   "sharedVideoOpen": "Apri video",
+  "videoTypeUnavailable": "Non è possibile aprire questo tipo di video.",
   "developerReportEmailOptional": "Email (facoltativa, per essere ricontattati)",
   "developerReportEmailInvalid": "Inserisci un indirizzo email valido oppure lascia il campo vuoto.",
   "convertMediaDestination": "Destinazione dei file convertiti",

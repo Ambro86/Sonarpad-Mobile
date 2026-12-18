@@ -10396,6 +10396,12 @@ abstract class AppLocalizations {
   /// **'Apri video'**
   String get sharedVideoOpen;
 
+  /// No description provided for @videoTypeUnavailable.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è possibile aprire questo tipo di video.'**
+  String get videoTypeUnavailable;
+
   /// No description provided for @developerReportEmailOptional.
   ///
   /// In it, this message translates to:

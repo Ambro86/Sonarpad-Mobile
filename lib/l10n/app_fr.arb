@@ -4961,6 +4961,7 @@
   },
   "importVideoFromGallery": "Choisir dans la galerie",
   "sharedVideoOpen": "Ouvrir la vidéo",
+  "videoTypeUnavailable": "Impossible d’ouvrir ce type de vidéo.",
   "developerReportEmailOptional": "E-mail (facultatif, pour être recontacté)",
   "developerReportEmailInvalid": "Saisissez une adresse e-mail valide ou laissez le champ vide.",
   "convertMediaDestination": "Destination des fichiers convertis",

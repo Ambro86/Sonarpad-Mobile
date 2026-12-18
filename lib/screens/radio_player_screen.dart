@@ -134,6 +134,11 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
 
   Future<void> _searchRecognizedSong() async {
     if (!_showSongRecognition) return;
+    if (RecordingFeatureAccess.requiresOnlineMediaCode &&
+        !await RecordingFeatureAccess.isUnlocked()) {
+      return;
+    }
+    if (!mounted) return;
     final title = _recognizedTitle;
     if (title.isEmpty || ModalRoute.of(context)?.isCurrent != true) return;
     await _stop();

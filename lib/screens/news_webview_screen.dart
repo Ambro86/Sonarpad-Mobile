@@ -23,6 +23,7 @@ import '../services/news_service.dart';
 import '../services/news_translation_service.dart';
 import '../services/tgcom_video_service.dart';
 import '../services/sonartube_service.dart';
+import '../services/recording_feature_access.dart';
 import '../services/document_library_service.dart';
 import '../services/html_reader_service.dart';
 import '../services/voice_dictionary_service.dart';
@@ -65,8 +66,18 @@ class _NewsWebViewScreenState extends State<NewsWebViewScreen> {
   final _mediaOpenGuard = MediaOpenGuard();
   final _tgcomVideoService = TgcomVideoService();
   TgcomVideo? _tgcomVideo;
+  bool _onlineMediaUnlocked = false;
+
+  Future<void> _loadOnlineMediaAccess() async {
+    final unlocked = await RecordingFeatureAccess.isUnlocked();
+    if (mounted && unlocked) setState(() => _onlineMediaUnlocked = true);
+  }
+
   List<NewsArticleMediaLink> get _articleMediaLinks => [
-    if (widget.article.allowInternalMediaLinks) ...widget.article.mediaLinks,
+    if (widget.article.allowInternalMediaLinks) ...widget.article.mediaLinks.where(
+      (link) => link.kind != NewsArticleMediaKind.youtube ||
+          RecordingFeatureAccess.canAccessOnlineMedia(_onlineMediaUnlocked),
+    ),
     if (_tgcomVideo != null) NewsArticleMediaLink(
       kind: NewsArticleMediaKind.video, url: widget.article.link,
       label: AppLocalizations.of(context).sharedVideoOpen,
@@ -385,6 +396,11 @@ class _NewsWebViewScreenState extends State<NewsWebViewScreen> {
   @override
   void initState() {
     super.initState();
+    if (RecordingFeatureAccess.requiresOnlineMediaCode &&
+        widget.article.allowInternalMediaLinks &&
+        widget.article.mediaLinks.any((e) => e.kind == NewsArticleMediaKind.youtube)) {
+      unawaited(_loadOnlineMediaAccess());
+    }
     unawaited(
       AppLogger.log(
         'News: apertura articolo title="${widget.article.title}" '
@@ -815,6 +831,14 @@ class _NewsWebViewScreenState extends State<NewsWebViewScreen> {
   Future<void> _openTgcomVideo() async {
     final video = _tgcomVideo;
     if (video == null) return;
+    if (RecordingFeatureAccess.requiresOnlineMediaCode) {
+      final unlocked = await RecordingFeatureAccess.isUnlocked();
+      if (!mounted) return;
+      if (!unlocked) {
+        showStatusMessage(context, AppLocalizations.of(context).videoTypeUnavailable);
+        return;
+      }
+    }
     await _stopReading();
     final episode = await _tgcomVideoService.resolve(video);
     if (!mounted) return;
