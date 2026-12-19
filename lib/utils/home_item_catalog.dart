@@ -28,7 +28,7 @@ Set<String> availableHomeItemIds({
     HomeItemIds.mediaCutter,
     HomeItemIds.mediaJoin,
     if (onlineMedia) HomeItemIds.cinema,
-    HomeItemIds.radio,
+    if (onlineMedia) HomeItemIds.radio,
     HomeItemIds.wikipedia,
     HomeItemIds.onlineDictionary,
     HomeItemIds.translator,

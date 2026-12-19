@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
 import 'package:sonarpad_mobile_starter/main.dart';
 import 'package:sonarpad_mobile_starter/screens/cinema_screen.dart';
+import 'package:sonarpad_mobile_starter/screens/radio_recordings_screen.dart';
+import 'package:sonarpad_mobile_starter/screens/radio_screen.dart';
 import 'package:sonarpad_mobile_starter/screens/sonarmusic_screen.dart';
 import 'package:sonarpad_mobile_starter/screens/sonartube_screen.dart';
 import 'package:sonarpad_mobile_starter/services/home_customization_service.dart';
@@ -28,11 +30,11 @@ void main() {
           expect(ids.contains(HomeItemIds.sonarTube), !ios || unlocked);
           expect(ids.contains(HomeItemIds.sonarMusic), !ios || unlocked);
           expect(ids.contains(HomeItemIds.cinema), !ios || unlocked);
+          expect(ids.contains(HomeItemIds.radio), !ios || unlocked);
           expect(ids.contains(HomeItemIds.dailyEmotion), unlocked);
           expect(
             ids,
             containsAll([
-              HomeItemIds.radio,
               HomeItemIds.podcasts,
               HomeItemIds.documents,
             ]),
@@ -46,7 +48,7 @@ void main() {
     }),
   );
 
-  testWidgets('iOS blocks direct access to all three named media routes', (
+  testWidgets('iOS blocks direct access to protected media routes', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({'sonarpad_app_language': 'it'});
@@ -55,6 +57,8 @@ void main() {
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
     for (final entry in {
       '/cinema': CinemaScreen,
+      '/radio': RadioScreen,
+      '/radio/recordings': RadioRecordingsScreen,
       '/sonartube': SonarTubeScreen,
       '/sonarmusic': SonarMusicScreen,
     }.entries) {

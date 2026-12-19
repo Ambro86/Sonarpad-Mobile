@@ -651,8 +651,9 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
         '/edit_audio_description_project': (_) => const AudioDescriptionProjectEditorScreen(),
         '/media_cutter': (_) => const MediaCutterScreen(),
         '/media_join': (_) => const MediaJoinScreen(),
-        '/radio': (_) => const RadioScreen(),
-        '/radio/recordings': (_) => const RadioRecordingsScreen(),
+        '/radio': (_) => const OnlineMediaAccess(child: RadioScreen()),
+        '/radio/recordings': (_) =>
+            const OnlineMediaAccess(child: RadioRecordingsScreen()),
         '/tv': (context) => italianOnlyRoute(context, const TvScreen()),
         '/tv/recordings': (context) =>
             italianOnlyRoute(context, const TvRecordingsScreen()),
