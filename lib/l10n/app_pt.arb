@@ -554,6 +554,10 @@
   "settingsSystemLanguage": "Idioma do sistema",
   "settingsSystemVoice": "Voz do sistema",
   "settingsAutoBookmark": "Ativar marcador automático em multimédia",
+  "settingsDocumentBookmarkHint": "Retome a leitura dos documentos onde parou.",
+  "manageDocumentBookmarks": "Gerir marcadores de documentos",
+  "settingsLandscapeVideoHint": "Mostrar vídeos em ecrã inteiro na horizontal.",
+  "settingsPodcastMediaSpeedHint": "Mostrar o controlo de velocidade de reprodução de podcasts e ficheiros multimédia.",
   "settingsAutoBookmarkHint": "O áudio ou vídeo continuará a partir do ponto onde ficou.",
   "settingsDocumentSliderStep": "Passo do controlo dos documentos",
   "@settingsDocumentSliderStep": {

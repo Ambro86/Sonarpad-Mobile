@@ -134,6 +134,40 @@ void main() {
     expect(row('empty').title, isNotEmpty);
   });
 
+  testWidgets('Clearing document bookmarks preserves hidden media', (tester) async {
+    final doc = DocumentItem(
+      id: 'text', name: 'Libro', path: 'https://example.org/book', extension: 'librivox',
+      addedAt: DateTime(2026), bookmarkIndex: 2,
+    );
+    SharedPreferences.setMockInitialValues({
+      'document_library_v1': DocumentItem.listToJsonString([doc]),
+      'bookmark_sonartube:old-video': 456,
+      'document_folder_bookmark_folder': ['document_media:part', '61123'],
+    });
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('it'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const PodcastBookmarksScreen(includeDocuments: true, documentsOnly: true),
+    ));
+    await tester.pumpAndSettle();
+    final rows = tester.widget<UniversalAccessibleList>(
+      find.byType(UniversalAccessibleList),
+    ).sections.single.rows;
+    expect(rows.map((row) => row.id), ['delete_all_bookmarks', 'document:text:2']);
+    final clear = rows.first.onActivate!();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Elimina'));
+    await tester.pumpAndSettle();
+    await clear;
+    final settings = AppSettingsService();
+    expect(await settings.getMediaBookmark('sonartube:old-video'), 456);
+    expect(await settings.folderBookmarks(includeDisabled: true), contains('folder'));
+    final library = DocumentLibraryService();
+    await library.load();
+    expect(library.documents.single.bookmarkIndex, 0);
+  });
+
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     testWidgets(
       'all bookmarks removes only the chosen document position $platform',

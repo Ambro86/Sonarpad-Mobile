@@ -13,8 +13,13 @@ import '../widgets/universal_accessible_view.dart';
 import 'podcast_episode_player_screen.dart';
 
 class PodcastBookmarksScreen extends StatefulWidget {
-  const PodcastBookmarksScreen({super.key, this.includeDocuments = false});
+  const PodcastBookmarksScreen({
+    super.key,
+    this.includeDocuments = false,
+    this.documentsOnly = false,
+  }) : assert(!documentsOnly || includeDocuments);
   final bool includeDocuments;
+  final bool documentsOnly;
   @override
   State<PodcastBookmarksScreen> createState() => _PodcastBookmarksScreenState();
 }
@@ -33,9 +38,11 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
   }
 
   Future<void> _load() async {
-    final rows = (await _service.read())
-        .where((r) => r['data']['position_seconds'] > 0)
-        .toList();
+    final rows = widget.documentsOnly
+        ? <Map<String, dynamic>>[]
+        : (await _service.read())
+            .where((r) => r['data']['position_seconds'] > 0)
+            .toList();
     rows.sort(
       (a, b) => (b['data']['updated_at'] as int).compareTo(
         a['data']['updated_at'] as int,
@@ -59,7 +66,7 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
         }
       }
     }
-    if (widget.includeDocuments) {
+    if (widget.includeDocuments && !widget.documentsOnly) {
       final documentTitles = {
         for (final doc in _library.documents)
           'document_media:${doc.id}': doc.displayName,
@@ -259,9 +266,11 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
     return Scaffold(
       appBar: SonarpadAppBar(
         title: Text(
-          widget.includeDocuments
-              ? l10n.manageAllBookmarks
-              : l10n.podcastBookmarks,
+          widget.documentsOnly
+              ? l10n.manageDocumentBookmarks
+              : widget.includeDocuments
+                  ? l10n.manageAllBookmarks
+                  : l10n.podcastBookmarks,
         ),
       ),
       body: rows == null

@@ -1398,6 +1398,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsAutoBookmark => 'Automatisch hervatten';
 
   @override
+  String get settingsDocumentBookmarkHint =>
+      'Lees documenten verder waar je was gebleven.';
+
+  @override
+  String get manageDocumentBookmarks => 'Bladwijzers van documenten beheren';
+
+  @override
+  String get settingsLandscapeVideoHint =>
+      'Toon video\'s op volledig scherm in liggende stand.';
+
+  @override
+  String get settingsPodcastMediaSpeedHint =>
+      'Toon de afspeelsnelheidsregeling voor podcasts en mediabestanden.';
+
+  @override
   String get settingsAutoBookmarkHint =>
       'Documenten, podcasts en media hervatten waar je bent gebleven.';
 

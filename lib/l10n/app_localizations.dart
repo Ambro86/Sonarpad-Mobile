@@ -2570,6 +2570,30 @@ abstract class AppLocalizations {
   /// **'Segnalibro automatico'**
   String get settingsAutoBookmark;
 
+  /// No description provided for @settingsDocumentBookmarkHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi la lettura dei documenti dal punto interrotto.'**
+  String get settingsDocumentBookmarkHint;
+
+  /// No description provided for @manageDocumentBookmarks.
+  ///
+  /// In it, this message translates to:
+  /// **'Gestisci i segnalibri dei documenti'**
+  String get manageDocumentBookmarks;
+
+  /// No description provided for @settingsLandscapeVideoHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra i video a schermo intero in orizzontale.'**
+  String get settingsLandscapeVideoHint;
+
+  /// No description provided for @settingsPodcastMediaSpeedHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra il controllo della velocità per podcast e file multimediali.'**
+  String get settingsPodcastMediaSpeedHint;
+
   /// Localized text for settingsAutoBookmarkHint.
   ///
   /// In it, this message translates to:

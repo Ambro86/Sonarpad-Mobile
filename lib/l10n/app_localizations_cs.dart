@@ -1391,6 +1391,21 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsAutoBookmark => 'Automatická záložka';
 
   @override
+  String get settingsDocumentBookmarkHint =>
+      'Pokračujte ve čtení dokumentů tam, kde jste skončili.';
+
+  @override
+  String get manageDocumentBookmarks => 'Spravovat záložky dokumentů';
+
+  @override
+  String get settingsLandscapeVideoHint =>
+      'Zobrazovat videa na celou obrazovku na šířku.';
+
+  @override
+  String get settingsPodcastMediaSpeedHint =>
+      'Zobrazit ovládání rychlosti přehrávání podcastů a multimediálních souborů.';
+
+  @override
   String get settingsAutoBookmarkHint =>
       'Pokračovat v dokumentech, podcastech, RaiPlay a audiopopisech tam, kde jste skončili.';
 

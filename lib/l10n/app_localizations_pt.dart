@@ -1398,6 +1398,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsAutoBookmark => 'Ativar marcador automático em multimédia';
 
   @override
+  String get settingsDocumentBookmarkHint =>
+      'Retome a leitura dos documentos onde parou.';
+
+  @override
+  String get manageDocumentBookmarks => 'Gerir marcadores de documentos';
+
+  @override
+  String get settingsLandscapeVideoHint =>
+      'Mostrar vídeos em ecrã inteiro na horizontal.';
+
+  @override
+  String get settingsPodcastMediaSpeedHint =>
+      'Mostrar o controlo de velocidade de reprodução de podcasts e ficheiros multimédia.';
+
+  @override
   String get settingsAutoBookmarkHint =>
       'O áudio ou vídeo continuará a partir do ponto onde ficou.';
 
@@ -7802,6 +7817,21 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsAutoBookmark => 'Ativar marcador automático em mídia';
+
+  @override
+  String get settingsDocumentBookmarkHint =>
+      'Retome a leitura dos documentos de onde parou.';
+
+  @override
+  String get manageDocumentBookmarks => 'Gerenciar marcadores de documentos';
+
+  @override
+  String get settingsLandscapeVideoHint =>
+      'Mostrar vídeos em tela cheia na horizontal.';
+
+  @override
+  String get settingsPodcastMediaSpeedHint =>
+      'Mostrar o controle de velocidade de reprodução de podcasts e arquivos de mídia.';
 
   @override
   String get settingsAutoBookmarkHint =>

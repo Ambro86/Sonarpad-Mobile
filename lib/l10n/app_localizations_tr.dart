@@ -1394,6 +1394,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsAutoBookmark => 'Otomatik olarak kaldığı yerden devam et';
 
   @override
+  String get settingsDocumentBookmarkHint =>
+      'Belgeleri okumaya kaldığınız yerden devam edin.';
+
+  @override
+  String get manageDocumentBookmarks => 'Belge yer imlerini yönet';
+
+  @override
+  String get settingsLandscapeVideoHint =>
+      'Videoları yatay modda tam ekran göster.';
+
+  @override
+  String get settingsPodcastMediaSpeedHint =>
+      'Podcast ve medya dosyaları için oynatma hızı denetimini göster.';
+
+  @override
   String get settingsAutoBookmarkHint =>
       'Belgeleri, podcastleri ve medyayı kaldığınız yerden sürdürün.';
 

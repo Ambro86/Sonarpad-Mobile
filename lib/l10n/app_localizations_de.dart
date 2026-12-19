@@ -1394,6 +1394,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsAutoBookmark => 'Automatisch fortsetzen';
 
   @override
+  String get settingsDocumentBookmarkHint =>
+      'Lies Dokumente an der zuletzt gelesenen Stelle weiter.';
+
+  @override
+  String get manageDocumentBookmarks => 'Dokumentlesezeichen verwalten';
+
+  @override
+  String get settingsLandscapeVideoHint =>
+      'Videos im Querformat als Vollbild anzeigen.';
+
+  @override
+  String get settingsPodcastMediaSpeedHint =>
+      'Steuerung der Wiedergabegeschwindigkeit für Podcasts und Mediendateien anzeigen.';
+
+  @override
   String get settingsAutoBookmarkHint =>
       'Dokumente, Podcasts und Medien an der zuletzt verlassenen Stelle fortsetzen.';
 

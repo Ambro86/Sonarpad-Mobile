@@ -1111,15 +1111,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
 
   String? _onlineMediaHint(AppLocalizations l10n) =>
-      RecordingFeatureAccess.requiresOnlineMediaCode
+      RecordingFeatureAccess.requiresOnlineMediaCode && _extraFeaturesUnlocked
           ? '${l10n.sonarTubeTitle}, SonarMusic, DailyEmotion, ${l10n.cinemaTitle}'
           : null;
 
-  bool get _canUseSonarTube =>
+  bool get _canAccessOnlineMedia =>
       RecordingFeatureAccess.canAccessOnlineMedia(_extraFeaturesUnlocked);
 
   Future<void> _openSonarTubePlayerActionsSettings() async {
-    if (!_canUseSonarTube) return;
+    if (!_canAccessOnlineMedia) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         settings: const RouteSettings(
@@ -1374,7 +1374,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           AccessibleListRow(
             id: 'auto_bookmark',
             title: l10n.settingsAutoBookmark,
-            subtitle: l10n.settingsAutoBookmarkHint,
+            subtitle: _canAccessOnlineMedia
+                ? l10n.settingsAutoBookmarkHint
+                : l10n.settingsDocumentBookmarkHint,
             kind: 'toggle',
             toggleValue: _autoBookmark,
             valueLabel: toggleLabel(_autoBookmark),
@@ -1397,7 +1399,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           AccessibleListRow(
             id: 'manage_bookmarks',
-            title: l10n.manageAllBookmarks,
+            title: _canAccessOnlineMedia
+                ? l10n.manageAllBookmarks
+                : l10n.manageDocumentBookmarks,
             kind: 'button',
           ),
           AccessibleListRow(
@@ -1443,7 +1447,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           AccessibleListRow(
             id: 'video_portrait',
             title: l10n.settingsVideoLandscapeFullscreen,
-            subtitle: l10n.settingsVideoLandscapeFullscreenHint,
+            subtitle: _canAccessOnlineMedia
+                ? l10n.settingsVideoLandscapeFullscreenHint
+                : l10n.settingsLandscapeVideoHint,
             kind: 'toggle',
             toggleValue: _displayVideoInPortrait,
             valueLabel: toggleLabel(_displayVideoInPortrait),
@@ -1455,7 +1461,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           AccessibleListRow(
             id: 'media_speed_control',
             title: l10n.settingsMediaSpeedControl,
-            subtitle: l10n.settingsMediaSpeedControlHint,
+            subtitle: _canAccessOnlineMedia
+                ? l10n.settingsMediaSpeedControlHint
+                : l10n.settingsPodcastMediaSpeedHint,
             kind: 'toggle',
             toggleValue: _mediaSpeedControl,
             valueLabel: toggleLabel(_mediaSpeedControl),
@@ -1469,7 +1477,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               toggleValue: _preferRaiAudioDescription,
               valueLabel: toggleLabel(_preferRaiAudioDescription),
             ),
-          if (_canUseSonarTube)
+          if (_canAccessOnlineMedia)
             AccessibleListRow(
               id: 'sonartube_player_actions',
               title: l10n.settingsSonarTubePlayerActions,
@@ -1670,7 +1678,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _openAllBookmarks() async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => const PodcastBookmarksScreen(includeDocuments: true),
+      builder: (_) => PodcastBookmarksScreen(
+        includeDocuments: true,
+        documentsOnly: !_canAccessOnlineMedia,
+      ),
     ));
   }
 
@@ -2325,7 +2336,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 8),
                     SwitchListTile(
                       title: Text(l10n.settingsAutoBookmark),
-                      subtitle: Text(l10n.settingsAutoBookmarkHint),
+                      subtitle: Text(
+                        _canAccessOnlineMedia
+                            ? l10n.settingsAutoBookmarkHint
+                            : l10n.settingsDocumentBookmarkHint,
+                      ),
                       value: _autoBookmark,
                       onChanged: (val) => setState(() => _autoBookmark = val),
                       contentPadding: EdgeInsets.zero,
@@ -2340,7 +2355,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       contentPadding: EdgeInsets.zero,
                     ),
                     ListTile(
-                      title: Text(l10n.manageAllBookmarks),
+                      title: Text(
+                        _canAccessOnlineMedia
+                            ? l10n.manageAllBookmarks
+                            : l10n.manageDocumentBookmarks,
+                      ),
                       onTap: _openAllBookmarks,
                       contentPadding: EdgeInsets.zero,
                     ),
@@ -2457,7 +2476,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     SwitchListTile(
                       key: const ValueKey('settings-display-video-in-portrait'),
                       title: Text(l10n.settingsVideoLandscapeFullscreen),
-                      subtitle: Text(l10n.settingsVideoLandscapeFullscreenHint),
+                      subtitle: Text(
+                        _canAccessOnlineMedia
+                            ? l10n.settingsVideoLandscapeFullscreenHint
+                            : l10n.settingsLandscapeVideoHint,
+                      ),
                       value: _displayVideoInPortrait,
                       onChanged: (val) => setState(
                         () => _displayVideoInPortrait = val,
@@ -2474,7 +2497,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     SwitchListTile(
                       key: const ValueKey('settings-media-speed-control'),
                       title: Text(l10n.settingsMediaSpeedControl),
-                      subtitle: Text(l10n.settingsMediaSpeedControlHint),
+                      subtitle: Text(
+                        _canAccessOnlineMedia
+                            ? l10n.settingsMediaSpeedControlHint
+                            : l10n.settingsPodcastMediaSpeedHint,
+                      ),
                       value: _mediaSpeedControl,
                       onChanged: (value) => setState(() => _mediaSpeedControl = value),
                       contentPadding: EdgeInsets.zero,
@@ -2493,7 +2520,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 12),
                     ],
-                    if (_canUseSonarTube) ...[
+                    if (_canAccessOnlineMedia) ...[
                       ListTile(
                         key: const ValueKey(
                           'settings-sonartube-player-actions',

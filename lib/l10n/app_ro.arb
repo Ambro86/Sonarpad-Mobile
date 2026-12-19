@@ -554,6 +554,10 @@
   "settingsSystemLanguage": "Limba sistemului",
   "settingsSystemVoice": "Vocea sistemului",
   "settingsAutoBookmark": "Reluare automată",
+  "settingsDocumentBookmarkHint": "Reia lectura documentelor de unde ai rămas.",
+  "manageDocumentBookmarks": "Gestionează marcajele documentelor",
+  "settingsLandscapeVideoHint": "Afișează videoclipurile pe tot ecranul în modul peisaj.",
+  "settingsPodcastMediaSpeedHint": "Afișează controlul vitezei de redare pentru podcasturi și fișiere media.",
   "settingsAutoBookmarkHint": "Reia documentele, podcasturile și conținutul media de unde ai rămas.",
   "settingsDocumentSliderStep": "Pasul glisorului documentului",
   "@settingsDocumentSliderStep": {

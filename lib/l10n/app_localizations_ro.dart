@@ -1397,6 +1397,21 @@ class AppLocalizationsRo extends AppLocalizations {
   String get settingsAutoBookmark => 'Reluare automată';
 
   @override
+  String get settingsDocumentBookmarkHint =>
+      'Reia lectura documentelor de unde ai rămas.';
+
+  @override
+  String get manageDocumentBookmarks => 'Gestionează marcajele documentelor';
+
+  @override
+  String get settingsLandscapeVideoHint =>
+      'Afișează videoclipurile pe tot ecranul în modul peisaj.';
+
+  @override
+  String get settingsPodcastMediaSpeedHint =>
+      'Afișează controlul vitezei de redare pentru podcasturi și fișiere media.';
+
+  @override
   String get settingsAutoBookmarkHint =>
       'Reia documentele, podcasturile și conținutul media de unde ai rămas.';
 

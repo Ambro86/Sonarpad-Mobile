@@ -1386,6 +1386,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAutoBookmark => 'Automatic resume';
 
   @override
+  String get settingsDocumentBookmarkHint =>
+      'Resume reading documents where you left off.';
+
+  @override
+  String get manageDocumentBookmarks => 'Manage document bookmarks';
+
+  @override
+  String get settingsLandscapeVideoHint =>
+      'Show videos in full screen in landscape mode.';
+
+  @override
+  String get settingsPodcastMediaSpeedHint =>
+      'Show playback speed controls for podcasts and media files.';
+
+  @override
   String get settingsAutoBookmarkHint =>
       'Resume documents, podcasts, and media from where you left off.';
 

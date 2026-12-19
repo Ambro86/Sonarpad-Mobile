@@ -1393,6 +1393,21 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsAutoBookmark => 'Automatyczne wznawianie';
 
   @override
+  String get settingsDocumentBookmarkHint =>
+      'Wznów czytanie dokumentów od miejsca przerwania.';
+
+  @override
+  String get manageDocumentBookmarks => 'Zarządzaj zakładkami dokumentów';
+
+  @override
+  String get settingsLandscapeVideoHint =>
+      'Wyświetlaj filmy na pełnym ekranie w orientacji poziomej.';
+
+  @override
+  String get settingsPodcastMediaSpeedHint =>
+      'Pokaż regulację prędkości odtwarzania podcastów i plików multimedialnych.';
+
+  @override
   String get settingsAutoBookmarkHint =>
       'Wznawiaj dokumenty, podcasty i multimedia od miejsca przerwania.';
 

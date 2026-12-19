@@ -5,6 +5,7 @@ import '../services/app_settings_service.dart';
 import '../services/home_customization_service.dart';
 import '../services/raiplay_service.dart';
 import '../services/raiplay_sound_service.dart';
+import '../services/recording_feature_access.dart';
 import '../services/tv_service.dart';
 import '../utils/home_item_catalog.dart';
 import '../widgets/universal_accessible_view.dart';
@@ -52,12 +53,18 @@ class _HomeCustomizationScreenState extends State<HomeCustomizationScreen> {
 
   Set<String> _availableIds(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return availableHomeItemIds(
+    final ids = availableHomeItemIds(
       isItalian: l10n.localeName == 'it',
       isTvCodeValid: _isTvCodeValid,
       isRaiPlayValid: _isRaiPlayValid,
       isRaiPlaySoundCodeValid: _isSecretCodeValid,
     );
+    if (!RecordingFeatureAccess.canAccessOnlineMedia(
+      _isTvCodeValid || _isRaiPlayValid || _isSecretCodeValid,
+    )) {
+      ids.remove(HomeItemIds.createAiAudioDescription);
+    }
+    return ids;
   }
 
   Future<void> _setGrouping(bool value) async {

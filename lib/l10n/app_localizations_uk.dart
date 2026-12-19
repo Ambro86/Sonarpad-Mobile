@@ -1390,6 +1390,21 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingsAutoBookmark => 'Автоматична закладка';
 
   @override
+  String get settingsDocumentBookmarkHint =>
+      'Продовжуйте читати документи з місця, де зупинилися.';
+
+  @override
+  String get manageDocumentBookmarks => 'Керувати закладками документів';
+
+  @override
+  String get settingsLandscapeVideoHint =>
+      'Показувати відео на весь екран у горизонтальному режимі.';
+
+  @override
+  String get settingsPodcastMediaSpeedHint =>
+      'Показувати регулятор швидкості відтворення подкастів і медіафайлів.';
+
+  @override
   String get settingsAutoBookmarkHint =>
       'Продовжуйте документи, подкасти, RaiPlay та аудіодескрипції з місця, де зупинилися.';
 

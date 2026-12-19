@@ -554,6 +554,10 @@
   "settingsSystemLanguage": "System language",
   "settingsSystemVoice": "System voice",
   "settingsAutoBookmark": "Automatic resume",
+  "settingsDocumentBookmarkHint": "Resume reading documents where you left off.",
+  "manageDocumentBookmarks": "Manage document bookmarks",
+  "settingsLandscapeVideoHint": "Show videos in full screen in landscape mode.",
+  "settingsPodcastMediaSpeedHint": "Show playback speed controls for podcasts and media files.",
   "settingsAutoBookmarkHint": "Resume documents, podcasts, and media from where you left off.",
   "settingsDocumentSliderStep": "Document slider step",
   "@settingsDocumentSliderStep": {

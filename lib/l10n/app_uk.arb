@@ -1640,6 +1640,10 @@
   "@settingsAutoBookmark": {
     "description": "Localized text for settingsAutoBookmark."
   },
+  "settingsDocumentBookmarkHint": "Продовжуйте читати документи з місця, де зупинилися.",
+  "manageDocumentBookmarks": "Керувати закладками документів",
+  "settingsLandscapeVideoHint": "Показувати відео на весь екран у горизонтальному режимі.",
+  "settingsPodcastMediaSpeedHint": "Показувати регулятор швидкості відтворення подкастів і медіафайлів.",
   "settingsAutoBookmarkHint": "Продовжуйте документи, подкасти, RaiPlay та аудіодескрипції з місця, де зупинилися.",
   "@settingsAutoBookmarkHint": {
     "description": "Localized text for settingsAutoBookmarkHint."

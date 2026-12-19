@@ -1346,6 +1346,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAutoBookmark => '自动继续';
 
   @override
+  String get settingsDocumentBookmarkHint => '从上次停止的位置继续阅读文档。';
+
+  @override
+  String get manageDocumentBookmarks => '管理文档书签';
+
+  @override
+  String get settingsLandscapeVideoHint => '横屏全屏播放视频。';
+
+  @override
+  String get settingsPodcastMediaSpeedHint => '显示播客和媒体文件的播放速度控件。';
+
+  @override
   String get settingsAutoBookmarkHint => '从上次停止的位置继续文档、播客和媒体。';
 
   @override
@@ -7469,6 +7481,18 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get settingsAutoBookmark => '自动继续';
+
+  @override
+  String get settingsDocumentBookmarkHint => '从上次停止的位置继续阅读文档。';
+
+  @override
+  String get manageDocumentBookmarks => '管理文档书签';
+
+  @override
+  String get settingsLandscapeVideoHint => '横屏全屏播放视频。';
+
+  @override
+  String get settingsPodcastMediaSpeedHint => '显示播客和媒体文件的播放速度控件。';
 
   @override
   String get settingsAutoBookmarkHint => '从上次停止的位置继续文档、播客和媒体。';

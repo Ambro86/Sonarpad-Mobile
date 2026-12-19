@@ -1404,6 +1404,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsAutoBookmark => 'Reprise automatique';
 
   @override
+  String get settingsDocumentBookmarkHint =>
+      'Reprenez la lecture des documents là où vous vous êtes arrêté.';
+
+  @override
+  String get manageDocumentBookmarks => 'Gérer les signets des documents';
+
+  @override
+  String get settingsLandscapeVideoHint =>
+      'Afficher les vidéos en plein écran en mode paysage.';
+
+  @override
+  String get settingsPodcastMediaSpeedHint =>
+      'Afficher le réglage de la vitesse de lecture pour les podcasts et les fichiers multimédias.';
+
+  @override
   String get settingsAutoBookmarkHint =>
       'Reprenez les documents, les podcasts et les contenus multimédias là où vous les aviez laissés.';
 

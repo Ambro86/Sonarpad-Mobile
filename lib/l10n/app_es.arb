@@ -554,6 +554,10 @@
   "settingsSystemLanguage": "Idioma del sistema",
   "settingsSystemVoice": "Voz del sistema",
   "settingsAutoBookmark": "Reanudación automática",
+  "settingsDocumentBookmarkHint": "Retoma la lectura de los documentos donde la dejaste.",
+  "manageDocumentBookmarks": "Gestionar marcadores de documentos",
+  "settingsLandscapeVideoHint": "Mostrar vídeos a pantalla completa en horizontal.",
+  "settingsPodcastMediaSpeedHint": "Mostrar el control de velocidad de reproducción para pódcasts y archivos multimedia.",
   "settingsAutoBookmarkHint": "Reanuda documentos, podcasts y contenido multimedia desde donde lo dejaste.",
   "settingsDocumentSliderStep": "Intervalo del deslizador de documentos",
   "@settingsDocumentSliderStep": {

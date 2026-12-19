@@ -174,6 +174,18 @@ void main() {
         final l10n = AppLocalizations.of(
           tester.element(find.byType(SettingsScreen)),
         );
+        final ios = platform == TargetPlatform.iOS;
+        final ids = currentList().sections.expand((s) => s.rows).map((r) => r.id);
+        expect(ids.contains('sonartube_player_actions'), !ios);
+        expect(ids.contains('prefer_rai_audio_description'), isFalse);
+        expect(row('auto_bookmark').subtitle,
+            ios ? l10n.settingsDocumentBookmarkHint : l10n.settingsAutoBookmarkHint);
+        expect(row('manage_bookmarks').title,
+            ios ? l10n.manageDocumentBookmarks : l10n.manageAllBookmarks);
+        expect(row('media_speed_control').subtitle,
+            ios ? l10n.settingsPodcastMediaSpeedHint : l10n.settingsMediaSpeedControlHint);
+        expect(row('video_portrait').subtitle,
+            ios ? l10n.settingsLandscapeVideoHint : l10n.settingsVideoLandscapeFullscreenHint);
         expect(row('tts_engine').value, 'edge');
         expect(row('tts_engine').options, hasLength(3));
         expect(currentList().sections.expand((s) => s.rows).any((row) => row.id == 'libra_remove_model'), isFalse);
@@ -193,6 +205,7 @@ void main() {
         await choose('temperature_unit', initialTemperature.sliderValue);
         final initialAppLanguage = row('app_language');
         await choose('app_language', 0);
+        expect(row('tv_secret_code').subtitle, isNull);
         expect(row('seek_step').kind, 'slider');
         final seek = row('seek_step');
         await currentList().onEvent!(const AccessibleListEvent(type: 'slider', id: 'seek_step', value: 4.0));

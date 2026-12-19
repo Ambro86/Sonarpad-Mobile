@@ -1396,6 +1396,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsAutoBookmark => 'Segnalibro automatico';
 
   @override
+  String get settingsDocumentBookmarkHint =>
+      'Riprendi la lettura dei documenti dal punto interrotto.';
+
+  @override
+  String get manageDocumentBookmarks => 'Gestisci i segnalibri dei documenti';
+
+  @override
+  String get settingsLandscapeVideoHint =>
+      'Mostra i video a schermo intero in orizzontale.';
+
+  @override
+  String get settingsPodcastMediaSpeedHint =>
+      'Mostra il controllo della velocità per podcast e file multimediali.';
+
+  @override
   String get settingsAutoBookmarkHint =>
       'Riprendi documenti, podcast, RaiPlay e audiodescrizioni dal punto interrotto.';
 

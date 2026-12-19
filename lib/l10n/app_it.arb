@@ -1640,6 +1640,10 @@
   "@settingsAutoBookmark": {
     "description": "Localized text for settingsAutoBookmark."
   },
+  "settingsDocumentBookmarkHint": "Riprendi la lettura dei documenti dal punto interrotto.",
+  "manageDocumentBookmarks": "Gestisci i segnalibri dei documenti",
+  "settingsLandscapeVideoHint": "Mostra i video a schermo intero in orizzontale.",
+  "settingsPodcastMediaSpeedHint": "Mostra il controllo della velocità per podcast e file multimediali.",
   "settingsAutoBookmarkHint": "Riprendi documenti, podcast, RaiPlay e audiodescrizioni dal punto interrotto.",
   "@settingsAutoBookmarkHint": {
     "description": "Localized text for settingsAutoBookmarkHint."

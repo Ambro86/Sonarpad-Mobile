@@ -551,6 +551,10 @@
   "settingsSystemLanguage": "Jazyk systému",
   "settingsSystemVoice": "Systémový hlas",
   "settingsAutoBookmark": "Automatická záložka",
+  "settingsDocumentBookmarkHint": "Pokračujte ve čtení dokumentů tam, kde jste skončili.",
+  "manageDocumentBookmarks": "Spravovat záložky dokumentů",
+  "settingsLandscapeVideoHint": "Zobrazovat videa na celou obrazovku na šířku.",
+  "settingsPodcastMediaSpeedHint": "Zobrazit ovládání rychlosti přehrávání podcastů a multimediálních souborů.",
   "settingsAutoBookmarkHint": "Pokračovat v dokumentech, podcastech, RaiPlay a audiopopisech tam, kde jste skončili.",
   "settingsDocumentSliderStep": "Krok posuvníku dokumentu",
   "@settingsDocumentSliderStep": {

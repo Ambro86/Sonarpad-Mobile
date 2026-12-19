@@ -554,6 +554,10 @@
   "settingsSystemLanguage": "系统语言",
   "settingsSystemVoice": "系统语音",
   "settingsAutoBookmark": "自动继续",
+  "settingsDocumentBookmarkHint": "从上次停止的位置继续阅读文档。",
+  "manageDocumentBookmarks": "管理文档书签",
+  "settingsLandscapeVideoHint": "横屏全屏播放视频。",
+  "settingsPodcastMediaSpeedHint": "显示播客和媒体文件的播放速度控件。",
   "settingsAutoBookmarkHint": "从上次停止的位置继续文档、播客和媒体。",
   "settingsDocumentSliderStep": "文档滑块步长",
   "@settingsDocumentSliderStep": {

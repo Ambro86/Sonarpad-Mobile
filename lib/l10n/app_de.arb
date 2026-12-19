@@ -1640,6 +1640,10 @@
   "@settingsAutoBookmark": {
     "description": "Localized text for settingsAutoBookmark."
   },
+  "settingsDocumentBookmarkHint": "Lies Dokumente an der zuletzt gelesenen Stelle weiter.",
+  "manageDocumentBookmarks": "Dokumentlesezeichen verwalten",
+  "settingsLandscapeVideoHint": "Videos im Querformat als Vollbild anzeigen.",
+  "settingsPodcastMediaSpeedHint": "Steuerung der Wiedergabegeschwindigkeit für Podcasts und Mediendateien anzeigen.",
   "settingsAutoBookmarkHint": "Dokumente, Podcasts und Medien an der zuletzt verlassenen Stelle fortsetzen.",
   "@settingsAutoBookmarkHint": {
     "description": "Localized text for settingsAutoBookmarkHint."
