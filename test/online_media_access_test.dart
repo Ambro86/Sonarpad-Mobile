@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
 import 'package:sonarpad_mobile_starter/main.dart';
 import 'package:sonarpad_mobile_starter/screens/cinema_screen.dart';
+import 'package:sonarpad_mobile_starter/screens/podcast_screen.dart';
 import 'package:sonarpad_mobile_starter/screens/radio_recordings_screen.dart';
 import 'package:sonarpad_mobile_starter/screens/radio_screen.dart';
 import 'package:sonarpad_mobile_starter/screens/sonarmusic_screen.dart';
@@ -31,11 +32,12 @@ void main() {
           expect(ids.contains(HomeItemIds.sonarMusic), !ios || unlocked);
           expect(ids.contains(HomeItemIds.cinema), !ios || unlocked);
           expect(ids.contains(HomeItemIds.radio), !ios || unlocked);
+          expect(ids.contains(HomeItemIds.podcasts), !ios || unlocked);
           expect(ids.contains(HomeItemIds.dailyEmotion), unlocked);
           expect(
             ids,
             containsAll([
-              HomeItemIds.podcasts,
+              HomeItemIds.podcastRecorder,
               HomeItemIds.documents,
             ]),
           );
@@ -57,6 +59,7 @@ void main() {
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
     for (final entry in {
       '/cinema': CinemaScreen,
+      '/podcasts': PodcastScreen,
       '/radio': RadioScreen,
       '/radio/recordings': RadioRecordingsScreen,
       '/sonartube': SonarTubeScreen,

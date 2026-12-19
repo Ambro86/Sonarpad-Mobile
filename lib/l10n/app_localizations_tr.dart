@@ -1406,7 +1406,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsPodcastMediaSpeedHint =>
-      'Podcast ve medya dosyaları için oynatma hızı denetimini göster.';
+      'Medya dosyaları için oynatma hızı denetimini göster.';
 
   @override
   String get settingsAutoBookmarkHint =>

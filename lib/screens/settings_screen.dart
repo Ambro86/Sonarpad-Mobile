@@ -767,7 +767,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _clearPodcastCache() async {
-    if (_clearingPodcastCache) return;
+    if (!_canAccessOnlineMedia || _clearingPodcastCache) return;
     final l10n = AppLocalizations.of(context);
     final confirm = await showDialog<bool>(
       context: context,
@@ -1491,17 +1491,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ],
       ),
-      AccessibleListSection(
-        footer: '${l10n.settingsPodcastCacheHint} ${l10n.settingsPodcastCacheSize(_formatBytes(_podcastCacheBytes))}',
-        rows: [
-          AccessibleListRow(
-            id: 'clear_podcast_cache',
-            title: _clearingPodcastCache ? l10n.loading : l10n.clearPodcastCache,
-            kind: 'button',
-            enabled: !_clearingPodcastCache,
-          ),
-        ],
-      ),
+      if (_canAccessOnlineMedia)
+        AccessibleListSection(
+          footer: '${l10n.settingsPodcastCacheHint} ${l10n.settingsPodcastCacheSize(_formatBytes(_podcastCacheBytes))}',
+          rows: [
+            AccessibleListRow(
+              id: 'clear_podcast_cache',
+              title: _clearingPodcastCache ? l10n.loading : l10n.clearPodcastCache,
+              kind: 'button',
+              enabled: !_clearingPodcastCache,
+            ),
+          ],
+        ),
       // Keep section indices stable when the pending app language changes.
       AccessibleListSection(
           rows: [if (showItalianOnlySettings) ...[
@@ -2542,72 +2543,74 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: _openHomeCustomization,
                     ),
-                    const SizedBox(height: 12),
-                    Semantics(
-                      container: true,
-                      button: true,
-                      enabled: !_clearingPodcastCache,
-                      label: _clearingPodcastCache
-                          ? l10n.loading
-                          : l10n.clearPodcastCache,
-                      hint: '${l10n.settingsPodcastCacheHint} '
-                          '${l10n.settingsPodcastCacheSize(_formatBytes(_podcastCacheBytes))}',
-                      onTap: _clearingPodcastCache ? null : _clearPodcastCache,
-                      child: ExcludeSemantics(
-                        child: Card(
-                          child: InkWell(
-                            onTap: _clearingPodcastCache
-                                ? null
-                                : _clearPodcastCache,
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Text(
-                                    l10n.settingsPodcastCacheTitle,
-                                    style:
-                                        Theme.of(context).textTheme.titleMedium,
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(l10n.settingsPodcastCacheHint),
-                                  const SizedBox(height: 8),
-                                  Text(l10n.settingsPodcastCacheSize(
-                                      _formatBytes(_podcastCacheBytes))),
-                                  const SizedBox(height: 12),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      _clearingPodcastCache
-                                          ? const SizedBox(
-                                              width: 20,
-                                              height: 20,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                              ),
-                                            )
-                                          : const Icon(Icons.delete_sweep),
-                                      const SizedBox(width: 8),
-                                      Flexible(
-                                        child: Text(
-                                          _clearingPodcastCache
-                                              ? l10n.loading
-                                              : l10n.clearPodcastCache,
-                                          textAlign: TextAlign.end,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .labelLarge,
+                    if (_canAccessOnlineMedia) ...[
+                      const SizedBox(height: 12),
+                      Semantics(
+                        container: true,
+                        button: true,
+                        enabled: !_clearingPodcastCache,
+                        label: _clearingPodcastCache
+                            ? l10n.loading
+                            : l10n.clearPodcastCache,
+                        hint: '${l10n.settingsPodcastCacheHint} '
+                            '${l10n.settingsPodcastCacheSize(_formatBytes(_podcastCacheBytes))}',
+                        onTap: _clearingPodcastCache ? null : _clearPodcastCache,
+                        child: ExcludeSemantics(
+                          child: Card(
+                            child: InkWell(
+                              onTap: _clearingPodcastCache
+                                  ? null
+                                  : _clearPodcastCache,
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      l10n.settingsPodcastCacheTitle,
+                                      style:
+                                          Theme.of(context).textTheme.titleMedium,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(l10n.settingsPodcastCacheHint),
+                                    const SizedBox(height: 8),
+                                    Text(l10n.settingsPodcastCacheSize(
+                                        _formatBytes(_podcastCacheBytes))),
+                                    const SizedBox(height: 12),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        _clearingPodcastCache
+                                            ? const SizedBox(
+                                                width: 20,
+                                                height: 20,
+                                                child: CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                ),
+                                              )
+                                            : const Icon(Icons.delete_sweep),
+                                        const SizedBox(width: 8),
+                                        Flexible(
+                                          child: Text(
+                                            _clearingPodcastCache
+                                                ? l10n.loading
+                                                : l10n.clearPodcastCache,
+                                            textAlign: TextAlign.end,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelLarge,
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                     if (showItalianOnlySettings) ...[
                       const Divider(),
                       const SizedBox(height: 8),

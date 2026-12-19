@@ -1409,7 +1409,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get settingsPodcastMediaSpeedHint =>
-      'Afișează controlul vitezei de redare pentru podcasturi și fișiere media.';
+      'Afișează controlul vitezei de redare pentru fișiere media.';
 
   @override
   String get settingsAutoBookmarkHint =>

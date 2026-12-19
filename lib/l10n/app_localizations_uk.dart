@@ -1402,7 +1402,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get settingsPodcastMediaSpeedHint =>
-      'Показувати регулятор швидкості відтворення подкастів і медіафайлів.';
+      'Показувати регулятор швидкості відтворення медіафайлів.';
 
   @override
   String get settingsAutoBookmarkHint =>

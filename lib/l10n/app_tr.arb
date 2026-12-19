@@ -557,7 +557,7 @@
   "settingsDocumentBookmarkHint": "Belgeleri okumaya kaldığınız yerden devam edin.",
   "manageDocumentBookmarks": "Belge yer imlerini yönet",
   "settingsLandscapeVideoHint": "Videoları yatay modda tam ekran göster.",
-  "settingsPodcastMediaSpeedHint": "Podcast ve medya dosyaları için oynatma hızı denetimini göster.",
+  "settingsPodcastMediaSpeedHint": "Medya dosyaları için oynatma hızı denetimini göster.",
   "settingsAutoBookmarkHint": "Belgeleri, podcastleri ve medyayı kaldığınız yerden sürdürün.",
   "settingsDocumentSliderStep": "Belge kaydırıcısının adım aralığı",
   "@settingsDocumentSliderStep": {

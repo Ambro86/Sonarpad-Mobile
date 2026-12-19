@@ -177,6 +177,7 @@ void main() {
         final ios = platform == TargetPlatform.iOS;
         final ids = currentList().sections.expand((s) => s.rows).map((r) => r.id);
         expect(ids.contains('sonartube_player_actions'), !ios);
+        expect(ids.contains('clear_podcast_cache'), !ios);
         expect(ids.contains('prefer_rai_audio_description'), isFalse);
         expect(row('auto_bookmark').subtitle,
             ios ? l10n.settingsDocumentBookmarkHint : l10n.settingsAutoBookmarkHint);

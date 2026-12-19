@@ -557,7 +557,7 @@
   "settingsDocumentBookmarkHint": "Resume reading documents where you left off.",
   "manageDocumentBookmarks": "Manage document bookmarks",
   "settingsLandscapeVideoHint": "Show videos in full screen in landscape mode.",
-  "settingsPodcastMediaSpeedHint": "Show playback speed controls for podcasts and media files.",
+  "settingsPodcastMediaSpeedHint": "Show playback speed controls for media files.",
   "settingsAutoBookmarkHint": "Resume documents, podcasts, and media from where you left off.",
   "settingsDocumentSliderStep": "Document slider step",
   "@settingsDocumentSliderStep": {

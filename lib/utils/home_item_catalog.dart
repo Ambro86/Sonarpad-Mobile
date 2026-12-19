@@ -16,7 +16,7 @@ Set<String> availableHomeItemIds({
     HomeItemIds.calendar,
     HomeItemIds.news,
     HomeItemIds.weather,
-    HomeItemIds.podcasts,
+    if (onlineMedia) HomeItemIds.podcasts,
     HomeItemIds.podcastRecorder,
     if (onlineMedia) ...[
       HomeItemIds.sonarTube,

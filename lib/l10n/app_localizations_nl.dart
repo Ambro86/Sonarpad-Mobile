@@ -1410,7 +1410,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsPodcastMediaSpeedHint =>
-      'Toon de afspeelsnelheidsregeling voor podcasts en mediabestanden.';
+      'Toon de afspeelsnelheidsregeling voor mediabestanden.';
 
   @override
   String get settingsAutoBookmarkHint =>

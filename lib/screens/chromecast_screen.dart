@@ -203,7 +203,8 @@ class _ChromecastScreenState extends State<ChromecastScreen>
       );
       return;
     }
-    if (widget.extraFeaturesUnlocked) {
+    // SSDP requires the multicast entitlement on iOS.
+    if (widget.extraFeaturesUnlocked && !isIosPlatform) {
       final dlna = _dlna = DlnaDiscovery();
       unawaited(dlna.start((device) {
         if (mounted && !_leaving && generation == _searchGeneration) {

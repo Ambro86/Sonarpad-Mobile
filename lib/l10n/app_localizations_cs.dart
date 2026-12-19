@@ -1403,7 +1403,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get settingsPodcastMediaSpeedHint =>
-      'Zobrazit ovládání rychlosti přehrávání podcastů a multimediálních souborů.';
+      'Zobrazit ovládání rychlosti přehrávání multimediálních souborů.';
 
   @override
   String get settingsAutoBookmarkHint =>

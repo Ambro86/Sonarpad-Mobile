@@ -1417,7 +1417,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsPodcastMediaSpeedHint =>
-      'Mostrar el control de velocidad de reproducción para pódcasts y archivos multimedia.';
+      'Mostrar el control de velocidad de reproducción para archivos multimedia.';
 
   @override
   String get settingsAutoBookmarkHint =>

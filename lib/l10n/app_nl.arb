@@ -1643,7 +1643,7 @@
   "settingsDocumentBookmarkHint": "Lees documenten verder waar je was gebleven.",
   "manageDocumentBookmarks": "Bladwijzers van documenten beheren",
   "settingsLandscapeVideoHint": "Toon video's op volledig scherm in liggende stand.",
-  "settingsPodcastMediaSpeedHint": "Toon de afspeelsnelheidsregeling voor podcasts en mediabestanden.",
+  "settingsPodcastMediaSpeedHint": "Toon de afspeelsnelheidsregeling voor mediabestanden.",
   "settingsAutoBookmarkHint": "Documenten, podcasts en media hervatten waar je bent gebleven.",
   "@settingsAutoBookmarkHint": {
     "description": "Localized text for settingsAutoBookmarkHint."

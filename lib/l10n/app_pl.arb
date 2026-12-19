@@ -1627,7 +1627,7 @@
   "settingsDocumentBookmarkHint": "Wznów czytanie dokumentów od miejsca przerwania.",
   "manageDocumentBookmarks": "Zarządzaj zakładkami dokumentów",
   "settingsLandscapeVideoHint": "Wyświetlaj filmy na pełnym ekranie w orientacji poziomej.",
-  "settingsPodcastMediaSpeedHint": "Pokaż regulację prędkości odtwarzania podcastów i plików multimedialnych.",
+  "settingsPodcastMediaSpeedHint": "Pokaż regulację prędkości odtwarzania plików multimedialnych.",
   "settingsAutoBookmarkHint": "Wznawiaj dokumenty, podcasty i multimedia od miejsca przerwania.",
   "@settingsAutoBookmarkHint": {
     "description": "Localized text for settingsAutoBookmarkHint."

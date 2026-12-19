@@ -2591,7 +2591,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPodcastMediaSpeedHint.
   ///
   /// In it, this message translates to:
-  /// **'Mostra il controllo della velocità per podcast e file multimediali.'**
+  /// **'Mostra il controllo della velocità per file multimediali.'**
   String get settingsPodcastMediaSpeedHint;
 
   /// Localized text for settingsAutoBookmarkHint.

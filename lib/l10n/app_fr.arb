@@ -557,7 +557,7 @@
   "settingsDocumentBookmarkHint": "Reprenez la lecture des documents là où vous vous êtes arrêté.",
   "manageDocumentBookmarks": "Gérer les signets des documents",
   "settingsLandscapeVideoHint": "Afficher les vidéos en plein écran en mode paysage.",
-  "settingsPodcastMediaSpeedHint": "Afficher le réglage de la vitesse de lecture pour les podcasts et les fichiers multimédias.",
+  "settingsPodcastMediaSpeedHint": "Afficher le réglage de la vitesse de lecture pour les fichiers multimédias.",
   "settingsAutoBookmarkHint": "Reprenez les documents, les podcasts et les contenus multimédias là où vous les aviez laissés.",
   "settingsDocumentSliderStep": "Pas du curseur des documents",
   "@settingsDocumentSliderStep": {

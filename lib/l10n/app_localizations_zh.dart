@@ -1355,7 +1355,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsLandscapeVideoHint => '横屏全屏播放视频。';
 
   @override
-  String get settingsPodcastMediaSpeedHint => '显示播客和媒体文件的播放速度控件。';
+  String get settingsPodcastMediaSpeedHint => '显示媒体文件的播放速度控件。';
 
   @override
   String get settingsAutoBookmarkHint => '从上次停止的位置继续文档、播客和媒体。';
@@ -7492,7 +7492,7 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get settingsLandscapeVideoHint => '横屏全屏播放视频。';
 
   @override
-  String get settingsPodcastMediaSpeedHint => '显示播客和媒体文件的播放速度控件。';
+  String get settingsPodcastMediaSpeedHint => '显示媒体文件的播放速度控件。';
 
   @override
   String get settingsAutoBookmarkHint => '从上次停止的位置继续文档、播客和媒体。';
