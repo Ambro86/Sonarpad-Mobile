@@ -170,6 +170,7 @@
   "sonarpadCodeValidMessage": "Kód Sonarpadu je správný. Nastavení uloženo.",
   "sonarpadCodeInvalidTitle": "Neplatný kód",
   "sonarpadCodeInvalidMessage": "Kód Sonarpadu není platný. Zkontrolujte, zda jste ho zkopírovali bez mezer navíc.",
+  "readingEditionDescription": "Tato verze aplikace Sonarpad umožňuje číst a upravovat dokumenty, poslouchat texty pomocí syntézy řeči a procházet zprávy. Neobsahuje sekci Média ani zvukové katalogy LibriVox a Internet Archive.",
   "infoDescription": "Sonarpad je jednoduchá aplikace s mnoha funkcemi. Je navržena tak, aby byla přístupná s VoiceOverem pro nevidomé a slabozraké uživatele. Umožňuje poslouchat zprávy, vyhledávat a odebírat podcasty, importovat články z Wikipedie, přidávat dokumenty do knihovny, ukládat je a upravovat. Sonarpad je průběžně aktualizován a každá funkce je navržena tak, aby usnadnila každodenní používání.",
   "infoAuthor": "Autor: Ambrogio Riili",
   "donationsIntro": "Sonarpad vznikl původně pro osobní potřeby, ale postupně se rozrostl v širší aplikaci. Jeho vývoj vyžaduje stálou práci: zlepšování funkcí, opravy chyb, hledání nových nápadů a pečlivé testování každé části.\n\nPokud je pro vás Sonarpad užitečný a chcete podpořit jeho vývoj, můžete přispět darem.",

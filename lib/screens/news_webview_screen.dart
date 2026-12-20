@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import '../services/accessible_reading_tts.dart';
 import '../tts/libra_text.dart';
 import '../tts/libra_reading.dart';
@@ -62,9 +63,9 @@ class _NewsWebViewScreenState extends State<NewsWebViewScreen> {
   final _tts = EdgeTtsBridge();
   late final _flutterTts = AccessibleReadingTts(audio: _audio);
   final _voiceDictionary = VoiceDictionaryService();
-  final _sonarTubeService = SonarTubeService();
+  late final _sonarTubeService = SonarTubeService();
   final _mediaOpenGuard = MediaOpenGuard();
-  final _tgcomVideoService = TgcomVideoService();
+  late final _tgcomVideoService = TgcomVideoService();
   TgcomVideo? _tgcomVideo;
   bool _onlineMediaUnlocked = false;
 
@@ -75,10 +76,11 @@ class _NewsWebViewScreenState extends State<NewsWebViewScreen> {
 
   List<NewsArticleMediaLink> get _articleMediaLinks => [
     if (widget.article.allowInternalMediaLinks) ...widget.article.mediaLinks.where(
-      (link) => link.kind != NewsArticleMediaKind.youtube ||
+      (link) => !mediaEnabled ? link.kind == NewsArticleMediaKind.pdf :
+          link.kind != NewsArticleMediaKind.youtube ||
           RecordingFeatureAccess.canAccessOnlineMedia(_onlineMediaUnlocked),
     ),
-    if (_tgcomVideo != null) NewsArticleMediaLink(
+    if (mediaEnabled && _tgcomVideo != null) NewsArticleMediaLink(
       kind: NewsArticleMediaKind.video, url: widget.article.link,
       label: AppLocalizations.of(context).sharedVideoOpen,
     ),
@@ -802,16 +804,16 @@ class _NewsWebViewScreenState extends State<NewsWebViewScreen> {
       );
       switch (link.kind) {
         case NewsArticleMediaKind.video:
-          await _openTgcomVideo();
+          if (mediaEnabled) await _openTgcomVideo();
           break;
         case NewsArticleMediaKind.audio:
-          await _openArticleAudio(link);
+          if (mediaEnabled) await _openArticleAudio(link);
           break;
         case NewsArticleMediaKind.pdf:
           await _openArticlePdf(link);
           break;
         case NewsArticleMediaKind.youtube:
-          await _openArticleYouTube(link);
+          if (mediaEnabled) await _openArticleYouTube(link);
           break;
       }
     } catch (e) {
@@ -1007,7 +1009,7 @@ class _NewsWebViewScreenState extends State<NewsWebViewScreen> {
   void dispose() {
     _tts.cancelGeminiSpeech();
     _translationJob?.close();
-    _tgcomVideoService.dispose();
+    if (mediaEnabled) _tgcomVideoService.dispose();
     _readingToken += 1;
     final edgeController = _edgeFileController;
     _edgeFileController = null;
@@ -1319,7 +1321,7 @@ class _NewsWebViewScreenState extends State<NewsWebViewScreen> {
 
   Future<void> _loadReaderArticle() async {
     unawaited(AppLogger.log('News reader HTTP: estrazione avviata'));
-    if (TgcomVideoService.supports(widget.article.link)) {
+    if (mediaEnabled && TgcomVideoService.supports(widget.article.link)) {
       try {
         final video = await _tgcomVideoService.fetch(widget.article.link);
         if (!mounted) return;

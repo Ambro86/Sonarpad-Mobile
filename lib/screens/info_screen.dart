@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -116,7 +117,7 @@ class _InfoScreenState extends State<InfoScreen> {
                     AccessibleListRow(
                       id: 'description',
                       kind: 'text',
-                      title: l10n.infoDescription,
+                      title: mediaEnabled ? l10n.infoDescription : l10n.readingEditionDescription,
                     ),
                     AccessibleListRow(
                       id: 'website',
@@ -196,7 +197,7 @@ class _InfoScreenState extends State<InfoScreen> {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  l10n.infoDescription,
+                  mediaEnabled ? l10n.infoDescription : l10n.readingEditionDescription,
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 16),

@@ -1,3 +1,4 @@
+#if !SONARPAD_NO_MEDIA
 import AVFoundation
 import Flutter
 import UIKit
@@ -581,3 +582,4 @@ final class SonarpadRaiPlayerContainerView: UIView {
     playerLayer.videoGravity = .resizeAspect
   }
 }
+#endif

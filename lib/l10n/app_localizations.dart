@@ -1082,6 +1082,12 @@ abstract class AppLocalizations {
   /// **'Il codice Sonarpad inserito non è valido. Verifica di averlo copiato senza spazi aggiuntivi.'**
   String get sonarpadCodeInvalidMessage;
 
+  /// No description provided for @readingEditionDescription.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa versione di Sonarpad permette di leggere e modificare documenti, ascoltare testi con la sintesi vocale e consultare le notizie. La sezione Media e i cataloghi audio di LibriVox e Internet Archive sono esclusi.'**
+  String get readingEditionDescription;
+
   /// Localized text for infoDescription.
   ///
   /// In it, this message translates to:

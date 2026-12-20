@@ -27,7 +27,7 @@ void main() {
   test('local media opens in Sonarpad player and video starts with video enabled', () {
     final source = File('lib/screens/documents_screen.dart').readAsStringSync();
 
-    expect(source, contains('if (_isLocalMediaDocument(doc))'));
+    expect(source, contains('if (mediaEnabled && _isLocalMediaDocument(doc))'));
     expect(source, contains('final isVideo = _isLocalVideoDocument(doc);'));
     expect(source, contains('PodcastEpisodePlayerScreen('));
     expect(source, contains('isVideoSupported: isVideo'));

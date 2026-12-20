@@ -173,6 +173,7 @@
   "sonarpadCodeValidMessage": "Sonarpad kodu doğru. Ayarlar kaydedildi.",
   "sonarpadCodeInvalidTitle": "Geçersiz kod",
   "sonarpadCodeInvalidMessage": "Sonarpad kodu geçerli değil. Kodu fazladan boşluk bırakmadan kopyaladığınızdan emin olun.",
+  "readingEditionDescription": "Sonarpad’in bu sürümünde belgeleri okuyup düzenleyebilir, metinleri sesli dinleyebilir ve haberlere göz atabilirsiniz. Medya bölümü ile LibriVox ve Internet Archive ses katalogları bu sürüme dahil değildir.",
   "infoDescription": "Sonarpad, birçok özellik sunan, kullanımı kolay bir uygulamadır. Görme engelli ve az gören kişilerin VoiceOver ile erişebilmesi için tasarlanmıştır. Haberleri dinlemenizi, podcast aramanızı ve podcastlere abone olmanızı, Vikipedi maddelerini içe aktarmanızı, kitaplığınıza belge eklemenizi, belgeleri kaydetmenizi ve düzenlemenizi sağlar. Sonarpad sürekli güncellenir ve her özelliği günlük yaşamı kolaylaştırmak için tasarlanır.",
   "infoAuthor": "Geliştirici: Ambrogio Riili",
   "donationsIntro": "Sonarpad başlangıçta kişisel ihtiyaçları karşılamak için geliştirildi, ancak zamanla daha kapsamlı bir uygulamaya dönüştü. Geliştirilmesi sürekli emek gerektiriyor: özellikleri iyileştirmek, hataları düzeltmek, yeni fikirler araştırmak ve her işlevi dikkatle test etmek.\n\nSonarpad'i yararlı buluyor ve geliştirilmesini desteklemek istiyorsanız bağış yapabilirsiniz.",

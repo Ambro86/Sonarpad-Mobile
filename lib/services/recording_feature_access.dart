@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import 'package:flutter/foundation.dart';
 
 import 'app_settings_service.dart';
@@ -14,12 +15,13 @@ class RecordingFeatureAccess {
       defaultTargetPlatform == TargetPlatform.iOS;
 
   static bool canAccessOnlineMedia(bool unlocked) =>
-      !requiresOnlineMediaCode || unlocked;
+      mediaEnabled && (!requiresOnlineMediaCode || unlocked);
 
   static bool canAccessRecordings(String localeName, bool unlocked) =>
-      localeName == 'it' && unlocked;
+      mediaEnabled && localeName == 'it' && unlocked;
 
   static bool isCodeValid(String code) {
+    if (!mediaEnabled) return false;
     final trimmed = code.trim();
     if (trimmed.isEmpty) return false;
     return TvService().isSecretCodeValid(trimmed) ||

@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import '../services/app_settings_service.dart';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
@@ -52,6 +53,11 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
       await _library.load();
       for (final document in _library.documents) {
         if (document.isFolder) continue;
+        if (!mediaEnabled && (document.extension == 'librivox' ||
+            document.extension == 'archiveaudio' ||
+            localMediaDocumentExtensions.contains(document.extension))) {
+          continue;
+        }
         final indexes = <int>{
           if (document.bookmarkIndex > 0) document.bookmarkIndex,
           ...document.bookmarkIndexes.where((index) => index >= 0),
@@ -136,6 +142,7 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
       await _load();
       return;
     }
+    if (!mediaEnabled) return;
     final d = row['data'] as Map<String, dynamic>;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(

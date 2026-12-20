@@ -532,6 +532,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De Sonarpad-code is ongeldig. Controleer of je deze zonder extra spaties hebt gekopieerd.';
 
   @override
+  String get readingEditionDescription =>
+      'Met deze versie van Sonarpad kun je documenten lezen en bewerken, teksten laten voorlezen en nieuws lezen. De sectie Media en de audiocatalogi van LibriVox en Internet Archive zijn niet inbegrepen.';
+
+  @override
   String get infoDescription =>
       'Sonarpad is een gebruiksvriendelijke app met veel functies. De app is ontworpen voor toegankelijk gebruik met VoiceOver door blinde en slechtziende mensen. Je kunt nieuws beluisteren, podcasts zoeken en volgen, Wikipedia-artikelen importeren en documenten aan je bibliotheek toevoegen, opslaan en bewerken. Sonarpad wordt voortdurend bijgewerkt en elke functie is bedoeld om het dagelijks leven gemakkelijker te maken.';
 

@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -17,22 +18,24 @@ const Set<String> _dropboxImportExtensions = {
   'rtf',
   'docx',
   'doc',
-  'mp4',
-  'avi',
-  'mov',
-  'mkv',
-  'm4v',
-  'webm',
-  'mpg',
-  'mpeg',
-  'ts',
-  'm2ts',
-  'mts',
-  'wmv',
-  'asf',
-  'flv',
-  'vob',
-  '3gp',
+  if (mediaEnabled) ...{
+    'mp4',
+    'avi',
+    'mov',
+    'mkv',
+    'm4v',
+    'webm',
+    'mpg',
+    'mpeg',
+    'ts',
+    'm2ts',
+    'mts',
+    'wmv',
+    'asf',
+    'flv',
+    'vob',
+    '3gp',
+  },
 };
 
 class DropboxBrowserScreen extends StatefulWidget {

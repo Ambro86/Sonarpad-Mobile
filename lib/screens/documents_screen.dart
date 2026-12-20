@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import '../widgets/favorite_reorder.dart';
 import '../widgets/document_password_dialog.dart';
 import '../services/text_document_export_service.dart';
@@ -87,6 +88,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   bool _openingFolderPlayer = false;
 
   bool _canPlayFolder(DocumentItem doc) {
+    if (!mediaEnabled) return false;
     if (doc.isFolder) return _service.folderMedia(doc.id).isNotEmpty;
     if (doc.extension.toLowerCase() != 'zip') return false;
     if (_service.documents.any((item) => item.parentId == doc.id && item.isFolder)) {
@@ -109,13 +111,14 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   }
 
   bool _canResumeFolder(DocumentItem doc) {
+    if (!mediaEnabled) return false;
     final bookmark = _folderBookmarks[doc.id];
     return bookmark != null && _service.folderMedia(doc.id)
         .any((file) => 'document_media:${file.id}' == bookmark.mediaId);
   }
 
   Future<void> _playFolder(DocumentItem doc, {bool resume = false}) async {
-    if (_openingFolderPlayer) return;
+    if (!mediaEnabled || _openingFolderPlayer) return;
     _openingFolderPlayer = true;
     try {
       if (!doc.isFolder && !await _authorizeDocumentOpen(doc)) return;
@@ -155,7 +158,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           d.displayName.toLowerCase().contains(widget.searchQuery!.trim().toLowerCase())).toList();
 
   List<DocumentItem> get _folderDocuments =>
-      _service.documents.where((d) => d.parentId == widget.folderId).toList();
+      _service.documents.where((d) => d.parentId == widget.folderId &&
+          (mediaEnabled || (!_isRemoteAudioDocument(d) && !_isLocalMediaDocument(d)))).toList();
 
   Future<void> _search() async {
     final query = _searchController.text.trim();
@@ -269,29 +273,31 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     'json',
     'zip',
     'rar',
-    'mp3',
-    'm4a',
-    'm4b',
-    'aac',
-    'wav',
-    'ogg',
-    'flac',
-    'mp4',
-    'avi',
-    'mov',
-    'mkv',
-    'm4v',
-    'webm',
-    'mpg',
-    'mpeg',
-    'ts',
-    'm2ts',
-    'mts',
-    'wmv',
-    'asf',
-    'flv',
-    'vob',
-    '3gp',
+    if (mediaEnabled) ...[
+      'mp3',
+      'm4a',
+      'm4b',
+      'aac',
+      'wav',
+      'ogg',
+      'flac',
+      'mp4',
+      'avi',
+      'mov',
+      'mkv',
+      'm4v',
+      'webm',
+      'mpg',
+      'mpeg',
+      'ts',
+      'm2ts',
+      'mts',
+      'wmv',
+      'asf',
+      'flv',
+      'vob',
+      '3gp',
+    ],
   ];
 
   @override
@@ -336,7 +342,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   String _importFromFilesLabel(AppLocalizations l10n) => l10n.documentsImportFromFiles;
 
   Future<void> _addToLibrary() async {
-    if (!_photoImport.isSupported) {
+    if (!mediaEnabled || !_photoImport.isSupported) {
       await _pickFile();
       return;
     }
@@ -360,7 +366,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       ),
     );
     if (!mounted || source == null) return;
-    if (source == 'photos') {
+    if (mediaEnabled && source == 'photos') {
       await _pickVideosFromPhotos();
     } else {
       await _pickFile();
@@ -1578,7 +1584,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     try {
       if (!await _authorizeDocumentOpen(doc) || !mounted) return;
       final DocumentSplitScreen screen;
-      if (_isLocalMediaDocument(doc)) {
+      if (mediaEnabled && _isLocalMediaDocument(doc)) {
         final info = await MediaJoinService().probe(await _service.resolveFilePath(doc));
         screen = DocumentSplitScreen.media(document: doc, info: info);
       } else {
@@ -1634,6 +1640,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   }
 
   Future<void> _openDocument(DocumentItem doc) async {
+    if (!mediaEnabled && (_isRemoteAudioDocument(doc) || _isLocalMediaDocument(doc))) return;
     if (doc.isFolder) {
       await Navigator.of(context).push(
         MaterialPageRoute(
@@ -1671,7 +1678,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       return;
     }
 
-    if (doc.extension.toLowerCase() == 'json') {
+    if (mediaEnabled && doc.extension.toLowerCase() == 'json') {
       final path = await _service.resolveFilePath(doc);
       final isProject = await isAudioDescriptionProjectFile(path);
       if (!mounted) return;
@@ -1689,7 +1696,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       }
     }
 
-    if (_isLibrivoxDocument(doc)) {
+    if (mediaEnabled && _isLibrivoxDocument(doc)) {
       try {
         final book = librivoxBookFromLibraryPath(doc.path);
         await Navigator.of(context).push(
@@ -1704,7 +1711,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       return;
     }
 
-    if (_isInternetArchiveDocument(doc)) {
+    if (mediaEnabled && _isInternetArchiveDocument(doc)) {
       try {
         final item = internetArchiveItemFromLibraryPath(doc.path);
         await Navigator.of(context).push(
@@ -1719,7 +1726,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       return;
     }
 
-    if (_isLocalMediaDocument(doc)) {
+    if (mediaEnabled && _isLocalMediaDocument(doc)) {
       try {
         final resolvedPath = await _service.resolveFilePath(doc);
         final isVideo = _isLocalVideoDocument(doc);
@@ -1814,16 +1821,18 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
             icon: Icons.public,
             title: l10n.importFromProjectGutenberg,
           ),
-          sourceOption(
-            value: 'internet_archive',
-            icon: Icons.archive_outlined,
-            title: l10n.importFromInternetArchive,
-          ),
-          sourceOption(
-            value: 'librivox',
-            icon: Icons.headphones,
-            title: l10n.importFromLibriVox,
-          ),
+          if (mediaEnabled) ...[
+            sourceOption(
+              value: 'internet_archive',
+              icon: Icons.archive_outlined,
+              title: l10n.importFromInternetArchive,
+            ),
+            sourceOption(
+              value: 'librivox',
+              icon: Icons.headphones,
+              title: l10n.importFromLibriVox,
+            ),
+          ],
           sourceOption(
             value: 'poetrydb',
             icon: Icons.format_quote,
@@ -1866,7 +1875,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         await _load();
         setState(() {});
       }
-    } else if (source == 'internet_archive') {
+    } else if (mediaEnabled && source == 'internet_archive') {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           settings: const RouteSettings(name: '/internet_archive'),
@@ -1877,7 +1886,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         await _load();
         setState(() {});
       }
-    } else if (source == 'librivox') {
+    } else if (mediaEnabled && source == 'librivox') {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           settings: const RouteSettings(name: '/librivox'),

@@ -173,6 +173,7 @@
   "sonarpadCodeValidMessage": "The Sonarpad code is correct. Settings saved.",
   "sonarpadCodeInvalidTitle": "Invalid code",
   "sonarpadCodeInvalidMessage": "The Sonarpad code is not valid. Check that you copied it without extra spaces.",
+  "readingEditionDescription": "This version of Sonarpad lets you read and edit documents, listen to text using text-to-speech and browse the news. It excludes the Media section and the LibriVox and Internet Archive audio catalogs.",
   "infoDescription": "Sonarpad is a simple app with many features. Designed to be accessible with VoiceOver for blind and visually impaired people, it lets you listen to news, search for and subscribe to podcasts, import Wikipedia articles, add documents to your library, save them and edit them. Sonarpad is constantly updated, and every feature is designed to make everyday life easier.",
   "infoAuthor": "Author: Ambrogio Riili",
   "donationsIntro": "Sonarpad was initially created to meet personal needs, but over time it has grown into a broader app. Its development requires constant work: improving features, fixing bugs, exploring new ideas, and carefully testing every function.\n\nIf you find Sonarpad useful and want to support its development, you can make a donation.",

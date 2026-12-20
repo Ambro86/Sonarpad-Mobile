@@ -1,12 +1,15 @@
 import Flutter
 import UIKit
 import MediaPlayer
+#if !SONARPAD_NO_MEDIA
 import ShazamKit
+#endif
 import AVKit
 import AVFoundation
 import PhotosUI
 import MobileCoreServices
 
+#if !SONARPAD_NO_MEDIA
 @available(iOS 15.0, *)
 private final class RadioSongMatcher: NSObject, FlutterPlugin, SHSessionDelegate {
   private var session: SHSession?
@@ -96,6 +99,7 @@ private class AirPlayPickerFactory: NSObject, FlutterPlatformViewFactory {
   }
 }
 
+#endif
 // Read-only, short-lived focus trace. Never exports labels, values or identifiers.
 class SonarpadTravelFocusPlugin: NSObject, FlutterPlugin {
   private var observer: NSObjectProtocol?
@@ -161,6 +165,7 @@ class SonarpadTravelFocusPlugin: NSObject, FlutterPlugin {
   deinit { if let observer = observer { NotificationCenter.default.removeObserver(observer) } }
 }
 
+#if !SONARPAD_NO_MEDIA
 // The recorder owns the playAndRecord session while the backing track plays.
 final class SonarpadPodcastMonitor: NSObject, FlutterPlugin {
   private var player: AVAudioPlayer?
@@ -208,6 +213,7 @@ final class SonarpadPodcastMonitor: NSObject, FlutterPlugin {
   }
 }
 
+#endif
 class SonarpadTTSPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
   private var eventSink: FlutterEventSink?
 
@@ -538,15 +544,19 @@ class SonarpadPhotoLibraryImportPlugin: NSObject, FlutterPlugin, PHPickerViewCon
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+#if !SONARPAD_NO_MEDIA
     engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadAirPlay")?.register(AirPlayPickerFactory(), withId: "sonarpad/airplay")
     if #available(iOS 15.0, *), let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RadioSongMatcher") {
       RadioSongMatcher.register(with: registrar)
     }
+#endif
     SonarpadDropboxAuth.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadDropboxAuth")!)
     SonarpadTravelFocusPlugin.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadTravelFocusPlugin")!)
     SonarpadTTSPlugin.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadTTSPlugin")!)
+#if !SONARPAD_NO_MEDIA
     SonarpadPodcastMonitor.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadPodcastMonitor")!)
     SonarpadRaiPlayerPlugin.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadRaiPlayerPlugin")!)
+#endif
     SonarpadSharedMediaPlugin.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadSharedMediaPlugin")!)
     if #available(iOS 14.0, *) {
       SonarpadCloudFilePicker.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadCloudFilePicker")!)

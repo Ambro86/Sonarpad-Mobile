@@ -173,6 +173,7 @@
   "sonarpadCodeValidMessage": "O código Sonarpad está correto. Definições guardadas.",
   "sonarpadCodeInvalidTitle": "Código inválido",
   "sonarpadCodeInvalidMessage": "O código Sonarpad não é válido. Verifique se o copiou sem espaços adicionais.",
+  "readingEditionDescription": "Esta versão do Sonarpad permite ler e editar documentos, ouvir textos com síntese de voz e consultar notícias. A secção Multimédia e os catálogos de áudio do LibriVox e do Internet Archive ficam de fora.",
   "infoDescription": "Sonarpad é uma aplicação simples com muitas funções. Pensada para ser acessível com VoiceOver para pessoas cegas ou com deficiência visual, permite ouvir notícias, pesquisar e subscrever podcasts, importar artigos da Wikipédia, adicionar documentos à biblioteca, guardá-los e editá-los. Sonarpad é atualizado constantemente e cada função foi pensada para facilitar a vida diária.",
   "infoAuthor": "Autor: Ambrogio Riili",
   "donationsIntro": "Sonarpad foi criado inicialmente para responder a necessidades pessoais, mas com o tempo tornou-se uma aplicação mais completa. O seu desenvolvimento exige trabalho constante: melhorar funções, corrigir erros, explorar novas ideias e testar cuidadosamente cada função.\n\nSe o Sonarpad lhe for útil e quiser apoiar o seu desenvolvimento, pode fazer um donativo.",

@@ -530,6 +530,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Codul Sonarpad nu este valid. Verifică dacă l-ai copiat fără spații suplimentare.';
 
   @override
+  String get readingEditionDescription =>
+      'Această versiune Sonarpad permite citirea și editarea documentelor, ascultarea textelor prin sinteză vocală și consultarea știrilor. Secțiunea Media și cataloagele audio LibriVox și Internet Archive nu sunt incluse.';
+
+  @override
   String get infoDescription =>
       'Sonarpad este o aplicație simplă, cu multe funcții. Concepută pentru a fi accesibilă cu VoiceOver persoanelor nevăzătoare și cu deficiențe de vedere, îți permite să asculți știri, să cauți și să urmărești podcasturi, să imporți articole Wikipedia, să adaugi documente în bibliotecă, să le salvezi și să le editezi. Sonarpad este actualizat constant, iar fiecare funcție este gândită pentru a face viața de zi cu zi mai ușoară.';
 

@@ -525,6 +525,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sonarpad kodu geçerli değil. Kodu fazladan boşluk bırakmadan kopyaladığınızdan emin olun.';
 
   @override
+  String get readingEditionDescription =>
+      'Sonarpad’in bu sürümünde belgeleri okuyup düzenleyebilir, metinleri sesli dinleyebilir ve haberlere göz atabilirsiniz. Medya bölümü ile LibriVox ve Internet Archive ses katalogları bu sürüme dahil değildir.';
+
+  @override
   String get infoDescription =>
       'Sonarpad, birçok özellik sunan, kullanımı kolay bir uygulamadır. Görme engelli ve az gören kişilerin VoiceOver ile erişebilmesi için tasarlanmıştır. Haberleri dinlemenizi, podcast aramanızı ve podcastlere abone olmanızı, Vikipedi maddelerini içe aktarmanızı, kitaplığınıza belge eklemenizi, belgeleri kaydetmenizi ve düzenlemenizi sağlar. Sonarpad sürekli güncellenir ve her özelliği günlük yaşamı kolaylaştırmak için tasarlanır.';
 

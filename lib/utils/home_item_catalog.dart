@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/travel_strings.dart';
 import '../services/home_customization_service.dart';
@@ -62,6 +63,7 @@ Set<String> availableHomeItemIds({
     }
   }
 
+  if (!mediaEnabled) ids.removeAll(HomeItemIds.mediaOrder);
   return ids;
 }
 

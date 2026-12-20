@@ -1,3 +1,5 @@
+import '../media_build.dart';
+import '../l10n/app_localizations_lookup.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -88,6 +90,9 @@ class ChangelogEntry {
     bool includeItalianExtras = false,
     TargetPlatform? platform,
   }) {
+    if (!mediaEnabled && version == '0.5.6') {
+      return [lookupSupportedAppLocalizations(languageCode).readingEditionDescription];
+    }
     final baseChanges = changesByLanguage[languageCode] ??
         changesByLanguage['en'] ??
         changesByLanguage['it'] ??
@@ -119,7 +124,7 @@ class ChangelogService {
 
   Future<bool> hasSonarpadExtraAccess() async {
     final code = (await AppSettingsService().getTvSecretCode()).trim();
-    if (code.isEmpty) return false;
+    if (!mediaEnabled || code.isEmpty) return false;
     return TvService().isSecretCodeValid(code) ||
         RaiPlayService().isSecretCodeValid(code) ||
         RaiPlaySoundService().isSecretCodeValid(code);

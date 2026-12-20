@@ -527,6 +527,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Wpisany kod Sonarpad jest nieprawidłowy. Sprawdź, czy został skopiowany bez dodatkowych spacji.';
 
   @override
+  String get readingEditionDescription =>
+      'Ta wersja Sonarpad umożliwia czytanie i edytowanie dokumentów, słuchanie tekstów za pomocą syntezy mowy i przeglądanie wiadomości. Nie zawiera sekcji Media ani katalogów audio LibriVox i Internet Archive.';
+
+  @override
   String get infoDescription =>
       'Sonarpad to prosta aplikacja, ale bogata w funkcje. Została zaprojektowana tak, aby była dostępna z VoiceOver dla osób niewidomych i słabowidzących: pozwala słuchać wiadomości, wyszukiwać podcasty i subskrybować je, importować artykuły z Wikipedii, dodawać dokumenty do biblioteki, zapisywać je i edytować. Sonarpad jest stale aktualizowany, a każda funkcja ma ułatwiać codzienne życie.';
 

@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import 'podcast_bookmarks_screen.dart';
 import '../tts/gemini_tts_bridge.dart';
 import 'gemini_tts_key_navigation.dart';
@@ -345,8 +346,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         await _settings.loadDocumentSliderStepPercent();
     final documentReadingSleepTimerMinutes =
         await _settings.loadDocumentReadingSleepTimerMinutes();
-    await _podcastCache.cleanAutomatically();
-    final podcastCacheBytes = await _podcastCache.cacheSizeBytes();
+    if (mediaEnabled) await _podcastCache.cleanAutomatically();
+    final podcastCacheBytes = mediaEnabled ? await _podcastCache.cacheSizeBytes() : 0;
     final edgeVoices = await AppSettingsService.loadEdgeVoices();
     final edgeLanguages = AppSettingsService.languagesForVoices(edgeVoices);
     final normalizedLanguage = AppSettingsService.normalizedTtsLanguageCodeFor(
@@ -520,7 +521,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       'systemVoice=$_systemTtsVoice savedSystemVoice=$_savedSystemTtsVoice',
     );
 
-    if (codeChanged && rawCode.isNotEmpty) {
+    if (mediaEnabled && codeChanged && rawCode.isNotEmpty) {
       try {
         await AudiodescriptionService().fetchRecentCatalog(rawCode);
       } catch (e) {
@@ -1119,7 +1120,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       RecordingFeatureAccess.canAccessOnlineMedia(_extraFeaturesUnlocked);
 
   Future<void> _openSonarTubePlayerActionsSettings() async {
-    if (!_canAccessOnlineMedia) return;
+    if (!mediaEnabled || !_canAccessOnlineMedia) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         settings: const RouteSettings(
@@ -1444,7 +1445,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _documentSliderStepAt(_documentSliderStepOptionIndex - 1),
             ),
           ),
-          AccessibleListRow(
+          if (mediaEnabled) AccessibleListRow(
             id: 'video_portrait',
             title: l10n.settingsVideoLandscapeFullscreen,
             subtitle: _canAccessOnlineMedia
@@ -1456,9 +1457,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           AccessibleListRow(id: 'hide_calendar_saints', title: l10n.settingsHideCalendarSaints,
             kind: 'toggle', toggleValue: _hideCalendarSaints, valueLabel: toggleLabel(_hideCalendarSaints)),
-          AccessibleListRow(id: 'show_chromecast', title: l10n.settingsShowCast,
+          if (mediaEnabled) AccessibleListRow(id: 'show_chromecast', title: l10n.settingsShowCast,
             kind: 'toggle', toggleValue: _showCast, valueLabel: toggleLabel(_showCast)),
-          AccessibleListRow(
+          if (mediaEnabled) AccessibleListRow(
             id: 'media_speed_control',
             title: l10n.settingsMediaSpeedControl,
             subtitle: _canAccessOnlineMedia
@@ -1946,7 +1947,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final showItalianOnlySettings = _appLanguage == 'it' &&
+    final showItalianOnlySettings = mediaEnabled && _appLanguage == 'it' &&
         Localizations.localeOf(context).languageCode == 'it';
     return PopScope(
       canPop: false,
@@ -2474,7 +2475,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ],
                     ),
-                    SwitchListTile(
+                    if (mediaEnabled) SwitchListTile(
                       key: const ValueKey('settings-display-video-in-portrait'),
                       title: Text(l10n.settingsVideoLandscapeFullscreen),
                       subtitle: Text(
@@ -2492,10 +2493,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     SwitchListTile(key: const ValueKey('settings-hide-calendar-saints'),
                       title: Text(l10n.settingsHideCalendarSaints), value: _hideCalendarSaints,
                       onChanged: (value) => setState(() => _hideCalendarSaints = value)),
-                    SwitchListTile(key: const ValueKey('settings-chromecast'),
+                    if (mediaEnabled) SwitchListTile(key: const ValueKey('settings-chromecast'),
                       title: Text(l10n.settingsShowCast), value: _showCast,
                       onChanged: (value) => setState(() => _showCast = value)),
-                    SwitchListTile(
+                    if (mediaEnabled) SwitchListTile(
                       key: const ValueKey('settings-media-speed-control'),
                       title: Text(l10n.settingsMediaSpeedControl),
                       subtitle: Text(

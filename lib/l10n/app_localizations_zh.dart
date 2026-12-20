@@ -505,6 +505,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sonarpadCodeInvalidMessage => 'Sonarpad 代码无效。请确认复制时没有多余的空格。';
 
   @override
+  String get readingEditionDescription =>
+      '此版本的 Sonarpad 可用于阅读和编辑文档、使用语音合成朗读文本以及浏览新闻。不包含媒体版块以及 LibriVox 和 Internet Archive 音频目录。';
+
+  @override
   String get infoDescription =>
       'Sonarpad 是一款简单但功能丰富的应用。它专为盲人和视障人士使用 VoiceOver 进行无障碍操作而设计，可用于收听新闻、搜索并订阅播客、导入维基百科文章、将文档添加到资料库并进行保存和编辑。Sonarpad 会持续更新，每项功能都旨在让日常生活更轻松。';
 
@@ -6640,6 +6644,10 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get sonarpadCodeInvalidMessage => 'Sonarpad 代码无效。请确认复制时没有多余的空格。';
+
+  @override
+  String get readingEditionDescription =>
+      '此版本的 Sonarpad 可用于阅读和编辑文档、使用语音合成朗读文本以及浏览新闻。不包含媒体版块以及 LibriVox 和 Internet Archive 音频目录。';
 
   @override
   String get infoDescription =>

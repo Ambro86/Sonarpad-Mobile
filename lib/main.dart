@@ -5,6 +5,7 @@ import 'widgets/activation_link_dialog.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
+import 'media_build.dart';
 
 import 'widgets/shared_video_action_dialog.dart';
 
@@ -159,7 +160,9 @@ Future<void> main() async {
   configureAccessibleRendererRuntime(
     useFlutterOnIos: useFlutterRendererOnIos,
   );
-  MediaKit.ensureInitialized();
+  if (mediaEnabled) {
+    MediaKit.ensureInitialized();
+  }
   await AppLogger.cleanupVisibleDebugArtifacts();
   await AppLogger.log(
     'Sonarpad bootstrap start platform=${Platform.operatingSystem} '
@@ -167,7 +170,9 @@ Future<void> main() async {
     'developerMode=$developerModeEnabled '
     'accessibleRenderer=$effectiveAccessibleRendererMode',
   );
-  unawaited(ActivationLinkService.logContext('startup'));
+  if (mediaEnabled) {
+    unawaited(ActivationLinkService.logContext('startup'));
+  }
   await AppCacheService.cleanupAtStartup();
   tz_data.initializeTimeZones();
   await AppLogger.log('Sonarpad bootstrap timezone data initialized');
@@ -255,7 +260,9 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    GlobalRecordingService.instance.onScheduledRecordingStarted = _announceScheduledRecording;
+    if (mediaEnabled) {
+      GlobalRecordingService.instance.onScheduledRecordingStarted = _announceScheduledRecording;
+    }
     _startCloudSync();
     unawaited(AppLogger.log('SonarpadApp initState'));
     _initAppLinks();
@@ -282,7 +289,9 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
   }
 
   Future<void> _loadStartupSettings() async {
-    final restoreRecording = GlobalRecordingService.instance.restoreSchedule();
+    final restoreRecording = mediaEnabled
+        ? GlobalRecordingService.instance.restoreSchedule()
+        : null;
     final settings = AppSettingsService();
     final lang = await settings.loadAppLanguage();
     final themeMode = await settings.loadThemeMode();
@@ -349,7 +358,7 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
         if (uri == null) return;
         // iOS supplies a coordinated local copy via shared_media. Opening
         // the original URL as well can race the copy or import it twice.
-        if (ActivationLinkService.recognizes(uri) ||
+        if ((mediaEnabled && ActivationLinkService.recognizes(uri)) ||
             (uri.scheme == 'file' && !Platform.isIOS)) {
           _handleIncomingFile(uri);
         }
@@ -377,7 +386,7 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
   }
 
   void _handleIncomingFile(Uri uri) {
-    if (ActivationLinkService.recognizes(uri)) {
+    if (mediaEnabled && ActivationLinkService.recognizes(uri)) {
       unawaited(ActivationLinkService.logContext('link_received'));
     }
     if (!_seenSharedUris.add(uri)) return;
@@ -396,7 +405,7 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
       while (mounted && _pendingSharedUris.isNotEmpty) {
         final uri = _pendingSharedUris.removeFirst();
         try {
-          if (ActivationLinkService.recognizes(uri)) {
+          if (mediaEnabled && ActivationLinkService.recognizes(uri)) {
             final context = _navigatorKey.currentState?.overlay?.context;
             if (context != null && context.mounted) {
               await showDialog<void>(
@@ -453,7 +462,11 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
       final navigator = _navigatorKey.currentState;
       if (navigator == null || !mounted) return;
 
-      if (isVideo) {
+      if (!mediaEnabled && (isAudio || isVideo)) {
+        _showSharedFileError();
+        return;
+      }
+      if (mediaEnabled && isVideo) {
         final dialogContext = navigator.overlay!.context;
         if (!dialogContext.mounted) return;
         final action = await showSharedVideoActionDialog(
@@ -471,7 +484,7 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
         }
       }
 
-      if (isAudio || isVideo) {
+      if (mediaEnabled && (isAudio || isVideo)) {
         var saving = false;
         var saved = false;
         final episode = PodcastEpisode(
@@ -595,7 +608,9 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    GlobalRecordingService.instance.onScheduledRecordingStarted = null;
+    if (mediaEnabled) {
+      GlobalRecordingService.instance.onScheduledRecordingStarted = null;
+    }
     WidgetsBinding.instance.removeObserver(this);
     _cloudSyncTimer?.cancel();
     _cloudSync.api.close();
@@ -640,38 +655,40 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
       routes: {
         '/documents': (_) => const DocumentsScreen(),
         '/news': (_) => const NewsScreen(),
-        '/cinema': (_) => const OnlineMediaAccess(child: CinemaScreen()),
+        if (mediaEnabled) '/cinema': (_) => const OnlineMediaAccess(child: CinemaScreen()),
         '/meteo': (_) => const WeatherScreen(),
-        '/podcasts': (_) => const OnlineMediaAccess(child: PodcastScreen()),
-        '/sonartube': (_) => const OnlineMediaAccess(child: SonarTubeScreen()),
-        '/dailyemotion': (_) => const DailyEmotionScreen(),
-        '/sonarmusic': (_) => const OnlineMediaAccess(child: SonarMusicScreen()),
-        '/convert_media': (_) => const ConvertMediaScreen(),
-        '/create_ai_audiodescription': (_) => const CreateAiAudiodescriptionScreen(),
-        '/edit_audio_description_project': (_) => const AudioDescriptionProjectEditorScreen(),
-        '/media_cutter': (_) => const MediaCutterScreen(),
-        '/media_join': (_) => const MediaJoinScreen(),
-        '/radio': (_) => const OnlineMediaAccess(child: RadioScreen()),
-        '/radio/recordings': (_) =>
-            const OnlineMediaAccess(child: RadioRecordingsScreen()),
-        '/tv': (context) => italianOnlyRoute(context, const TvScreen()),
-        '/tv/recordings': (context) =>
-            italianOnlyRoute(context, const TvRecordingsScreen()),
-        '/raiplaysound': (context) =>
-            italianOnlyRoute(context, const RaiPlaySoundScreen()),
-        '/raiplay': (context) =>
-            italianOnlyRoute(context, const RaiPlayScreen()),
-        '/la7play': (context) =>
-            italianOnlyRoute(context, const La7PlayScreen()),
+        if (mediaEnabled) ...{
+          '/podcasts': (_) => const OnlineMediaAccess(child: PodcastScreen()),
+          '/sonartube': (_) => const OnlineMediaAccess(child: SonarTubeScreen()),
+          '/dailyemotion': (_) => const DailyEmotionScreen(),
+          '/sonarmusic': (_) => const OnlineMediaAccess(child: SonarMusicScreen()),
+          '/convert_media': (_) => const ConvertMediaScreen(),
+          '/create_ai_audiodescription': (_) => const CreateAiAudiodescriptionScreen(),
+          '/edit_audio_description_project': (_) => const AudioDescriptionProjectEditorScreen(),
+          '/media_cutter': (_) => const MediaCutterScreen(),
+          '/media_join': (_) => const MediaJoinScreen(),
+          '/radio': (_) => const OnlineMediaAccess(child: RadioScreen()),
+          '/radio/recordings': (_) =>
+              const OnlineMediaAccess(child: RadioRecordingsScreen()),
+          '/tv': (context) => italianOnlyRoute(context, const TvScreen()),
+          '/tv/recordings': (context) =>
+              italianOnlyRoute(context, const TvRecordingsScreen()),
+          '/raiplaysound': (context) =>
+              italianOnlyRoute(context, const RaiPlaySoundScreen()),
+          '/raiplay': (context) =>
+              italianOnlyRoute(context, const RaiPlayScreen()),
+          '/la7play': (context) =>
+              italianOnlyRoute(context, const La7PlayScreen()),
+        },
         '/wikipedia': (_) => const WikipediaScreen(),
         '/translator': (_) => const TranslatorScreen(),
           '/online-dictionary': (_) => const OnlineDictionaryScreen(),
-          '/podcast-recorder': (_) => const PodcastRecorderScreen(),
+          if (mediaEnabled) '/podcast-recorder': (_) => const PodcastRecorderScreen(),
         '/treccani': (context) =>
             italianOnlyRoute(context, const TreccaniScreen()),
         '/gutenberg': (_) => const GutenbergScreen(),
-        '/internet_archive': (_) => const InternetArchiveScreen(),
-        '/librivox': (_) => const LibrivoxScreen(),
+        if (mediaEnabled) '/internet_archive': (_) => const InternetArchiveScreen(),
+        if (mediaEnabled) '/librivox': (_) => const LibrivoxScreen(),
         '/poetrydb': (_) => const PoetryDbScreen(),
         '/bdciechi': (context) =>
             italianOnlyRoute(context, const BdCiechiLoginScreen()),
@@ -685,12 +702,14 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
         '/route': (_) => const RouteScreen(),
         '/travel': (_) => const TravelScreen(),
         '/concerts': (_) => const ConcertSearchScreen(),
-        '/audiodescriptions': (context) =>
-            italianOnlyRoute(context, const AudiodescriptionRecentScreen()),
-        '/sonarpad_audiodescriptions': (context) => italianOnlyRoute(
-              context,
-              const SonarpadAudiodescriptionsScreen(),
-            ),
+        if (mediaEnabled) ...{
+          '/audiodescriptions': (context) =>
+              italianOnlyRoute(context, const AudiodescriptionRecentScreen()),
+          '/sonarpad_audiodescriptions': (context) => italianOnlyRoute(
+                context,
+                const SonarpadAudiodescriptionsScreen(),
+              ),
+        },
         '/info': (_) => const InfoScreen(),
         '/calendar': (_) => const CalendarScreen(),
         '/voice_dictionary': (_) => const VoiceDictionaryScreen(),
