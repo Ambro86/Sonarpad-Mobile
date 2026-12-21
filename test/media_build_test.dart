@@ -1,8 +1,16 @@
+import 'dart:io';
+
+// ignore: depend_on_referenced_packages
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'document_zip_import_test.dart' show ZipPaths;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
 import 'package:sonarpad_mobile_starter/main.dart';
+import 'package:sonarpad_mobile_starter/models/podcast.dart';
+import 'package:sonarpad_mobile_starter/screens/podcast_bookmarks_screen.dart';
+import 'package:sonarpad_mobile_starter/screens/podcast_episode_player_screen.dart';
 import 'package:sonarpad_mobile_starter/media_build.dart';
 import 'package:sonarpad_mobile_starter/models/document_item.dart';
 import 'package:sonarpad_mobile_starter/screens/documents_screen.dart';
@@ -12,8 +20,137 @@ import 'package:sonarpad_mobile_starter/services/recording_feature_access.dart';
 import 'package:sonarpad_mobile_starter/utils/home_item_catalog.dart';
 import 'package:sonarpad_mobile_starter/widgets/universal_accessible_view.dart';
 
+Future<void> prepareLocalFiles(WidgetTester tester) async {
+  final original = PathProviderPlatform.instance;
+  final root = await tester.runAsync(
+    () => Directory.systemTemp.createTemp('local-media-'),
+  );
+  PathProviderPlatform.instance = ZipPaths(root!.path);
+  addTearDown(() async {
+    PathProviderPlatform.instance = original;
+    await root.delete(recursive: true);
+  });
+  await tester.runAsync(() async {
+    for (final name in ['song.mp3', 'sample.mp3', 'sample.mp4']) {
+      await File('${root.path}/$name').create();
+    }
+  });
+}
+
+Future<void> loadRows(WidgetTester tester) async {
+  for (var i = 0; i < 100; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    final views = tester.widgetList<UniversalAccessibleList>(
+      find.byType(UniversalAccessibleList),
+    );
+    if (views.any(
+      (view) => view.sections
+          .expand((section) => section.rows)
+          .every((row) => row.id != 'documents_status'),
+    )) {
+      return;
+    }
+  }
+  fail('Library did not load');
+}
+
 void main() {
   final ios = TargetPlatformVariant({TargetPlatform.iOS});
+
+  test('Personal player checks every file, including folder tracks', () {
+    const file = PodcastEpisode(
+      title: 'one',
+      description: '',
+      audioUrl: 'file:///one.mp3',
+    );
+    const remote = PodcastEpisode(
+      title: 'two',
+      description: '',
+      audioUrl: 'https://example.org/two.mp3',
+    );
+    const mixed = PodcastEpisode(
+      title: 'video',
+      description: '',
+      audioUrl: 'file:///one.mp4',
+      videoUrl: 'https://example.org/video.mp4',
+    );
+    expect(
+      const PodcastEpisodePlayerScreen(
+        episode: file,
+        localDocument: true,
+      ).supportsBuild,
+      localMediaEnabled,
+    );
+    for (final track in [remote, mixed]) {
+      expect(
+        PodcastEpisodePlayerScreen(
+          episode: track,
+          localDocument: true,
+        ).supportsBuild,
+        mediaEnabled,
+      );
+      expect(
+        PodcastEpisodePlayerScreen(
+          episode: file,
+          localDocument: true,
+          folderTracks: [file, track],
+        ).supportsBuild,
+        mediaEnabled,
+      );
+    }
+  });
+
+  testWidgets(
+    'Only existing local media bookmarks accompany documents in the local edition',
+    (tester) async {
+      await prepareLocalFiles(tester);
+      configureAccessibleRendererRuntime(useFlutterOnIos: true);
+      addTearDown(
+        () => configureAccessibleRendererRuntime(useFlutterOnIos: false),
+      );
+      SharedPreferences.setMockInitialValues({
+        'document_library_v1': DocumentItem.listToJsonString([
+          DocumentItem(
+            id: 'song',
+            name: 'song.mp3',
+            path: 'song.mp3',
+            extension: 'mp3',
+            addedAt: DateTime(2026),
+          ),
+        ]),
+        'bookmark_document_media:song': 42,
+        'bookmark_document_media:missing': 5,
+        'bookmark_sonartube:remote': 20,
+      });
+      await tester.pumpWidget(
+        const MaterialApp(
+          locale: Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: PodcastBookmarksScreen(
+            includeDocuments: true,
+            documentsOnly: mediaEnabled || !localMediaEnabled,
+          ),
+        ),
+      );
+      await loadRows(tester);
+      final ids = tester
+          .widget<UniversalAccessibleList>(find.byType(UniversalAccessibleList))
+          .sections
+          .expand((s) => s.rows)
+          .map((r) => r.id);
+      expect(
+        ids.contains('media:document_media:song'),
+        localMediaEnabled && !mediaEnabled,
+      );
+      expect(ids.contains('media:document_media:missing'), isFalse);
+      expect(ids.contains('media:sonartube:remote'), isFalse);
+    },
+    variant: ios,
+  );
   testWidgets('Media availability is fixed at build time even with access', (
     tester,
   ) async {
@@ -32,10 +169,14 @@ void main() {
           HomeItemIds.news,
         ]),
       );
-      expect(
-        ids.intersection(HomeItemIds.mediaOrder.toSet()).isNotEmpty,
-        mediaEnabled,
-      );
+      final media = ids.intersection(HomeItemIds.mediaOrder.toSet());
+      const tools = {
+        HomeItemIds.convertMedia,
+        HomeItemIds.mediaCutter,
+        HomeItemIds.mediaJoin,
+      };
+      expect(media.containsAll(tools), localMediaEnabled);
+      if (!mediaEnabled) expect(media.difference(tools), isEmpty);
       expect(RecordingFeatureAccess.canAccessOnlineMedia(true), mediaEnabled);
       expect(
         RecordingFeatureAccess.canAccessRecordings('it', true),
@@ -47,6 +188,9 @@ void main() {
     await tester.pumpAndSettle();
     final routes = tester.widget<MaterialApp>(find.byType(MaterialApp)).routes!;
     expect(routes.containsKey('/documents'), isTrue);
+    for (final route in ['/media_cutter', '/convert_media', '/media_join']) {
+      expect(routes.containsKey(route), localMediaEnabled, reason: route);
+    }
     for (final route in [
       '/podcasts',
       '/podcast-recorder',
@@ -63,9 +207,6 @@ void main() {
       '/audiodescriptions',
       '/sonarpad_audiodescriptions',
       '/cinema',
-      '/media_cutter',
-      '/convert_media',
-      '/media_join',
       '/create_ai_audiodescription',
       '/edit_audio_description_project',
       '/internet_archive',
@@ -78,16 +219,19 @@ void main() {
   testWidgets(
     'Saved audio catalogs survive edition changes without exposing players',
     (tester) async {
+      await prepareLocalFiles(tester);
       configureAccessibleRendererRuntime(useFlutterOnIos: true);
       addTearDown(
         () => configureAccessibleRendererRuntime(useFlutterOnIos: false),
       );
       final documents = [
-        for (final ext in ['librivox', 'archiveaudio'])
+        for (final ext in ['librivox', 'archiveaudio', 'mp3', 'mp4'])
           DocumentItem(
             id: ext,
             name: ext,
-            path: 'saved:$ext',
+            path: localMediaDocumentExtensions.contains(ext)
+                ? 'sample.$ext'
+                : 'saved:$ext',
             extension: ext,
             addedAt: DateTime(2026),
           ),
@@ -103,13 +247,18 @@ void main() {
           home: DocumentsScreen(),
         ),
       );
-      await tester.pumpAndSettle();
+      await loadRows(tester);
       final rows = tester
           .widget<UniversalAccessibleList>(find.byType(UniversalAccessibleList))
           .sections
           .expand((section) => section.rows);
       for (final doc in documents) {
-        expect(rows.any((r) => r.title == doc.name), mediaEnabled);
+        final local = localMediaDocumentExtensions.contains(doc.extension);
+        expect(
+          rows.any((r) => r.title == doc.name),
+          local ? localMediaEnabled : mediaEnabled,
+          reason: doc.name,
+        );
       }
       final menu = tester.widget<PopupMenuButton<String>>(
         find.byType(PopupMenuButton<String>),
@@ -127,10 +276,12 @@ void main() {
         );
       }
       final library = DocumentLibraryService();
-      await library.load();
+      await tester.runAsync(library.load);
       expect(library.documents.map((doc) => doc.id), [
         'librivox',
         'archiveaudio',
+        'mp3',
+        'mp4',
       ]);
     },
     variant: ios,

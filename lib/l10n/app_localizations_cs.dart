@@ -525,6 +525,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Kód Sonarpadu není platný. Zkontrolujte, zda jste ho zkopírovali bez mezer navíc.';
 
   @override
+  String get localMediaEditionDescription =>
+      'V aplikaci Sonarpad můžete číst a upravovat dokumenty, poslouchat texty a sledovat zprávy. Vlastní zvukové soubory a videa můžete přehrávat, převádět, stříhat a spojovat a v přehrávání pokračovat od záložek.';
+
+  @override
   String get readingEditionDescription =>
       'Tato verze aplikace Sonarpad umožňuje číst a upravovat dokumenty, poslouchat texty pomocí syntézy řeči a procházet zprávy. Neobsahuje sekci Média ani zvukové katalogy LibriVox a Internet Archive.';
 

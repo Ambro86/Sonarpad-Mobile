@@ -526,6 +526,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Код Sonarpad недійсний. Перевірте, чи ви скопіювали його без зайвих пробілів.';
 
   @override
+  String get localMediaEditionDescription =>
+      'У Sonarpad можна читати й редагувати документи, слухати тексти та переглядати новини. Власні аудіо- й відеофайли можна відтворювати, конвертувати, обрізати й об’єднувати, а також відновлювати відтворення із закладок.';
+
+  @override
   String get readingEditionDescription =>
       'У цій версії Sonarpad можна читати й редагувати документи, слухати тексти за допомогою синтезу мовлення та переглядати новини. Розділ «Медіа» й аудіокаталоги LibriVox та Internet Archive не включено.';
 

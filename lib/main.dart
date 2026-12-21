@@ -160,7 +160,7 @@ Future<void> main() async {
   configureAccessibleRendererRuntime(
     useFlutterOnIos: useFlutterRendererOnIos,
   );
-  if (mediaEnabled) {
+  if (localMediaEnabled) {
     MediaKit.ensureInitialized();
   }
   await AppLogger.cleanupVisibleDebugArtifacts();
@@ -462,7 +462,7 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
       final navigator = _navigatorKey.currentState;
       if (navigator == null || !mounted) return;
 
-      if (!mediaEnabled && (isAudio || isVideo)) {
+      if (!localMediaEnabled && (isAudio || isVideo)) {
         _showSharedFileError();
         return;
       }
@@ -484,7 +484,7 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
         }
       }
 
-      if (mediaEnabled && (isAudio || isVideo)) {
+      if (localMediaEnabled && (isAudio || isVideo)) {
         var saving = false;
         var saved = false;
         final episode = PodcastEpisode(
@@ -499,6 +499,7 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
             settings: const RouteSettings(name: '/local_media_player'),
             builder: (playerContext) => PodcastEpisodePlayerScreen(
               episode: episode,
+              localDocument: !mediaEnabled,
               isVideoSupported: isVideo,
               startWithVideo: isVideo,
               extraActions: [
@@ -657,16 +658,18 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
         '/news': (_) => const NewsScreen(),
         if (mediaEnabled) '/cinema': (_) => const OnlineMediaAccess(child: CinemaScreen()),
         '/meteo': (_) => const WeatherScreen(),
+        if (localMediaEnabled) ...{
+          '/convert_media': (_) => const ConvertMediaScreen(),
+          '/media_cutter': (_) => const MediaCutterScreen(),
+          '/media_join': (_) => const MediaJoinScreen(),
+        },
         if (mediaEnabled) ...{
           '/podcasts': (_) => const OnlineMediaAccess(child: PodcastScreen()),
           '/sonartube': (_) => const OnlineMediaAccess(child: SonarTubeScreen()),
           '/dailyemotion': (_) => const DailyEmotionScreen(),
           '/sonarmusic': (_) => const OnlineMediaAccess(child: SonarMusicScreen()),
-          '/convert_media': (_) => const ConvertMediaScreen(),
           '/create_ai_audiodescription': (_) => const CreateAiAudiodescriptionScreen(),
           '/edit_audio_description_project': (_) => const AudioDescriptionProjectEditorScreen(),
-          '/media_cutter': (_) => const MediaCutterScreen(),
-          '/media_join': (_) => const MediaJoinScreen(),
           '/radio': (_) => const OnlineMediaAccess(child: RadioScreen()),
           '/radio/recordings': (_) =>
               const OnlineMediaAccess(child: RadioRecordingsScreen()),

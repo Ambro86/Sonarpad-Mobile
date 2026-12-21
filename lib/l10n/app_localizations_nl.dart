@@ -532,6 +532,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De Sonarpad-code is ongeldig. Controleer of je deze zonder extra spaties hebt gekopieerd.';
 
   @override
+  String get localMediaEditionDescription =>
+      'Met Sonarpad kun je documenten lezen en bewerken, naar teksten luisteren en het nieuws volgen. Je kunt je eigen audio- en videobestanden afspelen, converteren, bijsnijden en samenvoegen en het afspelen hervatten vanaf een bladwijzer.';
+
+  @override
   String get readingEditionDescription =>
       'Met deze versie van Sonarpad kun je documenten lezen en bewerken, teksten laten voorlezen en nieuws lezen. De sectie Media en de audiocatalogi van LibriVox en Internet Archive zijn niet inbegrepen.';
 

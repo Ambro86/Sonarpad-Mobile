@@ -39,7 +39,7 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
   }
 
   Future<void> _load() async {
-    final rows = widget.documentsOnly
+    final rows = !mediaEnabled || widget.documentsOnly
         ? <Map<String, dynamic>>[]
         : (await _service.read())
             .where((r) => r['data']['position_seconds'] > 0)
@@ -72,10 +72,11 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
         }
       }
     }
-    if (widget.includeDocuments && !widget.documentsOnly) {
+    if (localMediaEnabled && widget.includeDocuments && !widget.documentsOnly) {
       final documentTitles = {
         for (final doc in _library.documents)
-          'document_media:${doc.id}': doc.displayName,
+          if (mediaEnabled || localMediaDocumentExtensions.contains(doc.extension.toLowerCase()))
+            'document_media:${doc.id}': doc.displayName,
       };
       final containers = {for (final doc in _library.documents) doc.id: doc};
       final folderBookmarks = await _settings.folderBookmarks(includeDisabled: true);
@@ -83,6 +84,10 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
       final l10n = AppLocalizations.of(context);
       for (final entry in folderBookmarks.entries) {
         final container = containers[entry.key];
+        if (!mediaEnabled &&
+            (container == null || !documentTitles.containsKey(entry.value.mediaId))) {
+          continue;
+        }
         final type = container?.extension.toLowerCase() == 'zip' ? 'ZIP' : l10n.folderTypeLabel;
         final bookmark = entry.value;
         rows.add({
@@ -96,6 +101,7 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
         });
       }
       for (final bookmark in await _settings.mediaBookmarks()) {
+        if (!mediaEnabled && !documentTitles.containsKey(bookmark.id)) continue;
         rows.add({
           'id': 'media:${bookmark.id}',
           'mediaId': bookmark.id,

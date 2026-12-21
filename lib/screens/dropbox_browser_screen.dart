@@ -18,7 +18,7 @@ const Set<String> _dropboxImportExtensions = {
   'rtf',
   'docx',
   'doc',
-  if (mediaEnabled) ...{
+  if (localMediaEnabled) ...{
     'mp4',
     'avi',
     'mov',

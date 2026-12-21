@@ -529,6 +529,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le code Sonarpad n’est pas valide. Vérifiez que vous l’avez copié sans espaces supplémentaires.';
 
   @override
+  String get localMediaEditionDescription =>
+      'Avec Sonarpad, vous pouvez lire et modifier des documents, écouter des textes et consulter les actualités. Vous pouvez lire, convertir, couper et assembler vos fichiers audio et vidéo et reprendre la lecture à partir de signets.';
+
+  @override
   String get readingEditionDescription =>
       'Cette version de Sonarpad permet de lire et de modifier des documents, d’écouter des textes par synthèse vocale et de consulter les actualités. La section Médias et les catalogues audio de LibriVox et d’Internet Archive sont exclus.';
 

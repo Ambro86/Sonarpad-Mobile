@@ -117,7 +117,7 @@ class _InfoScreenState extends State<InfoScreen> {
                     AccessibleListRow(
                       id: 'description',
                       kind: 'text',
-                      title: mediaEnabled ? l10n.infoDescription : l10n.readingEditionDescription,
+                      title: mediaEnabled ? l10n.infoDescription : (localMediaEnabled ? l10n.localMediaEditionDescription : l10n.readingEditionDescription),
                     ),
                     AccessibleListRow(
                       id: 'website',
@@ -197,7 +197,7 @@ class _InfoScreenState extends State<InfoScreen> {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  mediaEnabled ? l10n.infoDescription : l10n.readingEditionDescription,
+                  mediaEnabled ? l10n.infoDescription : (localMediaEnabled ? l10n.localMediaEditionDescription : l10n.readingEditionDescription),
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 16),

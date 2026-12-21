@@ -173,6 +173,7 @@
   "sonarpadCodeValidMessage": "Sonarpad 代码正确。设置已保存。",
   "sonarpadCodeInvalidTitle": "代码无效",
   "sonarpadCodeInvalidMessage": "Sonarpad 代码无效。请确认复制时没有多余的空格。",
+  "localMediaEditionDescription": "使用 Sonarpad，你可以阅读和编辑文档、收听文本并查看新闻。你还可以播放、转换、剪辑和合并自己的音视频文件，并从书签处继续播放。",
   "readingEditionDescription": "此版本的 Sonarpad 可用于阅读和编辑文档、使用语音合成朗读文本以及浏览新闻。不包含媒体版块以及 LibriVox 和 Internet Archive 音频目录。",
   "infoDescription": "Sonarpad 是一款简单但功能丰富的应用。它专为盲人和视障人士使用 VoiceOver 进行无障碍操作而设计，可用于收听新闻、搜索并订阅播客、导入维基百科文章、将文档添加到资料库并进行保存和编辑。Sonarpad 会持续更新，每项功能都旨在让日常生活更轻松。",
   "infoAuthor": "作者：Ambrogio Riili",

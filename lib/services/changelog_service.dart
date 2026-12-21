@@ -91,7 +91,12 @@ class ChangelogEntry {
     TargetPlatform? platform,
   }) {
     if (!mediaEnabled && version == '0.5.6') {
-      return [lookupSupportedAppLocalizations(languageCode).readingEditionDescription];
+      final l10n = lookupSupportedAppLocalizations(languageCode);
+      return [
+        localMediaEnabled
+            ? l10n.localMediaEditionDescription
+            : l10n.readingEditionDescription,
+      ];
     }
     final baseChanges = changesByLanguage[languageCode] ??
         changesByLanguage['en'] ??

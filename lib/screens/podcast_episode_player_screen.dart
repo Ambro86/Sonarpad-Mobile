@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import '../widgets/landscape_video_player.dart';
 import '../services/podcast_bookmarks_service.dart';
 import '../models/chromecast_media.dart';
@@ -109,6 +110,20 @@ class PodcastEpisodePlayerScreen extends StatefulWidget {
   final bool autoNavigateNext;
   final List<PodcastPlayerExtraAction> extraActions;
 
+  // Check every track before handing a folder queue to the native player.
+  bool get supportsBuild {
+    if (mediaEnabled) return true;
+    bool localFile(PodcastEpisode track) {
+      final uri = Uri.tryParse(track.audioUrl);
+      return uri != null && uri.scheme == 'file' && uri.host.isEmpty &&
+          uri.path.startsWith('/') && !track.isLive &&
+          track.videoUrl == null && track.audioTracks.isEmpty;
+    }
+    return localMediaEnabled && localDocument && localFile(episode) &&
+        folderTracks.every(localFile) && refreshEpisode == null &&
+        navigateEpisode == null && previewNextEpisode == null;
+  }
+
   @override
   State<PodcastEpisodePlayerScreen> createState() =>
       _PodcastEpisodePlayerScreenState();
@@ -123,7 +138,10 @@ class _PodcastEpisodePlayerScreenState
   bool _initialPlaybackPositionApplied = false;
   final _androidVideoBackground = AndroidVideoPlaybackService();
   final _settings = AppSettingsService();
-  final _podcastService = PodcastService();
+  late final _podcastService = PodcastService();
+  bool get _hasChapters => mediaEnabled &&
+      (_podcastService.hasChapterSource(_episode) ||
+          (_detectedChapters?.isNotEmpty ?? false));
   StreamSubscription<dynamic>? _mediaEventsSubscription;
   StreamSubscription<void>? _audioCompletionSubscription;
   StreamSubscription<int?>? _nativeQueueIndexSubscription;
@@ -192,7 +210,7 @@ class _PodcastEpisodePlayerScreenState
   bool _recoveringTemporaryStream = false;
   bool _temporaryHlsTimeoutRetried = false;
   int _temporaryPauseGeneration = 0;
-  bool get _isTemporaryYoutubeStream => widget.refreshEpisode != null &&
+  bool get _isTemporaryYoutubeStream => mediaEnabled && widget.refreshEpisode != null &&
       ((_episode.id ?? '').startsWith('sonartube:') ||
        (_episode.id ?? '').startsWith('sonarmusic:') ||
        (_episode.id ?? '').startsWith('cinema_trailer:'));
@@ -244,7 +262,7 @@ class _PodcastEpisodePlayerScreenState
       'resolveAttemptId=${_episode.resolutionDiagnostic?.attempt.id ?? 'unavailable'}';
 
   String _getStableId() {
-    if (widget.speedCategory == MediaPlaybackSpeedCategory.podcasts &&
+    if (mediaEnabled && widget.speedCategory == MediaPlaybackSpeedCategory.podcasts &&
         PodcastBookmarksService.isUrl(_episode.audioUrl)) {
       return PodcastBookmarksService.prefix + _episode.audioUrl.trim();
     }
@@ -358,6 +376,7 @@ class _PodcastEpisodePlayerScreenState
     });
     AppLogger.log('PodcastPlayer: _play set loading=true');
     try {
+      if (!widget.supportsBuild) throw UnsupportedError('Local files only');
       await _loadPlaybackSpeedPreference();
       if (!mounted) return;
       if (widget.isVideoSupported && _isVideoEnabled) {
@@ -396,7 +415,7 @@ class _PodcastEpisodePlayerScreenState
               mixWithOthers: Platform.isAndroid,
             ),
           );
-        } else {
+        } else if (mediaEnabled) {
           _videoController = VideoPlayerController.networkUrl(
             uri,
             videoPlayerOptions: VideoPlayerOptions(
@@ -631,6 +650,7 @@ class _PodcastEpisodePlayerScreenState
   );
 
   Future<void> _openChromecast() async {
+    if (!mediaEnabled) return;
     final media = _castMedia;
     if (media == null || _castRouteOpen || !_loaded || _loading ||
         _changingPlaybackSpeed || _switchingVideoMode) { return; }
@@ -731,7 +751,7 @@ class _PodcastEpisodePlayerScreenState
           folderPosition: widget.initialPlaybackPosition ?? Duration.zero);
       return;
     }
-    if (widget.speedCategory == MediaPlaybackSpeedCategory.podcasts &&
+    if (mediaEnabled && widget.speedCategory == MediaPlaybackSpeedCategory.podcasts &&
         PodcastBookmarksService.isUrl(episode.audioUrl)) {
       final uri = Uri.parse(episode.audioUrl);
       await PodcastBookmarksService().register(episode.audioUrl.trim(), episode.title,
@@ -855,6 +875,7 @@ class _PodcastEpisodePlayerScreenState
   }
 
   Future<bool> _refreshEpisodeAfterPlaybackFailure(Object error) async {
+    if (!mediaEnabled) return false;
     _invalidateNativeQueuedNext();
     final refresh = widget.refreshEpisode;
     if (refresh == null || _refreshingEpisode) return false;
@@ -908,11 +929,11 @@ class _PodcastEpisodePlayerScreenState
   }
 
   bool get _hasNavigablePrevious =>
-      widget.navigateEpisode != null &&
+      mediaEnabled && widget.navigateEpisode != null &&
       (widget.hasPreviousEpisode?.call() ?? false);
 
   bool get _hasNavigableNext =>
-      widget.navigateEpisode != null &&
+      mediaEnabled && widget.navigateEpisode != null &&
       (widget.hasNextEpisode?.call() ?? false);
 
   bool get _canNavigatePrevious =>
@@ -934,6 +955,7 @@ class _PodcastEpisodePlayerScreenState
   /// Screen-locked audio-only SonarTube/Music: queue before the current media
   /// finishes, allowing the native audio engine to continue without Dart.
   Future<void> _prepareNativeQueuedNext() async {
+    if (!mediaEnabled) return;
     final preview = widget.previewNextEpisode;
     if (!mounted || !widget.autoNavigateNext || preview == null ||
         !_loaded || _loading || _isVideoEnabled || _videoController != null ||
@@ -971,6 +993,7 @@ class _PodcastEpisodePlayerScreenState
   }
 
   Future<void> _handleNativeQueuedAdvance(int index) async {
+    if (!mediaEnabled) return;
     final next = _nativeQueuedNext;
     if (!mounted || next == null || index != _nativeQueuedNextIndex ||
         _nativeQueueAdvancing) {
@@ -1239,6 +1262,7 @@ class _PodcastEpisodePlayerScreenState
 
 
   Future<void> _openChapters() async {
+    if (!mediaEnabled) return;
     if (_changingPlaybackSpeed) {
       return;
     }
@@ -1270,6 +1294,7 @@ class _PodcastEpisodePlayerScreenState
   }
 
   Future<void> _detectChapters() async {
+    if (!mediaEnabled) return;
     final chapters = await _podcastService.fetchEpisodeChapters(_episode);
     if (!mounted) return;
     setState(() => _detectedChapters = chapters);
@@ -1878,15 +1903,17 @@ class _PodcastEpisodePlayerScreenState
     final results = await Future.wait<Object>([
       _settings.loadSeekSliderStep(),
       _settings.loadMediaVolume(),
-      _settings.isChromecastButtonEnabled(),
-      RecordingFeatureAccess.isUnlocked(),
+      if (mediaEnabled) _settings.isChromecastButtonEnabled(),
+      if (mediaEnabled) RecordingFeatureAccess.isUnlocked(),
     ]);
     final step = results[0] as int;
     final volume = (results[1] as double).clamp(0.0, 1.0).toDouble();
     if (mounted) {
       setState(() {
-        _showCast = results[2] as bool;
-        _extraFeaturesUnlocked = results[3] as bool;
+        if (mediaEnabled) {
+          _showCast = results[2] as bool;
+          _extraFeaturesUnlocked = results[3] as bool;
+        }
         _seekStep = step;
         _accessibleVolume = volume;
         _accessibleVolumeLoaded = true;
@@ -2128,7 +2155,7 @@ class _PodcastEpisodePlayerScreenState
               contentPadding: EdgeInsets.zero,
               dense: true,
             ),
-            if (_showCastButton) _castButton(l10n),
+            if (mediaEnabled && _showCastButton) _castButton(l10n),
               if (_episode.audioTracks.length > 1) _audioTrackButton(l10n),
             if (_showPlaybackSpeed) _buildPlaybackSpeedSlider(l10n),
             Wrap(
@@ -2326,8 +2353,7 @@ class _PodcastEpisodePlayerScreenState
             kind: 'text',
             title: _error!,
           ),
-        if (_podcastService.hasChapterSource(_episode) ||
-            (_detectedChapters?.isNotEmpty ?? false))
+        if (_hasChapters)
           AccessibleListRow(id: 'chapters', title: l10n.podcastChapters),
         if (widget.isVideoSupported)
           AccessibleListRow(
@@ -2337,7 +2363,7 @@ class _PodcastEpisodePlayerScreenState
             toggleValue: _isVideoEnabled,
             enabled: !_changingPlaybackSpeed && !_loading && !_switchingVideoMode,
           ),
-        if (_showCastButton)
+        if (mediaEnabled && _showCastButton)
           AccessibleListRow(id: 'chromecast', title: l10n.castToDevice,
             kind: 'button', enabled: _loaded && !_loading &&
                 !_switchingVideoMode && !_changingPlaybackSpeed && !_castRouteOpen),
@@ -2612,8 +2638,7 @@ class _PodcastEpisodePlayerScreenState
                   textAlign: TextAlign.center,
                 ),
               ],
-              if (_podcastService.hasChapterSource(_episode) ||
-                  (_detectedChapters?.isNotEmpty ?? false)) ...[
+              if (_hasChapters) ...[
                 const SizedBox(height: 16),
                 Center(
                   child: OutlinedButton.icon(
@@ -2636,7 +2661,7 @@ class _PodcastEpisodePlayerScreenState
                   contentPadding: EdgeInsets.zero,
                 ),
               ],
-              if (_showCastButton) _castButton(l10n),
+              if (mediaEnabled && _showCastButton) _castButton(l10n),
               if (_episode.audioTracks.length > 1) _audioTrackButton(l10n),
               if (_showPlaybackSpeed) ...[
                 const SizedBox(height: 16),

@@ -1116,6 +1116,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ? '${l10n.sonarTubeTitle}, SonarMusic, DailyEmotion, ${l10n.cinemaTitle}'
           : null;
 
+  bool get _showMediaBookmarks =>
+      _canAccessOnlineMedia || (localMediaEnabled && !mediaEnabled);
+
   bool get _canAccessOnlineMedia =>
       RecordingFeatureAccess.canAccessOnlineMedia(_extraFeaturesUnlocked);
 
@@ -1400,7 +1403,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           AccessibleListRow(
             id: 'manage_bookmarks',
-            title: _canAccessOnlineMedia
+            title: _showMediaBookmarks
                 ? l10n.manageAllBookmarks
                 : l10n.manageDocumentBookmarks,
             kind: 'button',
@@ -1445,7 +1448,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _documentSliderStepAt(_documentSliderStepOptionIndex - 1),
             ),
           ),
-          if (mediaEnabled) AccessibleListRow(
+          if (localMediaEnabled) AccessibleListRow(
             id: 'video_portrait',
             title: l10n.settingsVideoLandscapeFullscreen,
             subtitle: _canAccessOnlineMedia
@@ -1459,7 +1462,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             kind: 'toggle', toggleValue: _hideCalendarSaints, valueLabel: toggleLabel(_hideCalendarSaints)),
           if (mediaEnabled) AccessibleListRow(id: 'show_chromecast', title: l10n.settingsShowCast,
             kind: 'toggle', toggleValue: _showCast, valueLabel: toggleLabel(_showCast)),
-          if (mediaEnabled) AccessibleListRow(
+          if (localMediaEnabled) AccessibleListRow(
             id: 'media_speed_control',
             title: l10n.settingsMediaSpeedControl,
             subtitle: _canAccessOnlineMedia
@@ -1682,7 +1685,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => PodcastBookmarksScreen(
         includeDocuments: true,
-        documentsOnly: !_canAccessOnlineMedia,
+        documentsOnly: !_showMediaBookmarks,
       ),
     ));
   }
@@ -2358,7 +2361,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     ListTile(
                       title: Text(
-                        _canAccessOnlineMedia
+                        _showMediaBookmarks
                             ? l10n.manageAllBookmarks
                             : l10n.manageDocumentBookmarks,
                       ),
@@ -2475,7 +2478,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ],
                     ),
-                    if (mediaEnabled) SwitchListTile(
+                    if (localMediaEnabled) SwitchListTile(
                       key: const ValueKey('settings-display-video-in-portrait'),
                       title: Text(l10n.settingsVideoLandscapeFullscreen),
                       subtitle: Text(
@@ -2496,7 +2499,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     if (mediaEnabled) SwitchListTile(key: const ValueKey('settings-chromecast'),
                       title: Text(l10n.settingsShowCast), value: _showCast,
                       onChanged: (value) => setState(() => _showCast = value)),
-                    if (mediaEnabled) SwitchListTile(
+                    if (localMediaEnabled) SwitchListTile(
                       key: const ValueKey('settings-media-speed-control'),
                       title: Text(l10n.settingsMediaSpeedControl),
                       subtitle: Text(

@@ -63,7 +63,16 @@ Set<String> availableHomeItemIds({
     }
   }
 
-  if (!mediaEnabled) ids.removeAll(HomeItemIds.mediaOrder);
+  if (!mediaEnabled) {
+    ids.removeAll(HomeItemIds.mediaOrder);
+    if (localMediaEnabled) {
+      ids.addAll(const [
+        HomeItemIds.convertMedia,
+        HomeItemIds.mediaCutter,
+        HomeItemIds.mediaJoin,
+      ]);
+    }
+  }
   return ids;
 }
 

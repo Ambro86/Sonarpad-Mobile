@@ -10,6 +10,7 @@ jobs:
 
     env:
       SONARPAD_NO_MEDIA: 'true'
+      SONARPAD_LOCAL_MEDIA: 'true'
       APP_NAME: Sonarpad
       BUNDLE_IDENTIFIER: com.ambro86.sonarpad
       IOS_PROFILE_NAME: Sonarpad AppStore
@@ -50,7 +51,7 @@ jobs:
         run: flutter test --exclude-tags golden --dart-define=SONARPAD_ROUTE_CLIENT_TOKEN=${{ secrets.SONARPAD_ROUTE_CLIENT_TOKEN }}
 
       - name: Test signed edition routes and document imports
-        run: flutter test --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" test/media_build_test.dart
+        run: flutter test --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" test/media_build_test.dart
 
       - name: Ensure iOS project exists
         run: |
@@ -261,7 +262,7 @@ jobs:
           set -o pipefail
           attempt=1
           while true; do
-            if flutter build ios --config-only --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" 2>&1 | tee "$RUNNER_TEMP/flutter-config-only.log"; then
+            if flutter build ios --config-only --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" 2>&1 | tee "$RUNNER_TEMP/flutter-config-only.log"; then
               break
             fi
             if ! grep -Eq 'badResponseStatusCode\((429|500|502|503|504)\)|HTTP/[0-9.]+ (429|500|502|503|504)' "$RUNNER_TEMP/flutter-config-only.log"; then
@@ -323,7 +324,7 @@ jobs:
           while true; do
             if flutter build ipa \
               --release \
-              --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" \
+              --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" \
               --build-number=${{ github.run_number }} \
               --dart-define=SONARPAD_ROUTE_CLIENT_TOKEN=${{ secrets.SONARPAD_ROUTE_CLIENT_TOKEN }} \
               --export-options-plist=ios/ExportOptions.plist \

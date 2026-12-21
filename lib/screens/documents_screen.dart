@@ -88,7 +88,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   bool _openingFolderPlayer = false;
 
   bool _canPlayFolder(DocumentItem doc) {
-    if (!mediaEnabled) return false;
+    if (!localMediaEnabled) return false;
     if (doc.isFolder) return _service.folderMedia(doc.id).isNotEmpty;
     if (doc.extension.toLowerCase() != 'zip') return false;
     if (_service.documents.any((item) => item.parentId == doc.id && item.isFolder)) {
@@ -111,14 +111,14 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   }
 
   bool _canResumeFolder(DocumentItem doc) {
-    if (!mediaEnabled) return false;
+    if (!localMediaEnabled) return false;
     final bookmark = _folderBookmarks[doc.id];
     return bookmark != null && _service.folderMedia(doc.id)
         .any((file) => 'document_media:${file.id}' == bookmark.mediaId);
   }
 
   Future<void> _playFolder(DocumentItem doc, {bool resume = false}) async {
-    if (!mediaEnabled || _openingFolderPlayer) return;
+    if (!localMediaEnabled || _openingFolderPlayer) return;
     _openingFolderPlayer = true;
     try {
       if (!doc.isFolder && !await _authorizeDocumentOpen(doc)) return;
@@ -159,7 +159,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
   List<DocumentItem> get _folderDocuments =>
       _service.documents.where((d) => d.parentId == widget.folderId &&
-          (mediaEnabled || (!_isRemoteAudioDocument(d) && !_isLocalMediaDocument(d)))).toList();
+          (mediaEnabled || !_isRemoteAudioDocument(d)) &&
+          (localMediaEnabled || !_isLocalMediaDocument(d))).toList();
 
   Future<void> _search() async {
     final query = _searchController.text.trim();
@@ -273,7 +274,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     'json',
     'zip',
     'rar',
-    if (mediaEnabled) ...[
+    if (localMediaEnabled) ...[
       'mp3',
       'm4a',
       'm4b',
@@ -342,7 +343,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   String _importFromFilesLabel(AppLocalizations l10n) => l10n.documentsImportFromFiles;
 
   Future<void> _addToLibrary() async {
-    if (!mediaEnabled || !_photoImport.isSupported) {
+    if (!localMediaEnabled || !_photoImport.isSupported) {
       await _pickFile();
       return;
     }
@@ -366,7 +367,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       ),
     );
     if (!mounted || source == null) return;
-    if (mediaEnabled && source == 'photos') {
+    if (localMediaEnabled && source == 'photos') {
       await _pickVideosFromPhotos();
     } else {
       await _pickFile();
@@ -1584,7 +1585,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     try {
       if (!await _authorizeDocumentOpen(doc) || !mounted) return;
       final DocumentSplitScreen screen;
-      if (mediaEnabled && _isLocalMediaDocument(doc)) {
+      if (localMediaEnabled && _isLocalMediaDocument(doc)) {
         final info = await MediaJoinService().probe(await _service.resolveFilePath(doc));
         screen = DocumentSplitScreen.media(document: doc, info: info);
       } else {
@@ -1640,7 +1641,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   }
 
   Future<void> _openDocument(DocumentItem doc) async {
-    if (!mediaEnabled && (_isRemoteAudioDocument(doc) || _isLocalMediaDocument(doc))) return;
+    if (!mediaEnabled && _isRemoteAudioDocument(doc)) return;
+    if (!localMediaEnabled && _isLocalMediaDocument(doc)) return;
     if (doc.isFolder) {
       await Navigator.of(context).push(
         MaterialPageRoute(
@@ -1726,7 +1728,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       return;
     }
 
-    if (mediaEnabled && _isLocalMediaDocument(doc)) {
+    if (localMediaEnabled && _isLocalMediaDocument(doc)) {
       try {
         final resolvedPath = await _service.resolveFilePath(doc);
         final isVideo = _isLocalVideoDocument(doc);
