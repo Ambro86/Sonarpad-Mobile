@@ -78,6 +78,13 @@ class _InfoScreenState extends State<InfoScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final description = mediaEnabled
+        ? l10n.infoDescription
+        : podcastsAndCreationEnabled
+            ? '${l10n.localMediaEditionDescription} ${l10n.podcastEditionChanges}'
+            : localMediaEnabled
+                ? l10n.localMediaEditionDescription
+                : l10n.readingEditionDescription;
     return Scaffold(
       appBar: SonarpadAppBar(title: Text(l10n.info)),
       body: FutureBuilder<PackageInfo>(
@@ -117,7 +124,7 @@ class _InfoScreenState extends State<InfoScreen> {
                     AccessibleListRow(
                       id: 'description',
                       kind: 'text',
-                      title: mediaEnabled ? l10n.infoDescription : (localMediaEnabled ? l10n.localMediaEditionDescription : l10n.readingEditionDescription),
+                      title: description,
                     ),
                     AccessibleListRow(
                       id: 'website',
@@ -197,7 +204,7 @@ class _InfoScreenState extends State<InfoScreen> {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  mediaEnabled ? l10n.infoDescription : (localMediaEnabled ? l10n.localMediaEditionDescription : l10n.readingEditionDescription),
+                  description,
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 16),

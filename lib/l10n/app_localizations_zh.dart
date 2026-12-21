@@ -505,6 +505,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sonarpadCodeInvalidMessage => 'Sonarpad 代码无效。请确认复制时没有多余的空格。';
 
   @override
+  String get podcastEditionChanges =>
+      '为自己的视频生成 AI 口述影像，使用 TMDB 识别角色，并通过麦克风录制播客。你可以在 Apple Podcasts 和 Spreaker 上搜索播客，在线播放单集，无需将其保存到设备。';
+
+  @override
   String get localMediaEditionDescription =>
       '使用 Sonarpad，你可以阅读和编辑文档、收听文本并查看新闻。你还可以播放、转换、剪辑和合并自己的音视频文件，并从书签处继续播放。';
 
@@ -6648,6 +6652,10 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get sonarpadCodeInvalidMessage => 'Sonarpad 代码无效。请确认复制时没有多余的空格。';
+
+  @override
+  String get podcastEditionChanges =>
+      '为自己的视频生成 AI 口述影像，使用 TMDB 识别角色，并通过麦克风录制播客。你可以在 Apple Podcasts 和 Spreaker 上搜索播客，在线播放单集，无需将其保存到设备。';
 
   @override
   String get localMediaEditionDescription =>

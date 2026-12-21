@@ -525,6 +525,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Kód Sonarpadu není platný. Zkontrolujte, zda jste ho zkopírovali bez mezer navíc.';
 
   @override
+  String get podcastEditionChanges =>
+      'Vytvářejte audiopopisy vlastních videí pomocí AI, identifikujte postavy pomocí TMDB a nahrávejte podcasty mikrofonem. Vyhledávejte podcasty na Apple Podcasts a Spreakeru a poslouchejte je online bez uložení do zařízení.';
+
+  @override
   String get localMediaEditionDescription =>
       'V aplikaci Sonarpad můžete číst a upravovat dokumenty, poslouchat texty a sledovat zprávy. Vlastní zvukové soubory a videa můžete přehrávat, převádět, stříhat a spojovat a v přehrávání pokračovat od záložek.';
 

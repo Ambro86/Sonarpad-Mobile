@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import '../services/tmdb_character_service.dart';
 import '../services/tmdb_character_strings.dart';
 import '../tts/gemini_tts_bridge.dart';
@@ -137,7 +138,7 @@ class _CreateAiAudiodescriptionScreenState
         AudioDescriptionMixPreviewController();
     _mixPreview.addListener(_mixPreviewChanged);
     final initialSourcePath = widget.initialSourcePath?.trim() ?? '';
-    if (initialSourcePath.isNotEmpty) {
+    if (initialSourcePath.isNotEmpty && (mediaEnabled || p.isAbsolute(initialSourcePath))) {
       _sourcePath = initialSourcePath;
     }
     unawaited(_load());
@@ -503,6 +504,7 @@ class _CreateAiAudiodescriptionScreenState
 
   Future<void> _setSelectedSourcePath(String? path) async {
     if (path == null || path.trim().isEmpty || !mounted) return;
+    if (!mediaEnabled && !p.isAbsolute(path)) return;
     setState(() {
       _sourcePath = path;
       _audioStreamIndex = null;

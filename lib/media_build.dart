@@ -4,3 +4,8 @@ const mediaEnabled = !bool.fromEnvironment('SONARPAD_NO_MEDIA');
 /// The signed edition can restore personal files without enabling online media.
 const localMediaEnabled =
     mediaEnabled || bool.fromEnvironment('SONARPAD_LOCAL_MEDIA');
+
+/// Signed iOS adds podcast listening and personal creation tools separately
+/// from the full edition's streaming, recording and download integrations.
+const podcastsAndCreationEnabled = mediaEnabled ||
+    (localMediaEnabled && bool.fromEnvironment('SONARPAD_PODCASTS_AND_CREATION'));

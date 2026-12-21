@@ -530,6 +530,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El código Sonarpad no es válido. Comprueba que lo hayas copiado sin espacios adicionales.';
 
   @override
+  String get podcastEditionChanges =>
+      'Crea audiodescripciones con IA para tus vídeos, identifica personajes con TMDB y graba podcasts con el micrófono. Busca podcasts en Apple Podcasts y Spreaker y escucha los episodios en línea sin guardarlos en el dispositivo.';
+
+  @override
   String get localMediaEditionDescription =>
       'Con Sonarpad puedes leer y editar documentos, escuchar textos y consultar las noticias. Puedes reproducir, convertir, recortar y unir tus archivos de audio y vídeo y reanudar la reproducción desde los marcadores.';
 

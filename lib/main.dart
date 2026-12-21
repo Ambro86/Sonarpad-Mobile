@@ -466,7 +466,7 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
         _showSharedFileError();
         return;
       }
-      if (mediaEnabled && isVideo) {
+      if (podcastsAndCreationEnabled && isVideo) {
         final dialogContext = navigator.overlay!.context;
         if (!dialogContext.mounted) return;
         final action = await showSharedVideoActionDialog(
@@ -663,13 +663,18 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
           '/media_cutter': (_) => const MediaCutterScreen(),
           '/media_join': (_) => const MediaJoinScreen(),
         },
+        if (podcastsAndCreationEnabled) ...{
+          '/podcasts': (_) => mediaEnabled
+              ? const OnlineMediaAccess(child: PodcastScreen())
+              : const PodcastScreen(),
+          '/podcast-recorder': (_) => const PodcastRecorderScreen(),
+          '/create_ai_audiodescription': (_) => const CreateAiAudiodescriptionScreen(),
+          '/edit_audio_description_project': (_) => const AudioDescriptionProjectEditorScreen(),
+        },
         if (mediaEnabled) ...{
-          '/podcasts': (_) => const OnlineMediaAccess(child: PodcastScreen()),
           '/sonartube': (_) => const OnlineMediaAccess(child: SonarTubeScreen()),
           '/dailyemotion': (_) => const DailyEmotionScreen(),
           '/sonarmusic': (_) => const OnlineMediaAccess(child: SonarMusicScreen()),
-          '/create_ai_audiodescription': (_) => const CreateAiAudiodescriptionScreen(),
-          '/edit_audio_description_project': (_) => const AudioDescriptionProjectEditorScreen(),
           '/radio': (_) => const OnlineMediaAccess(child: RadioScreen()),
           '/radio/recordings': (_) =>
               const OnlineMediaAccess(child: RadioRecordingsScreen()),
@@ -686,7 +691,6 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
         '/wikipedia': (_) => const WikipediaScreen(),
         '/translator': (_) => const TranslatorScreen(),
           '/online-dictionary': (_) => const OnlineDictionaryScreen(),
-          if (mediaEnabled) '/podcast-recorder': (_) => const PodcastRecorderScreen(),
         '/treccani': (context) =>
             italianOnlyRoute(context, const TreccaniScreen()),
         '/gutenberg': (_) => const GutenbergScreen(),

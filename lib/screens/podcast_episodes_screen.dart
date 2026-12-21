@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import 'dart:async';
 import 'package:flutter/semantics.dart';
 import '../services/recording_feature_access.dart';
@@ -18,20 +19,22 @@ import 'media_cutter_screen.dart';
 import '../widgets/universal_accessible_view.dart';
 
 mixin _PodcastPreservation<T extends StatefulWidget> on State<T> {
-  bool _canPreserve = false;
+  bool _unlocked = false;
+  bool get _canPreserve => mediaEnabled && _unlocked;
 
   @override
   void initState() {
     super.initState();
-    _loadPreservationAccess();
+    if (mediaEnabled) _loadPreservationAccess();
   }
 
   Future<void> _loadPreservationAccess() async {
     final unlocked = await RecordingFeatureAccess.isUnlocked();
-    if (mounted) setState(() => _canPreserve = unlocked);
+    if (mounted) setState(() => _unlocked = unlocked);
   }
 
   Future<void> _preserveEpisode(PodcastEpisode episode) async {
+    if (!mediaEnabled) return;
     if (!await RecordingFeatureAccess.isUnlocked() || !mounted) return;
     final path = Uri.tryParse(episode.audioUrl)?.path.toLowerCase() ?? '';
     final extension =

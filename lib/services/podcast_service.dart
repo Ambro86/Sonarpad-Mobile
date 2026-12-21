@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import 'collection_storage.dart';
 import 'cloud_sync_deletions.dart';
 import 'dart:convert';
@@ -18,6 +19,9 @@ typedef EmbeddedPodcastChapterLoader =
     Future<List<PodcastChapter>> Function(String mediaUrl);
 
 class PodcastService {
+  static bool supportsFeed(String url) => mediaEnabled ||
+      (podcastsAndCreationEnabled && !url.toLowerCase().contains('raiplaysound.it'));
+
   String _getPlayedEpisodesKey(String feedUrl) =>
       'sonarpad_played_episodes_$feedUrl';
 
@@ -363,7 +367,7 @@ class PodcastService {
 
     for (final outline in document.findAllElements('outline')) {
       final feedUrl = _opmlAttribute(outline, 'xmlUrl')?.trim();
-      if (feedUrl == null || feedUrl.isEmpty) continue;
+      if (feedUrl == null || feedUrl.isEmpty || !supportsFeed(feedUrl)) continue;
       final titleAttr = _opmlAttribute(outline, 'title')?.trim();
       final textAttr = _opmlAttribute(outline, 'text')?.trim();
       final title = titleAttr?.isNotEmpty == true ? titleAttr : textAttr;
@@ -403,6 +407,7 @@ class PodcastService {
       ..writeln('<body>');
 
     for (final subscription in subscriptions) {
+      if (!supportsFeed(subscription.feedUrl)) continue;
       final title = _escapeOpmlAttribute(subscription.title);
       final url = _escapeOpmlAttribute(subscription.feedUrl);
       buffer.writeln(
@@ -761,7 +766,7 @@ class PodcastService {
     // Identical titles can belong to different podcasts.
     return results
         .where(
-          (result) => seenFeedUrls.add(result.feedUrl.trim().toLowerCase()),
+          (result) => supportsFeed(result.feedUrl) && seenFeedUrls.add(result.feedUrl.trim().toLowerCase()),
         )
         .toList();
   }
@@ -838,7 +843,8 @@ class PodcastService {
   }
 
   Future<PodcastSubscription> addSubscription(String feedUrl) async {
-    if (_isRaiPlaySoundUrl(feedUrl)) {
+    if (!supportsFeed(feedUrl)) throw const FormatException('Unsupported feed');
+    if (mediaEnabled && _isRaiPlaySoundUrl(feedUrl)) {
       final page = await RaiPlaySoundService().loadPage(feedUrl);
       final sub = PodcastSubscription(title: page.title, feedUrl: feedUrl);
       final list = await loadSubscriptions();
@@ -868,7 +874,8 @@ class PodcastService {
 
   Future<void> clearSubscriptions() => CollectionStorage.run(() async {
     final subscriptions = await loadSubscriptions();
-    final removed = subscriptions.map((item) => item.feedUrl.trim()).toList();
+    final removed = subscriptions.where((item) => supportsFeed(item.feedUrl))
+        .map((item) => item.feedUrl.trim()).toList();
     await CloudSyncDeletions.record('podcasts', removed);
     await saveSubscriptions([], explicitlyRemoved: removed);
   });
@@ -889,7 +896,8 @@ class PodcastService {
   Future<List<PodcastEpisode>> fetchEpisodes(
     PodcastSubscription subscription,
   ) async {
-    if (_isRaiPlaySoundUrl(subscription.feedUrl)) {
+    if (!supportsFeed(subscription.feedUrl)) return const [];
+    if (mediaEnabled && _isRaiPlaySoundUrl(subscription.feedUrl)) {
       return _fetchRaiPlaySoundEpisodes(subscription.feedUrl);
     }
 
@@ -1258,6 +1266,7 @@ class PodcastService {
   }
 
   Future<File> downloadEpisode(PodcastEpisode episode) async {
+    if (!mediaEnabled) throw UnsupportedError('Episode downloads disabled');
     final cache = PodcastCacheService();
     await cache.cleanAutomatically();
     final dir = await cache.cacheDirectory();

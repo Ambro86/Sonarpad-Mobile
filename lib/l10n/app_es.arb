@@ -173,6 +173,7 @@
   "sonarpadCodeValidMessage": "El código Sonarpad es correcto. Ajustes guardados.",
   "sonarpadCodeInvalidTitle": "Código no válido",
   "sonarpadCodeInvalidMessage": "El código Sonarpad no es válido. Comprueba que lo hayas copiado sin espacios adicionales.",
+  "podcastEditionChanges": "Crea audiodescripciones con IA para tus vídeos, identifica personajes con TMDB y graba podcasts con el micrófono. Busca podcasts en Apple Podcasts y Spreaker y escucha los episodios en línea sin guardarlos en el dispositivo.",
   "localMediaEditionDescription": "Con Sonarpad puedes leer y editar documentos, escuchar textos y consultar las noticias. Puedes reproducir, convertir, recortar y unir tus archivos de audio y vídeo y reanudar la reproducción desde los marcadores.",
   "readingEditionDescription": "Esta versión de Sonarpad permite leer y editar documentos, escuchar textos mediante síntesis de voz y consultar noticias. Se excluyen la sección Multimedia y los catálogos de audio de LibriVox e Internet Archive.",
   "infoDescription": "Sonarpad es una aplicación sencilla con muchas funciones. Diseñada para ser accesible con VoiceOver para personas ciegas o con discapacidad visual, permite escuchar noticias, buscar podcasts y suscribirse a ellos, importar artículos de Wikipedia, añadir documentos a la biblioteca, guardarlos y editarlos. Sonarpad se actualiza constantemente y cada función está pensada para facilitar la vida diaria.",

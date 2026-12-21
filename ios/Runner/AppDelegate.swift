@@ -165,7 +165,7 @@ class SonarpadTravelFocusPlugin: NSObject, FlutterPlugin {
   deinit { if let observer = observer { NotificationCenter.default.removeObserver(observer) } }
 }
 
-#if !SONARPAD_NO_MEDIA
+#if !SONARPAD_NO_MEDIA || SONARPAD_PODCASTS_AND_CREATION
 // The recorder owns the playAndRecord session while the backing track plays.
 final class SonarpadPodcastMonitor: NSObject, FlutterPlugin {
   private var player: AVAudioPlayer?
@@ -553,8 +553,10 @@ class SonarpadPhotoLibraryImportPlugin: NSObject, FlutterPlugin, PHPickerViewCon
     SonarpadDropboxAuth.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadDropboxAuth")!)
     SonarpadTravelFocusPlugin.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadTravelFocusPlugin")!)
     SonarpadTTSPlugin.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadTTSPlugin")!)
-#if !SONARPAD_NO_MEDIA
+#if !SONARPAD_NO_MEDIA || SONARPAD_PODCASTS_AND_CREATION
     SonarpadPodcastMonitor.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadPodcastMonitor")!)
+#endif
+#if !SONARPAD_NO_MEDIA
     SonarpadRaiPlayerPlugin.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadRaiPlayerPlugin")!)
 #endif
     SonarpadSharedMediaPlugin.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadSharedMediaPlugin")!)

@@ -173,6 +173,7 @@
   "sonarpadCodeValidMessage": "Codul Sonarpad este corect. Setările au fost salvate.",
   "sonarpadCodeInvalidTitle": "Cod nevalid",
   "sonarpadCodeInvalidMessage": "Codul Sonarpad nu este valid. Verifică dacă l-ai copiat fără spații suplimentare.",
+  "podcastEditionChanges": "Creează audiodescrieri cu IA pentru propriile videoclipuri, identifică personajele cu TMDB și înregistrează podcasturi cu microfonul. Caută podcasturi pe Apple Podcasts și Spreaker și ascultă episoadele online fără să le salvezi pe dispozitiv.",
   "localMediaEditionDescription": "Cu Sonarpad poți citi și edita documente, asculta texte și urmări știrile. Poți reda, converti, tăia și îmbina fișierele tale audio și video și poți relua redarea de la marcaje.",
   "readingEditionDescription": "Această versiune Sonarpad permite citirea și editarea documentelor, ascultarea textelor prin sinteză vocală și consultarea știrilor. Secțiunea Media și cataloagele audio LibriVox și Internet Archive nu sunt incluse.",
   "infoDescription": "Sonarpad este o aplicație simplă, cu multe funcții. Concepută pentru a fi accesibilă cu VoiceOver persoanelor nevăzătoare și cu deficiențe de vedere, îți permite să asculți știri, să cauți și să urmărești podcasturi, să imporți articole Wikipedia, să adaugi documente în bibliotecă, să le salvezi și să le editezi. Sonarpad este actualizat constant, iar fiecare funcție este gândită pentru a face viața de zi cu zi mai ușoară.",

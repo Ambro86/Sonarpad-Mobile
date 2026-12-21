@@ -11,7 +11,8 @@ jobs:
     env:
       SONARPAD_NO_MEDIA: 'true'
       SONARPAD_LOCAL_MEDIA: 'true'
-      TESTFLIGHT_VERSION: '0.5.7'
+      SONARPAD_PODCASTS_AND_CREATION: 'true'
+      TESTFLIGHT_VERSION: '0.5.8'
       APP_NAME: Sonarpad
       BUNDLE_IDENTIFIER: com.ambro86.sonarpad
       IOS_PROFILE_NAME: Sonarpad AppStore
@@ -52,7 +53,7 @@ jobs:
         run: flutter test --exclude-tags golden --dart-define=SONARPAD_ROUTE_CLIENT_TOKEN=${{ secrets.SONARPAD_ROUTE_CLIENT_TOKEN }}
 
       - name: Test signed edition routes and document imports
-        run: flutter test --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" test/media_build_test.dart
+        run: flutter test --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" --dart-define=SONARPAD_PODCASTS_AND_CREATION="$SONARPAD_PODCASTS_AND_CREATION" test/media_build_test.dart
 
       - name: Ensure iOS project exists
         run: |
@@ -89,6 +90,7 @@ jobs:
           if os.environ["SONARPAD_NO_MEDIA"] == "true":
               plist.pop("NSBonjourServices", None)
               plist.pop("NSLocalNetworkUsageDescription", None)
+          if os.environ["SONARPAD_NO_MEDIA"] == "true" and os.environ["SONARPAD_PODCASTS_AND_CREATION"] != "true":
               plist.pop("NSMicrophoneUsageDescription", None)
               for strings in plist_path.parent.glob("*.lproj/InfoPlist.strings"):
                   lines = strings.read_text(encoding="utf-8").splitlines(True)
@@ -214,6 +216,7 @@ jobs:
                 if ENV.fetch('SONARPAD_NO_MEDIA') == 'true'
                   key = 'SWIFT_ACTIVE_COMPILATION_CONDITIONS'
                   config.build_settings[key] = [config.build_settings[key] || '$(inherited)', 'SONARPAD_NO_MEDIA'].flatten
+                  config.build_settings[key] << 'SONARPAD_PODCASTS_AND_CREATION' if ENV.fetch('SONARPAD_PODCASTS_AND_CREATION') == 'true'
                 end
               end
             end
@@ -263,7 +266,7 @@ jobs:
           set -o pipefail
           attempt=1
           while true; do
-            if flutter build ios --config-only --build-name="$TESTFLIGHT_VERSION" --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" 2>&1 | tee "$RUNNER_TEMP/flutter-config-only.log"; then
+            if flutter build ios --config-only --build-name="$TESTFLIGHT_VERSION" --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" --dart-define=SONARPAD_PODCASTS_AND_CREATION="$SONARPAD_PODCASTS_AND_CREATION" 2>&1 | tee "$RUNNER_TEMP/flutter-config-only.log"; then
               break
             fi
             if ! grep -Eq 'badResponseStatusCode\((429|500|502|503|504)\)|HTTP/[0-9.]+ (429|500|502|503|504)' "$RUNNER_TEMP/flutter-config-only.log"; then
@@ -325,7 +328,7 @@ jobs:
           while true; do
             if flutter build ipa \
               --release \
-              --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" \
+              --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" --dart-define=SONARPAD_PODCASTS_AND_CREATION="$SONARPAD_PODCASTS_AND_CREATION" \
               --build-name="$TESTFLIGHT_VERSION" \
               --build-number=${{ github.run_number }} \
               --dart-define=SONARPAD_ROUTE_CLIENT_TOKEN=${{ secrets.SONARPAD_ROUTE_CLIENT_TOKEN }} \
@@ -368,7 +371,7 @@ jobs:
 
           if [[ "$SONARPAD_NO_MEDIA" == "true" ]]; then
             python3 - "$APP" <<'PY'
-          import plistlib, sys
+          import os, plistlib, sys
           from pathlib import Path
           app = Path(sys.argv[1])
           info = plistlib.loads((app / "Info.plist").read_bytes())
@@ -376,9 +379,14 @@ jobs:
               raise SystemExit("Unexpected local network configuration")
           native = (app / info["CFBundleExecutable"]).read_bytes()
           dart = (app / "Frameworks/App.framework/App").read_bytes()
-          for marker in (b"sonarpad/radio_song", b"sonarpad/rai_player", b"sonarpad/airplay",
-                         b"sonarpad/podcast_monitor", b"api.radio-browser.info", b"api.spreaker.com",
-                         b"archive.org/advancedsearch.php", b"/api/feed/audiobooks"):
+          excluded = [b"sonarpad/radio_song", b"sonarpad/rai_player", b"sonarpad/airplay",
+                      b"api.radio-browser.info", b"archive.org/advancedsearch.php", b"/api/feed/audiobooks"]
+          if os.environ["SONARPAD_PODCASTS_AND_CREATION"] == "true":
+              if not info.get("NSMicrophoneUsageDescription") or b"sonarpad/podcast_monitor" not in native:
+                  raise SystemExit("Missing microphone permission or podcast recorder")
+          else:
+              excluded.extend([b"sonarpad/podcast_monitor", b"api.spreaker.com"])
+          for marker in excluded:
               if marker in native or marker in dart:
                   raise SystemExit(f"Unexpected media integration in IPA: {marker!r}")
           print("Media integration checks passed")

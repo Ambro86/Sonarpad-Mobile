@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import 'podcast_bookmarks_screen.dart';
 import '../widgets/clear_favorites_button.dart';
 import '../models/media_playback_speed.dart';
@@ -67,7 +68,8 @@ class _PodcastScreenState extends State<PodcastScreen> {
     final localAudioFiles = await _scanLocalAudioFiles();
     if (!mounted) return;
     setState(() {
-      _subscriptions = subs;
+      _subscriptions = mediaEnabled ? subs :
+          subs.where((sub) => PodcastService.supportsFeed(sub.feedUrl)).toList();
       _localAudioFiles = localAudioFiles;
       if (!_countryLoaded) {
         if (savedCountry != null) {
@@ -291,7 +293,10 @@ class _PodcastScreenState extends State<PodcastScreen> {
       MaterialPageRoute(
         settings: const RouteSettings(name: '/podcasts/local-audio-player'),
         builder: (_) => PodcastEpisodePlayerScreen(
-              speedCategory: MediaPlaybackSpeedCategory.podcasts,episode: episode),
+          localDocument: !mediaEnabled,
+          speedCategory: MediaPlaybackSpeedCategory.podcasts,
+          episode: episode,
+        ),
       ),
     );
   }

@@ -65,6 +65,13 @@ Set<String> availableHomeItemIds({
 
   if (!mediaEnabled) {
     ids.removeAll(HomeItemIds.mediaOrder);
+    if (podcastsAndCreationEnabled) {
+      ids.addAll(const [
+        HomeItemIds.podcasts,
+        HomeItemIds.podcastRecorder,
+        HomeItemIds.createAiAudioDescription,
+      ]);
+    }
     if (localMediaEnabled) {
       ids.addAll(const [
         HomeItemIds.convertMedia,

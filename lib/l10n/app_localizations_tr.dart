@@ -525,6 +525,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sonarpad kodu geçerli değil. Kodu fazladan boşluk bırakmadan kopyaladığınızdan emin olun.';
 
   @override
+  String get podcastEditionChanges =>
+      'Kendi videolarınız için yapay zekâyla sesli betimleme oluşturun, TMDB ile karakterleri belirleyin ve mikrofonla podcast kaydedin. Apple Podcasts ve Spreaker’da podcast arayın ve bölümleri cihazınıza kaydetmeden çevrimiçi dinleyin.';
+
+  @override
   String get localMediaEditionDescription =>
       'Sonarpad ile belgeleri okuyup düzenleyebilir, metinleri dinleyebilir ve haberleri takip edebilirsiniz. Kendi ses ve video dosyalarınızı oynatabilir, dönüştürebilir, kesebilir ve birleştirebilir, oynatmaya yer imlerinden devam edebilirsiniz.';
 

@@ -113,6 +113,14 @@ class PodcastEpisodePlayerScreen extends StatefulWidget {
   // Check every track before handing a folder queue to the native player.
   bool get supportsBuild {
     if (mediaEnabled) return true;
+    if (podcastsAndCreationEnabled && !localDocument &&
+        speedCategory == MediaPlaybackSpeedCategory.podcasts) {
+      return PodcastBookmarksService.isUrl(episode.audioUrl) &&
+          PodcastService.supportsFeed(episode.audioUrl) &&
+          !episode.isLive && episode.videoUrl == null && !isVideoSupported &&
+          episode.audioTracks.isEmpty && folderTracks.isEmpty && folderId == null &&
+          refreshEpisode == null && navigateEpisode == null && previewNextEpisode == null;
+    }
     bool localFile(PodcastEpisode track) {
       final uri = Uri.tryParse(track.audioUrl);
       return uri != null && uri.scheme == 'file' && uri.host.isEmpty &&
@@ -139,7 +147,9 @@ class _PodcastEpisodePlayerScreenState
   final _androidVideoBackground = AndroidVideoPlaybackService();
   final _settings = AppSettingsService();
   late final _podcastService = PodcastService();
-  bool get _hasChapters => mediaEnabled &&
+  bool get _canUseChapters => mediaEnabled ||
+      (podcastsAndCreationEnabled && !widget.localDocument && widget.supportsBuild);
+  bool get _hasChapters => _canUseChapters &&
       (_podcastService.hasChapterSource(_episode) ||
           (_detectedChapters?.isNotEmpty ?? false));
   StreamSubscription<dynamic>? _mediaEventsSubscription;
@@ -262,7 +272,7 @@ class _PodcastEpisodePlayerScreenState
       'resolveAttemptId=${_episode.resolutionDiagnostic?.attempt.id ?? 'unavailable'}';
 
   String _getStableId() {
-    if (mediaEnabled && widget.speedCategory == MediaPlaybackSpeedCategory.podcasts &&
+    if (podcastsAndCreationEnabled && widget.speedCategory == MediaPlaybackSpeedCategory.podcasts &&
         PodcastBookmarksService.isUrl(_episode.audioUrl)) {
       return PodcastBookmarksService.prefix + _episode.audioUrl.trim();
     }
@@ -376,7 +386,7 @@ class _PodcastEpisodePlayerScreenState
     });
     AppLogger.log('PodcastPlayer: _play set loading=true');
     try {
-      if (!widget.supportsBuild) throw UnsupportedError('Local files only');
+      if (!widget.supportsBuild) throw UnsupportedError('Unsupported media source');
       await _loadPlaybackSpeedPreference();
       if (!mounted) return;
       if (widget.isVideoSupported && _isVideoEnabled) {
@@ -751,7 +761,7 @@ class _PodcastEpisodePlayerScreenState
           folderPosition: widget.initialPlaybackPosition ?? Duration.zero);
       return;
     }
-    if (mediaEnabled && widget.speedCategory == MediaPlaybackSpeedCategory.podcasts &&
+    if (podcastsAndCreationEnabled && widget.speedCategory == MediaPlaybackSpeedCategory.podcasts &&
         PodcastBookmarksService.isUrl(episode.audioUrl)) {
       final uri = Uri.parse(episode.audioUrl);
       await PodcastBookmarksService().register(episode.audioUrl.trim(), episode.title,
@@ -1262,7 +1272,7 @@ class _PodcastEpisodePlayerScreenState
 
 
   Future<void> _openChapters() async {
-    if (!mediaEnabled) return;
+    if (!_canUseChapters) return;
     if (_changingPlaybackSpeed) {
       return;
     }
@@ -1294,7 +1304,7 @@ class _PodcastEpisodePlayerScreenState
   }
 
   Future<void> _detectChapters() async {
-    if (!mediaEnabled) return;
+    if (!_canUseChapters) return;
     final chapters = await _podcastService.fetchEpisodeChapters(_episode);
     if (!mounted) return;
     setState(() => _detectedChapters = chapters);

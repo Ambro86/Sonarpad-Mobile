@@ -1082,6 +1082,12 @@ abstract class AppLocalizations {
   /// **'Il codice Sonarpad inserito non è valido. Verifica di averlo copiato senza spazi aggiuntivi.'**
   String get sonarpadCodeInvalidMessage;
 
+  /// No description provided for @podcastEditionChanges.
+  ///
+  /// In it, this message translates to:
+  /// **'Puoi creare audiodescrizioni con l’IA per i tuoi video, usare TMDB per identificare i personaggi e registrare podcast con il microfono. Puoi cercare podcast su Apple Podcasts e Spreaker e ascoltare gli episodi in streaming, senza salvarli sul dispositivo.'**
+  String get podcastEditionChanges;
+
   /// No description provided for @localMediaEditionDescription.
   ///
   /// In it, this message translates to:

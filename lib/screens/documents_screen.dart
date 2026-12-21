@@ -1680,7 +1680,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       return;
     }
 
-    if (mediaEnabled && doc.extension.toLowerCase() == 'json') {
+    if (podcastsAndCreationEnabled && doc.extension.toLowerCase() == 'json') {
       final path = await _service.resolveFilePath(doc);
       final isProject = await isAudioDescriptionProjectFile(path);
       if (!mounted) return;

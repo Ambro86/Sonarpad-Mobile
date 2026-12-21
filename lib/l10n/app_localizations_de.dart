@@ -528,6 +528,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Sonarpad-Code ist ungültig. Prüfe, ob du ihn ohne zusätzliche Leerzeichen kopiert hast.';
 
   @override
+  String get podcastEditionChanges =>
+      'Erstelle mit KI Audiodeskriptionen für eigene Videos, identifiziere Figuren mit TMDB und nimm Podcasts mit dem Mikrofon auf. Suche auf Apple Podcasts und Spreaker nach Podcasts und streame Folgen, ohne sie auf dem Gerät zu speichern.';
+
+  @override
   String get localMediaEditionDescription =>
       'Mit Sonarpad kannst du Dokumente lesen und bearbeiten, Texte anhören und Nachrichten lesen. Du kannst eigene Audio- und Videodateien abspielen, konvertieren, schneiden und zusammenfügen und die Wiedergabe ab einem Lesezeichen fortsetzen.';
 

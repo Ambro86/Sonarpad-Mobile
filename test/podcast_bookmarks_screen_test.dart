@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:sonarpad_mobile_starter/media_build.dart';
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'document_zip_import_test.dart' show ZipPaths;
@@ -154,6 +155,13 @@ void main() {
     final rows = tester.widget<UniversalAccessibleList>(
       find.byType(UniversalAccessibleList),
     ).sections.single.rows;
+    if (!mediaEnabled) {
+      expect(rows.single.id, 'empty');
+      final library = DocumentLibraryService();
+      await library.load();
+      expect(library.documents.single.bookmarkIndex, 2);
+      return;
+    }
     expect(rows.map((row) => row.id), ['delete_all_bookmarks', 'document:text:2']);
     final clear = rows.first.onActivate!();
     await tester.pumpAndSettle();
@@ -221,6 +229,25 @@ void main() {
             .where((row) => row.id != 'delete_all_bookmarks')
             .toList();
         expect(find.text('Gestisci tutti i segnalibri'), findsOneWidget);
+        if (!mediaEnabled) {
+          expect(rows().single.id, podcastsAndCreationEnabled ? url : 'empty');
+          if (podcastsAndCreationEnabled) {
+            final clear = tester.widget<UniversalAccessibleList>(
+              find.byType(UniversalAccessibleList),
+            ).sections.single.rows.first.onActivate!();
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('Elimina'));
+            await tester.pumpAndSettle();
+            await clear;
+            expect(await podcasts.position(url), 0);
+          }
+          await library.load();
+          expect(library.documents.single.bookmarkIndex, 2);
+          expect(await AppSettingsService().getMediaBookmark('sonartube:old-video'), 456);
+          semantics.dispose();
+          debugDefaultTargetPlatformOverride = null;
+          return;
+        }
         expect(
           rows(),
           hasLength(7),

@@ -11,6 +11,9 @@ import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
 import 'package:sonarpad_mobile_starter/main.dart';
 import 'package:sonarpad_mobile_starter/services/changelog_service.dart';
 import 'package:sonarpad_mobile_starter/models/podcast.dart';
+import 'package:sonarpad_mobile_starter/models/media_playback_speed.dart';
+import 'package:sonarpad_mobile_starter/services/podcast_service.dart';
+import 'package:sonarpad_mobile_starter/screens/podcast_screen.dart';
 import 'package:sonarpad_mobile_starter/screens/podcast_bookmarks_screen.dart';
 import 'package:sonarpad_mobile_starter/screens/podcast_episode_player_screen.dart';
 import 'package:sonarpad_mobile_starter/media_build.dart';
@@ -68,7 +71,17 @@ void main() {
       final entries = (await tester.runAsync(ChangelogService().loadEntries))!;
       final signedIos =
           !mediaEnabled && defaultTargetPlatform == TargetPlatform.iOS;
-      expect(entries.first.version, signedIos ? '0.5.7' : '0.5.6');
+      final signedVersion = podcastsAndCreationEnabled ? '0.5.8' : '0.5.7';
+      expect(entries.first.version, signedIos ? signedVersion : '0.5.6');
+      if (signedIos && podcastsAndCreationEnabled) {
+        for (final language in entries.first.changesByLanguage.keys) {
+          expect(
+            entries.first.changesFor(language).single,
+            contains('Spreaker'),
+          );
+          expect(entries.first.changesFor(language).single, contains('TMDB'));
+        }
+      }
       expect(entries.first.changesByLanguage['it'], hasLength(15));
       expect(entries[1].version, isNot('0.5.6'));
     },
@@ -76,6 +89,54 @@ void main() {
       TargetPlatform.iOS,
       TargetPlatform.android,
     }),
+  );
+
+  test(
+    'Signed podcasts play audio without saving episodes or opening live sources',
+    () async {
+      const remote = PodcastEpisode(
+        title: 'one',
+        description: '',
+        audioUrl: 'https://example.org/one.mp3',
+      );
+      bool allowed(PodcastEpisode episode) => PodcastEpisodePlayerScreen(
+        episode: episode,
+        speedCategory: MediaPlaybackSpeedCategory.podcasts,
+      ).supportsBuild;
+      expect(allowed(remote), podcastsAndCreationEnabled);
+      expect(
+        allowed(
+          const PodcastEpisode(
+            title: 'live',
+            description: '',
+            audioUrl: 'https://example.org/live',
+            isLive: true,
+          ),
+        ),
+        mediaEnabled,
+      );
+      expect(
+        allowed(
+          const PodcastEpisode(
+            title: 'rai',
+            description: '',
+            audioUrl: 'https://www.raiplaysound.it/episode',
+          ),
+        ),
+        mediaEnabled,
+      );
+      if (!mediaEnabled) {
+        final service = PodcastService();
+        await expectLater(
+          service.downloadEpisode(remote),
+          throwsUnsupportedError,
+        );
+        await expectLater(
+          service.addSubscription('https://www.raiplaysound.it/programmi/test'),
+          throwsFormatException,
+        );
+      }
+    },
   );
 
   test('Personal player checks every file, including folder tracks', () {
@@ -194,7 +255,24 @@ void main() {
         HomeItemIds.mediaJoin,
       };
       expect(media.containsAll(tools), localMediaEnabled);
-      if (!mediaEnabled) expect(media.difference(tools), isEmpty);
+      if (!mediaEnabled) {
+        final expected = <String>{
+          if (localMediaEnabled) ...tools,
+          if (podcastsAndCreationEnabled) ...[
+            HomeItemIds.podcasts,
+            HomeItemIds.podcastRecorder,
+            HomeItemIds.createAiAudioDescription,
+          ],
+        };
+        expect(media, expected);
+        final locked = availableHomeItemIds(
+          isItalian: italian,
+          isTvCodeValid: false,
+          isRaiPlayValid: false,
+          isRaiPlaySoundCodeValid: false,
+        );
+        expect(locked.intersection(HomeItemIds.mediaOrder.toSet()), expected);
+      }
       expect(RecordingFeatureAccess.canAccessOnlineMedia(true), mediaEnabled);
       expect(
         RecordingFeatureAccess.canAccessRecordings('it', true),
@@ -212,6 +290,22 @@ void main() {
     for (final route in [
       '/podcasts',
       '/podcast-recorder',
+      '/create_ai_audiodescription',
+      '/edit_audio_description_project',
+    ]) {
+      expect(
+        routes.containsKey(route),
+        podcastsAndCreationEnabled,
+        reason: route,
+      );
+    }
+    if (!mediaEnabled && podcastsAndCreationEnabled) {
+      expect(
+        routes['/podcasts']!(tester.element(find.byType(MaterialApp))),
+        isA<PodcastScreen>(),
+      );
+    }
+    for (final route in [
       '/sonartube',
       '/sonarmusic',
       '/dailyemotion',
@@ -225,8 +319,6 @@ void main() {
       '/audiodescriptions',
       '/sonarpad_audiodescriptions',
       '/cinema',
-      '/create_ai_audiodescription',
-      '/edit_audio_description_project',
       '/internet_archive',
       '/librivox',
     ]) {

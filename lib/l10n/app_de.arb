@@ -372,6 +372,7 @@
   "@sonarpadCodeInvalidMessage": {
     "description": "Localized text for sonarpadCodeInvalidMessage."
   },
+  "podcastEditionChanges": "Erstelle mit KI Audiodeskriptionen für eigene Videos, identifiziere Figuren mit TMDB und nimm Podcasts mit dem Mikrofon auf. Suche auf Apple Podcasts und Spreaker nach Podcasts und streame Folgen, ohne sie auf dem Gerät zu speichern.",
   "localMediaEditionDescription": "Mit Sonarpad kannst du Dokumente lesen und bearbeiten, Texte anhören und Nachrichten lesen. Du kannst eigene Audio- und Videodateien abspielen, konvertieren, schneiden und zusammenfügen und die Wiedergabe ab einem Lesezeichen fortsetzen.",
   "readingEditionDescription": "Mit dieser Version von Sonarpad kannst du Dokumente lesen und bearbeiten, Texte vorlesen lassen und Nachrichten lesen. Der Bereich Medien und die Audiokataloge von LibriVox und Internet Archive sind nicht enthalten.",
   "infoDescription": "Sonarpad ist eine einfache App mit vielen Funktionen. Sie wurde so entwickelt, dass sie mit VoiceOver für blinde und sehbehinderte Menschen gut zugänglich ist. Du kannst Nachrichten anhören, Podcasts suchen und abonnieren, Wikipedia-Artikel importieren sowie Dokumente zu deiner Bibliothek hinzufügen, speichern und bearbeiten. Sonarpad wird ständig weiterentwickelt, und jede Funktion soll den Alltag erleichtern.",

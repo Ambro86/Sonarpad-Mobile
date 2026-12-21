@@ -9,6 +9,7 @@ import '../services/document_library_service.dart';
 import '../widgets/document_password_dialog.dart';
 import 'document_reader_screen.dart';
 import '../services/podcast_bookmarks_service.dart';
+import '../services/podcast_service.dart';
 import '../utils/status_message.dart';
 import '../widgets/universal_accessible_view.dart';
 import 'podcast_episode_player_screen.dart';
@@ -39,10 +40,11 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
   }
 
   Future<void> _load() async {
-    final rows = !mediaEnabled || widget.documentsOnly
+    final rows = !podcastsAndCreationEnabled || widget.documentsOnly
         ? <Map<String, dynamic>>[]
         : (await _service.read())
-            .where((r) => r['data']['position_seconds'] > 0)
+            .where((r) => r['data']['position_seconds'] > 0 &&
+                (mediaEnabled || PodcastService.supportsFeed(r['data']['url'])))
             .toList();
     rows.sort(
       (a, b) => (b['data']['updated_at'] as int).compareTo(
@@ -148,7 +150,7 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
       await _load();
       return;
     }
-    if (!mediaEnabled) return;
+    if (!podcastsAndCreationEnabled) return;
     final d = row['data'] as Map<String, dynamic>;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
