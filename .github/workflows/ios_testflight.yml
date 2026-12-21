@@ -11,6 +11,7 @@ jobs:
     env:
       SONARPAD_NO_MEDIA: 'true'
       SONARPAD_LOCAL_MEDIA: 'true'
+      TESTFLIGHT_VERSION: '0.5.7'
       APP_NAME: Sonarpad
       BUNDLE_IDENTIFIER: com.ambro86.sonarpad
       IOS_PROFILE_NAME: Sonarpad AppStore
@@ -262,7 +263,7 @@ jobs:
           set -o pipefail
           attempt=1
           while true; do
-            if flutter build ios --config-only --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" 2>&1 | tee "$RUNNER_TEMP/flutter-config-only.log"; then
+            if flutter build ios --config-only --build-name="$TESTFLIGHT_VERSION" --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" 2>&1 | tee "$RUNNER_TEMP/flutter-config-only.log"; then
               break
             fi
             if ! grep -Eq 'badResponseStatusCode\((429|500|502|503|504)\)|HTTP/[0-9.]+ (429|500|502|503|504)' "$RUNNER_TEMP/flutter-config-only.log"; then
@@ -325,6 +326,7 @@ jobs:
             if flutter build ipa \
               --release \
               --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" \
+              --build-name="$TESTFLIGHT_VERSION" \
               --build-number=${{ github.run_number }} \
               --dart-define=SONARPAD_ROUTE_CLIENT_TOKEN=${{ secrets.SONARPAD_ROUTE_CLIENT_TOKEN }} \
               --export-options-plist=ios/ExportOptions.plist \
@@ -352,6 +354,11 @@ jobs:
           trap 'rm -rf "$TMP_DIR"' EXIT
           unzip -q "$IPA_PATH" -d "$TMP_DIR"
           APP=$(find "$TMP_DIR/Payload" -maxdepth 1 -name '*.app' -type d | head -1)
+          actual_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
+          if [[ "$actual_version" != "$TESTFLIGHT_VERSION" ]]; then
+            echo "Unexpected IPA version $actual_version (expected $TESTFLIGHT_VERSION)"
+            exit 1
+          fi
           codesign -d --entitlements :- "$APP" > "$TMP_DIR/signed.plist"
           plutil -lint "$TMP_DIR/signed.plist"
           if /usr/libexec/PlistBuddy -c 'Print :com.apple.developer.networking.multicast' "$TMP_DIR/signed.plist" >/dev/null 2>&1; then

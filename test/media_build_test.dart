@@ -3,11 +3,13 @@ import 'dart:io';
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'document_zip_import_test.dart' show ZipPaths;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
 import 'package:sonarpad_mobile_starter/main.dart';
+import 'package:sonarpad_mobile_starter/services/changelog_service.dart';
 import 'package:sonarpad_mobile_starter/models/podcast.dart';
 import 'package:sonarpad_mobile_starter/screens/podcast_bookmarks_screen.dart';
 import 'package:sonarpad_mobile_starter/screens/podcast_episode_player_screen.dart';
@@ -59,6 +61,22 @@ Future<void> loadRows(WidgetTester tester) async {
 
 void main() {
   final ios = TargetPlatformVariant({TargetPlatform.iOS});
+
+  testWidgets(
+    'Only signed iOS renumbers the existing release notes',
+    (tester) async {
+      final entries = (await tester.runAsync(ChangelogService().loadEntries))!;
+      final signedIos =
+          !mediaEnabled && defaultTargetPlatform == TargetPlatform.iOS;
+      expect(entries.first.version, signedIos ? '0.5.7' : '0.5.6');
+      expect(entries.first.changesByLanguage['it'], hasLength(15));
+      expect(entries[1].version, isNot('0.5.6'));
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
 
   test('Personal player checks every file, including folder tracks', () {
     const file = PodcastEpisode(

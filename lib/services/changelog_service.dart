@@ -90,7 +90,7 @@ class ChangelogEntry {
     bool includeItalianExtras = false,
     TargetPlatform? platform,
   }) {
-    if (!mediaEnabled && version == '0.5.6') {
+    if (!mediaEnabled && (version == '0.5.6' || version == '0.5.7')) {
       final l10n = lookupSupportedAppLocalizations(languageCode);
       return [
         localMediaEnabled
@@ -152,6 +152,10 @@ class ChangelogService {
     final raw = await rootBundle.loadString(_assetPath);
     final decoded = jsonDecode(raw);
     if (decoded is! List) return const [];
+    if (!mediaEnabled && defaultTargetPlatform == TargetPlatform.iOS &&
+        decoded.isNotEmpty && decoded.first['version'] == '0.5.6') {
+      decoded.first['version'] = '0.5.7';
+    }
 
     return decoded
         .whereType<Map<String, dynamic>>()
