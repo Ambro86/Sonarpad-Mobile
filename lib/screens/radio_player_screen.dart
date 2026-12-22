@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import '../widgets/landscape_video_player.dart';
 import '../models/chromecast_media.dart';
 import '../models/podcast.dart';
@@ -90,7 +91,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   RadioSongRecognition? _songRequest;
   String? _songResult;
   String _recognizedTitle = '';
-  bool get _showSongRecognition => _isRecordingFeatureUnlocked &&
+  bool get _showSongRecognition => mediaEnabled && _isRecordingFeatureUnlocked &&
       (Platform.isIOS || Platform.isAndroid) && widget.tvChannel == null && !widget.isVideoSupported;
 
   void _cancelSongRecognition() {
@@ -160,8 +161,9 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     ),
     video: widget.tvChannel != null || widget.isVideoSupported,
   );
-  bool get _showCastButton => _showCast && _castMedia != null;
+  bool get _showCastButton => mediaEnabled && _showCast && _castMedia != null;
   Future<void> _openChromecast() async {
+    if (!mediaEnabled) return;
     final media = _castMedia;
     if (media == null || _castRouteOpen || _loading) return;
     _castRouteOpen = true;
@@ -188,8 +190,8 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   final _audio = AudioPlayerService();
   final _androidBackground = AndroidMediaPlaybackService();
   final _settings = AppSettingsService();
-  final _recordingService = GlobalRecordingService.instance;
-  final _raiNativePlayer = Platform.isAndroid
+  late final _recordingService = GlobalRecordingService.instance;
+  late final _raiNativePlayer = Platform.isAndroid
       ? RaiAndroidPlayerService() : RaiNativePlayerService();
   late final GlobalRecordingTarget _recordingTarget;
   StreamSubscription<dynamic>? _mediaEventsSubscription;
@@ -225,7 +227,8 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   mk.Player? _mediaKitPlayer;
   mkv.VideoController? _mediaKitController;
   bool _nativeTvFallbackSelected = false;
-  bool _raiNativeActive = false;
+  bool _nativePlayingTv = false;
+  bool get _raiNativeActive => mediaEnabled && _nativePlayingTv;
   bool _raiNativePlaying = false;
   int _tvWindow = 0;
   int _tvDelay = 0;
@@ -282,13 +285,15 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     _androidBackground.onPause = () async {
       if (mounted) await _stop();
     };
-    _recordingTarget = widget.tvChannel == null
-        ? radioRecordingTargetForStation(widget.station)
-        : tvRecordingTargetForChannel(
-            widget.tvChannel!,
-            resolvedStreamUrl: widget.station.streamUrl,
-          );
-    _recordingService.addListener(_onGlobalRecordingChanged);
+    if (mediaEnabled) {
+      _recordingTarget = widget.tvChannel == null
+          ? radioRecordingTargetForStation(widget.station)
+          : tvRecordingTargetForChannel(
+              widget.tvChannel!,
+              resolvedStreamUrl: widget.station.streamUrl,
+            );
+      _recordingService.addListener(_onGlobalRecordingChanged);
+    }
     if (Platform.isIOS) {
       _mediaEventsSubscription =
           _mediaEvents.receiveBroadcastStream().listen((event) {
@@ -298,20 +303,18 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
           unawaited(_toggleVideoPlayback());
         }
       });
-      _raiNativeEventsSubscription =
-          _raiNativePlayer.events.listen(_handleRaiNativePlayerEvent);
     }
-    if (Platform.isAndroid) {
+    if (mediaEnabled && (Platform.isIOS || Platform.isAndroid)) {
       _raiNativeEventsSubscription = _raiNativePlayer.events.listen(_handleRaiNativePlayerEvent);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _showCast = await _settings.isChromecastButtonEnabled();
+      _showCast = mediaEnabled && await _settings.isChromecastButtonEnabled();
       if (_supportsTvSeek) _tvSliderStep = await _settings.loadSeekSliderStep();
       _isVideoEnabled = await _settings.isVideoEnabled();
       _displayVideoInPortrait = await _settings.displayVideoInPortrait();
       _isFavorite = await _loadIsFavorite();
-      _isRecordingFeatureUnlocked = await RecordingFeatureAccess.isUnlocked();
-      _preferRaiAudioDescription =
+      _isRecordingFeatureUnlocked = mediaEnabled && await RecordingFeatureAccess.isUnlocked();
+      _preferRaiAudioDescription = mediaEnabled &&
           await _settings.preferRaiAudioDescription();
       if (widget.tvChannel == null) {
         unawaited(RadioService().addRecentRadio(widget.station));
@@ -319,7 +322,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
       }
       if (!mounted) return;
       setState(() {});
-      if (widget.autoStartRecording) {
+      if (mediaEnabled && widget.autoStartRecording) {
         unawaited(_playThenStartRecording());
       } else {
         _play();
@@ -340,20 +343,20 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     await _toggleRecording();
   }
 
-  bool get _recordingHasIssue => _recordingService.hasRecordingIssueFor(_recordingTarget.id);
+  bool get _recordingHasIssue => mediaEnabled && _recordingService.hasRecordingIssueFor(_recordingTarget.id);
   void _onGlobalRecordingChanged() {
     if (!mounted) return;
     setState(() {});
   }
 
-  bool get _recording =>
+  bool get _recording => mediaEnabled &&
       _recordingService.isRecordingFor(_recordingTarget.id);
 
-  bool get _anotherRecordingActive =>
+  bool get _anotherRecordingActive => mediaEnabled &&
       _recordingService.hasAnyActiveRecording && !_recording;
 
   File? get _recordingOutput =>
-      _recordingService.outputFor(_recordingTarget.id);
+      mediaEnabled ? _recordingService.outputFor(_recordingTarget.id) : null;
 
   Future<bool> _loadIsFavorite() async {
     if (widget.tvChannel != null) {
@@ -543,7 +546,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     final stageClock = Stopwatch()..start();
 
     if (_raiNativeActive) {
-      _raiNativeActive = false;
+      _nativePlayingTv = false;
       _raiNativePlaying = false;
       _raiNativeBuffering = false;
       await _raiNativePlayer.dispose();
@@ -591,7 +594,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
       return;
     }
 
-    _raiNativeActive = true;
+    _nativePlayingTv = true;
     _tvWindow = 0;
     _tvDelay = 0;
     _followingLive = true;
@@ -946,7 +949,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
       );
       if (!mounted || requestId != _playRequestId || _streamUserPaused) return;
       await _raiNativePlayer.dispose();
-      _raiNativeActive = false;
+      _nativePlayingTv = false;
       _raiNativePlaying = false;
       _raiNativeBuffering = false;
       if (!mounted || requestId != _playRequestId || _streamUserPaused) {
@@ -2472,7 +2475,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     );
   }
 
-  bool get _canScheduleRecording => RecordingFeatureAccess.canAccessRecordings(
+  bool get _canScheduleRecording => mediaEnabled && RecordingFeatureAccess.canAccessRecordings(
         AppLocalizations.of(context).localeName,
         _isRecordingFeatureUnlocked,
       );
@@ -2727,19 +2730,19 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
       _canScheduleRecording &&
       _recordingService.hasPendingScheduleFor(_recordingTarget.id);
 
-  bool get _useNativeTvPlayback =>
+  bool get _useNativeTvPlayback => mediaEnabled &&
       (Platform.isIOS || Platform.isAndroid) &&
       _requiresTvMediaKitPlayback && !_nativeTvFallbackSelected;
 
-  bool get _requiresRaiAudioDescriptionMediaKitPlayback =>
+  bool get _requiresRaiAudioDescriptionMediaKitPlayback => mediaEnabled &&
       widget.isVideoSupported &&
       widget.tvChannel != null &&
       TvService().isRaiAudioDescriptionChannel(widget.tvChannel!);
 
-  bool get _requiresTvMediaKitPlayback =>
+  bool get _requiresTvMediaKitPlayback => mediaEnabled &&
       widget.isVideoSupported && widget.tvChannel != null;
 
-  bool get _requiresVideoPlayback =>
+  bool get _requiresVideoPlayback => mediaEnabled &&
       widget.isVideoSupported &&
       TvService.isDashStreamUrl(widget.station.streamUrl);
 
@@ -2749,7 +2752,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
           ? _mediaKitPlaying
           : (_videoController?.value.isPlaying ?? false));
 
-  bool get _canRecordStream => _isRecordingFeatureUnlocked;
+  bool get _canRecordStream => mediaEnabled && _isRecordingFeatureUnlocked;
 
   bool get _useLandscapeFullscreenVideo =>
       _displayVideoInPortrait &&
@@ -2909,7 +2912,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     _raiDirectAudioFallbackTimer = null;
     _raiNativeStallTimer?.cancel();
     _raiNativeStallTimer = null;
-    _recordingService.removeListener(_onGlobalRecordingChanged);
+    if (mediaEnabled) _recordingService.removeListener(_onGlobalRecordingChanged);
     FocusManager.instance.primaryFocus?.unfocus();
     if (Platform.isIOS &&
         (_videoController != null || _mediaKitPlayer != null || _raiNativeActive)) {
@@ -2919,7 +2922,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     unawaited(_androidBackground.dispose());
     unawaited(_mediaEventsSubscription?.cancel() ?? Future<void>.value());
     unawaited(_raiNativeEventsSubscription?.cancel() ?? Future<void>.value());
-    unawaited(_raiNativePlayer.dispose());
+    if (mediaEnabled) unawaited(_raiNativePlayer.dispose());
     unawaited(_disableMpdWakelock());
     unawaited(_disposeMediaKitPlayer());
     _videoController?.dispose();
@@ -3417,11 +3420,11 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
             } else {
               await _play();
             }
-          } else if (event.id == 'pause_recording' && event.type == 'activate') {
+          } else if (_canRecordStream && event.id == 'pause_recording' && event.type == 'activate') {
             await _toggleRecordingPause();
-          } else if (event.id == 'record' && event.type == 'activate') {
+          } else if (_canRecordStream && event.id == 'record' && event.type == 'activate') {
             await _toggleRecording();
-          } else if (event.id == 'schedule' && event.type == 'activate' && !_recordingService.hasAnyActiveRecording) {
+          } else if (_canScheduleRecording && event.id == 'schedule' && event.type == 'activate' && !_recordingService.hasAnyActiveRecording) {
             await _showScheduleRecordingDialog();
           } else if (event.id == 'cancel_schedule' && event.type == 'activate') {
             _cancelScheduledRecording();

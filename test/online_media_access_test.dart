@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
 import 'package:sonarpad_mobile_starter/main.dart';
+import 'package:sonarpad_mobile_starter/media_build.dart';
 import 'package:sonarpad_mobile_starter/screens/cinema_screen.dart';
 import 'package:sonarpad_mobile_starter/screens/podcast_screen.dart';
 import 'package:sonarpad_mobile_starter/screens/radio_recordings_screen.dart';
@@ -28,16 +29,17 @@ void main() {
             isRaiPlayValid: code == 'rai',
             isRaiPlaySoundCodeValid: code == 'sound',
           );
-          expect(ids.contains(HomeItemIds.sonarTube), !ios || unlocked);
-          expect(ids.contains(HomeItemIds.sonarMusic), !ios || unlocked);
-          expect(ids.contains(HomeItemIds.cinema), !ios || unlocked);
-          expect(ids.contains(HomeItemIds.radio), !ios || unlocked);
-          expect(ids.contains(HomeItemIds.podcasts), !ios || unlocked);
-          expect(ids.contains(HomeItemIds.dailyEmotion), unlocked);
+          final online = mediaEnabled && (!ios || unlocked);
+          expect(ids.contains(HomeItemIds.sonarTube), online);
+          expect(ids.contains(HomeItemIds.sonarMusic), online);
+          expect(ids.contains(HomeItemIds.cinema), online);
+          expect(ids.contains(HomeItemIds.radio), mediaEnabled ? online : radioEnabled);
+          expect(ids.contains(HomeItemIds.podcasts), mediaEnabled ? online : podcastsAndCreationEnabled);
+          expect(ids.contains(HomeItemIds.dailyEmotion), mediaEnabled && unlocked);
           expect(
             ids,
             containsAll([
-              HomeItemIds.podcastRecorder,
+              if (podcastsAndCreationEnabled) HomeItemIds.podcastRecorder,
               HomeItemIds.documents,
             ]),
           );
@@ -65,6 +67,16 @@ void main() {
       '/sonartube': SonarTubeScreen,
       '/sonarmusic': SonarMusicScreen,
     }.entries) {
+      if (!mediaEnabled) {
+        final routes = tester.widget<MaterialApp>(find.byType(MaterialApp)).routes!;
+        final available = (entry.key == '/radio' && radioEnabled) ||
+            (entry.key == '/podcasts' && podcastsAndCreationEnabled);
+        expect(routes.containsKey(entry.key), available, reason: entry.key);
+        if (available) {
+          expect(routes[entry.key]!(nav.context).runtimeType, entry.value);
+        }
+        continue;
+      }
       nav.pushNamed(entry.key);
       await tester.pumpAndSettle();
       expect(find.byType(entry.value, skipOffstage: false), findsNothing);

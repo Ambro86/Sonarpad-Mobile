@@ -9,3 +9,7 @@ const localMediaEnabled =
 /// from the full edition's streaming, recording and download integrations.
 const podcastsAndCreationEnabled = mediaEnabled ||
     (localMediaEnabled && bool.fromEnvironment('SONARPAD_PODCASTS_AND_CREATION'));
+
+/// Enable radio discovery and listening independently of stream recording.
+const radioEnabled = mediaEnabled ||
+    (podcastsAndCreationEnabled && bool.fromEnvironment('SONARPAD_RADIO'));

@@ -6,6 +6,7 @@ import 'package:flutter/semantics.dart';
 import '../l10n/app_localizations.dart';
 import '../models/radio_station.dart';
 import '../services/radio_service.dart';
+import '../media_build.dart';
 import 'radio_player_screen.dart';
 import 'radio_screen.dart';
 import '../widgets/radio_recording_schedule_action.dart';
@@ -23,8 +24,8 @@ class RadioSearchResultsScreen extends StatefulWidget {
     required this.languageCode,
     required this.genre,
     this.query = '',
-    this.recordingFeatureUnlocked = false,
-  });
+    bool recordingFeatureUnlocked = false,
+  }) : recordingFeatureUnlocked = mediaEnabled && recordingFeatureUnlocked;
 
   @override
   State<RadioSearchResultsScreen> createState() =>

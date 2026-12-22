@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import '../utils/app_logger.dart';
 import 'app_settings_service.dart';
+import '../media_build.dart';
 import 'radio_recording_service.dart';
 import 'tv_service.dart';
 
@@ -240,6 +241,7 @@ class GlobalRecordingService extends ChangeNotifier {
     required DateTime end,
     String? title,
   }) async {
+    if (!mediaEnabled) throw UnsupportedError('Stream recording disabled');
     if (hasAnyActiveRecording) {
       throw StateError('A recording is already active.');
     }
@@ -320,6 +322,7 @@ class GlobalRecordingService extends ChangeNotifier {
     String? titleOverride,
     VoidCallback? onFirstMedia,
   }) async {
+    if (!mediaEnabled) throw UnsupportedError('Stream recording disabled');
     if (hasAnyActiveRecording) {
       throw StateError('A recording is already active.');
     }

@@ -82,6 +82,7 @@ class _InfoScreenState extends State<InfoScreen> {
         ? l10n.infoDescription
         : podcastsAndCreationEnabled
             ? '${l10n.localMediaEditionDescription} ${l10n.podcastEditionChanges}'
+                "${radioEnabled ? ' ${l10n.radioHint}' : ''}"
             : localMediaEnabled
                 ? l10n.localMediaEditionDescription
                 : l10n.readingEditionDescription;

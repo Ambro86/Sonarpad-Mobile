@@ -72,6 +72,7 @@ Set<String> availableHomeItemIds({
         HomeItemIds.createAiAudioDescription,
       ]);
     }
+    if (radioEnabled) ids.add(HomeItemIds.radio);
     if (localMediaEnabled) {
       ids.addAll(const [
         HomeItemIds.convertMedia,

@@ -6,6 +6,7 @@ import '../l10n/localized_dynamic_labels.dart';
 import '../models/radio_station.dart';
 import '../services/app_settings_service.dart';
 import '../services/radio_service.dart';
+import '../media_build.dart';
 import '../services/recording_feature_access.dart';
 import '../widgets/radio_recording_schedule_action.dart';
 import '../utils/country_name_helper.dart';
@@ -47,7 +48,7 @@ class _RadioScreenState extends State<RadioScreen> {
     super.initState();
     _loadSavedBrowseChoices();
     _loadDirectoryOptions();
-    _loadRecordingFeatureAccess();
+    if (mediaEnabled) _loadRecordingFeatureAccess();
   }
 
   Future<void> _loadSavedBrowseChoices() async {
@@ -197,7 +198,7 @@ class _RadioScreenState extends State<RadioScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final canAccessRecordings = canScheduleRadioRecording(
+    final canAccessRecordings = mediaEnabled && canScheduleRadioRecording(
       l10n,
       _isRecordingFeatureUnlocked,
     );

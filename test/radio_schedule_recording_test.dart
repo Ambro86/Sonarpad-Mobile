@@ -10,6 +10,7 @@ import 'package:sonarpad_mobile_starter/screens/recent_radios_screen.dart';
 import 'package:sonarpad_mobile_starter/widgets/universal_accessible_view.dart';
 import 'package:sonarpad_mobile_starter/models/radio_station.dart';
 import 'package:sonarpad_mobile_starter/screens/radio_screen.dart';
+import 'package:sonarpad_mobile_starter/media_build.dart';
 import 'package:sonarpad_mobile_starter/widgets/radio_recording_schedule_action.dart';
 import 'package:sonarpad_mobile_starter/widgets/tv_recording_schedule_action.dart';
 
@@ -54,7 +55,7 @@ void main() {
             });
             await tester.pumpWidget(app(language, screen));
             await tester.pumpAndSettle();
-            final count = language == 'it' && unlocked ? 1 : 0;
+            final count = mediaEnabled && language == 'it' && unlocked ? 1 : 0;
             final l10n = AppLocalizations.of(
               tester.element(find.byType(screen.runtimeType)),
             );
@@ -135,7 +136,7 @@ void main() {
         final title = AppLocalizations.of(
           tester.element(tile),
         ).radioScheduleDialogTitle;
-        final allowed = language == 'it' && unlocked;
+        final allowed = mediaEnabled && language == 'it' && unlocked;
         expect(find.byTooltip(title), allowed ? findsOneWidget : findsNothing);
         expect(find.bySemanticsLabel(title), findsNothing);
         final node = tester.getSemantics(

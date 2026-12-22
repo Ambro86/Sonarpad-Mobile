@@ -8,12 +8,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
+import 'package:sonarpad_mobile_starter/l10n/app_localizations_lookup.dart';
 import 'package:sonarpad_mobile_starter/main.dart';
 import 'package:sonarpad_mobile_starter/services/changelog_service.dart';
 import 'package:sonarpad_mobile_starter/models/podcast.dart';
 import 'package:sonarpad_mobile_starter/models/media_playback_speed.dart';
 import 'package:sonarpad_mobile_starter/services/podcast_service.dart';
 import 'package:sonarpad_mobile_starter/screens/podcast_screen.dart';
+import 'package:sonarpad_mobile_starter/screens/radio_screen.dart';
+import 'package:sonarpad_mobile_starter/screens/radio_search_results_screen.dart';
+import 'package:sonarpad_mobile_starter/services/radio_service.dart';
+import 'package:sonarpad_mobile_starter/services/global_recording_service.dart';
 import 'package:sonarpad_mobile_starter/screens/podcast_bookmarks_screen.dart';
 import 'package:sonarpad_mobile_starter/screens/podcast_episode_player_screen.dart';
 import 'package:sonarpad_mobile_starter/media_build.dart';
@@ -71,9 +76,14 @@ void main() {
       final entries = (await tester.runAsync(ChangelogService().loadEntries))!;
       final signedIos =
           !mediaEnabled && defaultTargetPlatform == TargetPlatform.iOS;
-      final signedVersion = podcastsAndCreationEnabled ? '0.5.8' : '0.5.7';
+      final signedVersion = radioEnabled ? '0.5.9' : podcastsAndCreationEnabled ? '0.5.8' : '0.5.7';
       expect(entries.first.version, signedIos ? signedVersion : '0.5.6');
-      if (signedIos && podcastsAndCreationEnabled) {
+      if (signedIos && radioEnabled) {
+        for (final language in entries.first.changesByLanguage.keys) {
+          expect(entries.first.changesFor(language).single,
+              lookupSupportedAppLocalizations(language).radioHint);
+        }
+      } else if (signedIos && podcastsAndCreationEnabled) {
         for (final language in entries.first.changesByLanguage.keys) {
           expect(
             entries.first.changesFor(language).single,
@@ -258,6 +268,7 @@ void main() {
       if (!mediaEnabled) {
         final expected = <String>{
           if (localMediaEnabled) ...tools,
+          if (radioEnabled) HomeItemIds.radio,
           if (podcastsAndCreationEnabled) ...[
             HomeItemIds.podcasts,
             HomeItemIds.podcastRecorder,
@@ -299,6 +310,23 @@ void main() {
         reason: route,
       );
     }
+    expect(routes.containsKey('/radio'), radioEnabled);
+    if (!mediaEnabled && radioEnabled) {
+      expect(routes['/radio']!(tester.element(find.byType(MaterialApp))), isA<RadioScreen>());
+      final results = RadioSearchResultsScreen(
+        languageCode: 'it',
+        genre: RadioService.genres.first,
+        recordingFeatureUnlocked: true,
+      );
+      expect(results.recordingFeatureUnlocked, isFalse);
+      const target = GlobalRecordingTarget(id: 'radio:test', stationName: 'Test',
+          streamUrl: 'https://example.org/live', includeVideo: false);
+      final recorder = GlobalRecordingService.instance;
+      await expectLater(recorder.startNow(target), throwsUnsupportedError);
+      final start = DateTime.now().add(const Duration(minutes: 5));
+      await expectLater(recorder.schedule(target: target, start: start,
+          end: start.add(const Duration(minutes: 5))), throwsUnsupportedError);
+    }
     if (!mediaEnabled && podcastsAndCreationEnabled) {
       expect(
         routes['/podcasts']!(tester.element(find.byType(MaterialApp))),
@@ -309,7 +337,6 @@ void main() {
       '/sonartube',
       '/sonarmusic',
       '/dailyemotion',
-      '/radio',
       '/radio/recordings',
       '/tv',
       '/tv/recordings',
