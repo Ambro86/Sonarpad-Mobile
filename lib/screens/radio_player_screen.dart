@@ -2475,7 +2475,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     );
   }
 
-  bool get _canScheduleRecording => mediaEnabled && RecordingFeatureAccess.canAccessRecordings(
+  bool get _canScheduleRecording => RecordingFeatureAccess.canAccessRecordings(
         AppLocalizations.of(context).localeName,
         _isRecordingFeatureUnlocked,
       );

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
+import 'package:sonarpad_mobile_starter/media_build.dart';
 import 'package:sonarpad_mobile_starter/services/recording_feature_access.dart';
 
 void main() {
@@ -41,11 +42,11 @@ void main() {
     }
   });
 
-  test('recording access requires both Italian and a valid code', () {
+  test('recording access requires the full edition, Italian and a valid code', () {
     for (final locale in AppLocalizations.supportedLocales) {
       final language = locale.languageCode;
       expect(RecordingFeatureAccess.canAccessRecordings(language, false), isFalse);
-      expect(RecordingFeatureAccess.canAccessRecordings(language, true), language == 'it');
+      expect(RecordingFeatureAccess.canAccessRecordings(language, true), mediaEnabled && language == 'it');
     }
   });
 
