@@ -35,10 +35,19 @@ class PlayerTestVideoBackend extends VideoPlayerPlatform {
   Future<void> init() async {}
 
   @override
-  Future<int?> createWithOptions(VideoCreationOptions options) async => 1;
+  Future<int?> createWithOptions(VideoCreationOptions options) async {
+    opened.add(options.dataSource.uri);
+    return 1;
+  }
+
+  final opened = <String?>[];
+  bool failFirstVideo = false;
 
   @override
-  Stream<VideoEvent> videoEventsFor(int playerId) => Stream.value(
+  Stream<VideoEvent> videoEventsFor(int playerId) =>
+      failFirstVideo && opened.length == 1
+          ? Stream.error(PlatformException(code: 'VideoError', message: 'HTTP 403'))
+          : Stream.value(
     VideoEvent(
       eventType: VideoEventType.initialized,
       duration: const Duration(minutes: 10),
@@ -111,6 +120,7 @@ Future<void> pumpTestPlayer(
   Duration? initialPosition,
   String? separateVideoUrl,
   Future<PodcastEpisode?> Function()? refreshEpisode,
+  Future<PodcastEpisode?> Function()? retryEpisode,
   bool live = false,
   List<MediaAudioTrack> tracks = const [],
   String? selectedTrackId = 'it',
@@ -134,9 +144,10 @@ Future<void> pumpTestPlayer(
         supportedLocales: AppLocalizations.supportedLocales,
         home: PodcastEpisodePlayerScreen(
           refreshEpisode: refreshEpisode,
+          retryEpisode: retryEpisode,
           extraActions: extraActions,
           episode: PodcastEpisode(
-            id: refreshEpisode == null ? null : 'sonartube:concert',
+            id: retryEpisode != null ? 'sonarmusic:song' : refreshEpisode == null ? null : 'sonartube:concert',
             title: 'Prova velocità',
             isLive: live,
             description: '',
@@ -353,6 +364,33 @@ void main() {
   Future<void> event(WidgetTester tester, String id) async {
     await form(tester).onEvent!(AccessibleListEvent(type: 'activate', id: id));
     await tester.pumpAndSettle();
+  }
+
+  for (final rejectRetry in [false, true]) {
+    testWidgets('SonarMusic automatically reopens once after 403 (rejectRetry=$rejectRetry)', (tester) async {
+      video.failFirstVideo = true;
+      var refreshes = 0;
+      var retries = 0;
+      await pumpTestPlayer(tester, remote: true, selectedTrackId: null,
+        refreshEpisode: () async {
+          refreshes++;
+          throw Exception('not_playable: Sign in to confirm you are not a bot');
+        },
+        retryEpisode: () async {
+          retries++;
+          if (rejectRetry) throw Exception('Still unavailable');
+          return PodcastEpisode(id: 'sonarmusic:song', title: 'Song',
+              description: '', audioUrl: 'https://example.org/fresh.mp4');
+        });
+      expect(refreshes, 1);
+      expect(retries, 1);
+      expect(video.opened, ['https://example.org/video.mp4',
+        if (!rejectRetry) 'https://example.org/fresh.mp4']);
+      expect(video.playing, !rejectRetry);
+      expect(form(tester).sections.expand((s) => s.rows)
+          .singleWhere((r) => r.id == 'play_pause').title, isNot('Riprova'));
+      await disposeTestPlayer(tester);
+    });
   }
 
   for (final live in [false, true]) {

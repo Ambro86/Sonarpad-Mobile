@@ -60,6 +60,7 @@ class PodcastEpisodePlayerScreen extends StatefulWidget {
     this.startWithVideo = false,
     this.startWithVideoThenRestorePreference = false,
     this.refreshEpisode,
+    this.retryEpisode,
     this.navigateEpisode,
     this.previewNextEpisode,
     this.hasPreviousEpisode,
@@ -96,6 +97,9 @@ class PodcastEpisodePlayerScreen extends StatefulWidget {
   /// fails. Other players leave this null and preserve their old behavior.
   final Future<PodcastEpisode?> Function()? refreshEpisode;
 
+  /// Resolve the current item as a new open once if the initial stream refresh fails.
+  final Future<PodcastEpisode?> Function()? retryEpisode;
+
   /// Optional adjacent-item navigation. SonarTube supplies this only when a
   /// video was opened from a channel or playlist. The callback resolves the
   /// adjacent item on demand and returns fresh playable URLs.
@@ -119,7 +123,7 @@ class PodcastEpisodePlayerScreen extends StatefulWidget {
           PodcastService.supportsFeed(episode.audioUrl) &&
           !episode.isLive && episode.videoUrl == null && !isVideoSupported &&
           episode.audioTracks.isEmpty && folderTracks.isEmpty && folderId == null &&
-          refreshEpisode == null && navigateEpisode == null && previewNextEpisode == null;
+          refreshEpisode == null && retryEpisode == null && navigateEpisode == null && previewNextEpisode == null;
     }
     bool localFile(PodcastEpisode track) {
       final uri = Uri.tryParse(track.audioUrl);
@@ -128,7 +132,7 @@ class PodcastEpisodePlayerScreen extends StatefulWidget {
           track.videoUrl == null && track.audioTracks.isEmpty;
     }
     return localMediaEnabled && localDocument && localFile(episode) &&
-        folderTracks.every(localFile) && refreshEpisode == null &&
+        folderTracks.every(localFile) && refreshEpisode == null && retryEpisode == null &&
         navigateEpisode == null && previewNextEpisode == null;
   }
 
@@ -608,7 +612,8 @@ class _PodcastEpisodePlayerScreenState
       final retryHlsTimeout = _isTemporaryYoutubeStream && !allowMediaRefresh &&
           e is TimeoutException && !_temporaryHlsTimeoutRetried;
       if (retryHlsTimeout) { _temporaryHlsTimeoutRetried = true; }
-      if ((allowMediaRefresh || retryHlsTimeout) && await _refreshEpisodeAfterPlaybackFailure(e)) {
+      if ((allowMediaRefresh || retryHlsTimeout) &&
+          await _refreshEpisodeAfterPlaybackFailure(e, retryOpen: allowMediaRefresh && !_loaded)) {
         if (!mounted) return;
         setState(() {
           _loading = false;
@@ -884,7 +889,7 @@ class _PodcastEpisodePlayerScreenState
     }
   }
 
-  Future<bool> _refreshEpisodeAfterPlaybackFailure(Object error) async {
+  Future<bool> _refreshEpisodeAfterPlaybackFailure(Object error, {bool retryOpen = false}) async {
     if (!mediaEnabled) return false;
     _invalidateNativeQueuedNext();
     final refresh = widget.refreshEpisode;
@@ -900,7 +905,18 @@ class _PodcastEpisodePlayerScreenState
       'PodcastPlayer: refreshing temporary media after playback failure: $error, $_logSubject',
     );
     try {
-      final refreshed = await (rejected.resolutionDiagnostic?.attempt.follow(refresh) ?? refresh());
+      final attempt = rejected.resolutionDiagnostic?.attempt;
+      PodcastEpisode? refreshed;
+      try {
+        refreshed = await (attempt?.follow(refresh) ?? refresh());
+      } on Exception catch (failure) {
+        final reopen = widget.retryEpisode;
+        if (!retryOpen || reopen == null || !mounted || failure is SonarTubePlaybackUnavailable) {
+          rethrow;
+        }
+        AppLogger.log('PodcastPlayer: refresh failed, reopening current item once');
+        refreshed = await (attempt?.follow(reopen) ?? reopen());
+      }
       if (!mounted || refreshed == null) return false;
       await _saveVideoBookmark();
       _videoController?.pause();

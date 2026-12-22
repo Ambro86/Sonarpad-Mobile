@@ -486,6 +486,7 @@ class _SonarMusicScreenState extends State<SonarMusicScreen> {
           isVideoSupported: true,
           startWithVideoThenRestorePreference: true,
           refreshEpisode: () => _episode(currentItem(), afterPlaybackFailure: true),
+          retryEpisode: () => _episode(currentItem()),
           navigateEpisode: queue.length > 1 ? navigate : null,
           previewNextEpisode: queue.length > 1 ? previewNext : null,
           hasPreviousEpisode: () => current > 0,
