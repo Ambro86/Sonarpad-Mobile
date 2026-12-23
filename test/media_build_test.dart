@@ -76,9 +76,14 @@ void main() {
       final entries = (await tester.runAsync(ChangelogService().loadEntries))!;
       final signedIos =
           !mediaEnabled && defaultTargetPlatform == TargetPlatform.iOS;
-      final signedVersion = radioEnabled ? '0.5.9' : podcastsAndCreationEnabled ? '0.5.8' : '0.5.7';
+      final signedVersion = audioCatalogsEnabled ? '0.5.10' : radioEnabled ? '0.5.9' : podcastsAndCreationEnabled ? '0.5.8' : '0.5.7';
       expect(entries.first.version, signedIos ? signedVersion : '0.5.6');
-      if (signedIos && radioEnabled) {
+      if (signedIos && audioCatalogsEnabled) {
+        for (final language in entries.first.changesByLanguage.keys) {
+          expect(entries.first.changesFor(language).single,
+              allOf(contains('Shazam'), contains('LibriVox'), contains('Internet Archive')));
+        }
+      } else if (signedIos && radioEnabled) {
         for (final language in entries.first.changesByLanguage.keys) {
           expect(entries.first.changesFor(language).single,
               lookupSupportedAppLocalizations(language).radioHint);
@@ -148,6 +153,22 @@ void main() {
       }
     },
   );
+
+  test('Catalog playback accepts only the matching remote audio sources', () {
+    bool allowed(String id, MediaPlaybackSpeedCategory category, {bool live = false}) =>
+        PodcastEpisodePlayerScreen(
+          episode: PodcastEpisode(id: id, title: 'Book', description: '',
+              audioUrl: 'https://archive.org/download/example/track.mp3', isLive: live),
+          speedCategory: category,
+        ).supportsBuild;
+    const book = MediaPlaybackSpeedCategory.audiobooks;
+    const media = MediaPlaybackSpeedCategory.media;
+    expect(allowed('librivox:1:2', book), audioCatalogsEnabled);
+    expect(allowed('archive:123:track', media), audioCatalogsEnabled);
+    expect(allowed('archive:123:track', book), mediaEnabled);
+    expect(allowed('archive:123:track', media, live: true), mediaEnabled);
+    expect(allowed('sonartube:test', media), mediaEnabled);
+  });
 
   test('Personal player checks every file, including folder tracks', () {
     const file = PodcastEpisode(
@@ -310,6 +331,9 @@ void main() {
         reason: route,
       );
     }
+    for (final route in ['/internet_archive', '/librivox']) {
+      expect(routes.containsKey(route), audioCatalogsEnabled, reason: route);
+    }
     expect(routes.containsKey('/radio'), radioEnabled);
     if (!mediaEnabled && radioEnabled) {
       expect(routes['/radio']!(tester.element(find.byType(MaterialApp))), isA<RadioScreen>());
@@ -346,15 +370,13 @@ void main() {
       '/audiodescriptions',
       '/sonarpad_audiodescriptions',
       '/cinema',
-      '/internet_archive',
-      '/librivox',
     ]) {
       expect(routes.containsKey(route), mediaEnabled, reason: route);
     }
   }, variant: ios);
 
   testWidgets(
-    'Saved audio catalogs survive edition changes without exposing players',
+    'Saved audio catalogs survive edition changes and follow catalog availability',
     (tester) async {
       await prepareLocalFiles(tester);
       configureAccessibleRendererRuntime(useFlutterOnIos: true);
@@ -393,7 +415,7 @@ void main() {
         final local = localMediaDocumentExtensions.contains(doc.extension);
         expect(
           rows.any((r) => r.title == doc.name),
-          local ? localMediaEnabled : mediaEnabled,
+          local ? localMediaEnabled : audioCatalogsEnabled,
           reason: doc.name,
         );
       }
@@ -409,7 +431,7 @@ void main() {
       for (final source in ['internet_archive', 'librivox']) {
         expect(
           find.byKey(ValueKey('external_source_$source')),
-          mediaEnabled ? findsOneWidget : findsNothing,
+          audioCatalogsEnabled ? findsOneWidget : findsNothing,
         );
       }
       final library = DocumentLibraryService();

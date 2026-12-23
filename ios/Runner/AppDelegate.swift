@@ -1,7 +1,7 @@
 import Flutter
 import UIKit
 import MediaPlayer
-#if !SONARPAD_NO_MEDIA
+#if !SONARPAD_NO_MEDIA || SONARPAD_AUDIO_CATALOGS
 import ShazamKit
 #endif
 import AVKit
@@ -9,7 +9,7 @@ import AVFoundation
 import PhotosUI
 import MobileCoreServices
 
-#if !SONARPAD_NO_MEDIA
+#if !SONARPAD_NO_MEDIA || SONARPAD_AUDIO_CATALOGS
 @available(iOS 15.0, *)
 private final class RadioSongMatcher: NSObject, FlutterPlugin, SHSessionDelegate {
   private var session: SHSession?
@@ -84,6 +84,9 @@ private final class RadioSongMatcher: NSObject, FlutterPlugin, SHSessionDelegate
   }
 }
 
+#endif
+
+#if !SONARPAD_NO_MEDIA
 private class AirPlayPicker: NSObject, FlutterPlatformView {
   private let picker: AVRoutePickerView
   init(frame: CGRect) {
@@ -546,6 +549,8 @@ class SonarpadPhotoLibraryImportPlugin: NSObject, FlutterPlugin, PHPickerViewCon
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
 #if !SONARPAD_NO_MEDIA
     engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadAirPlay")?.register(AirPlayPickerFactory(), withId: "sonarpad/airplay")
+#endif
+#if !SONARPAD_NO_MEDIA || SONARPAD_AUDIO_CATALOGS
     if #available(iOS 15.0, *), let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RadioSongMatcher") {
       RadioSongMatcher.register(with: registrar)
     }

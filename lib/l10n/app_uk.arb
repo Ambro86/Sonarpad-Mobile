@@ -372,6 +372,9 @@
   "@sonarpadCodeInvalidMessage": {
     "description": "Localized text for sonarpadCodeInvalidMessage."
   },
+  "audioCatalogChanges": "Слухайте онлайн аудіокниги LibriVox та аудіозаписи Internet Archive. Розпізнавайте пісні на радіо за допомогою Shazam.",
+  "saveCatalogLink": "Зберегти посилання в документах",
+  "catalogLinkSaved": "Посилання збережено в документах.",
   "podcastEditionChanges": "Створюйте аудіоописи власних відео за допомогою ШІ, визначайте персонажів через TMDB і записуйте подкасти з мікрофона. Шукайте подкасти в Apple Podcasts і Spreaker та слухайте випуски онлайн без збереження на пристрої.",
   "localMediaEditionDescription": "У Sonarpad можна читати й редагувати документи, слухати тексти та переглядати новини. Власні аудіо- й відеофайли можна відтворювати, конвертувати, обрізати й об’єднувати, а також відновлювати відтворення із закладок.",
   "readingEditionDescription": "У цій версії Sonarpad можна читати й редагувати документи, слухати тексти за допомогою синтезу мовлення та переглядати новини. Розділ «Медіа» й аудіокаталоги LibriVox та Internet Archive не включено.",

@@ -13,7 +13,8 @@ jobs:
       SONARPAD_LOCAL_MEDIA: 'true'
       SONARPAD_PODCASTS_AND_CREATION: 'true'
       SONARPAD_RADIO: 'true'
-      TESTFLIGHT_VERSION: '0.5.9'
+      SONARPAD_AUDIO_CATALOGS: 'true'
+      TESTFLIGHT_VERSION: '0.5.10'
       APP_NAME: Sonarpad
       BUNDLE_IDENTIFIER: com.ambro86.sonarpad
       IOS_PROFILE_NAME: Sonarpad AppStore
@@ -54,7 +55,7 @@ jobs:
         run: flutter test --exclude-tags golden --dart-define=SONARPAD_ROUTE_CLIENT_TOKEN=${{ secrets.SONARPAD_ROUTE_CLIENT_TOKEN }}
 
       - name: Test signed edition routes and document imports
-        run: flutter test --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_RADIO="$SONARPAD_RADIO" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" --dart-define=SONARPAD_PODCASTS_AND_CREATION="$SONARPAD_PODCASTS_AND_CREATION" test/media_build_test.dart test/radio_schedule_recording_test.dart
+        run: flutter test --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_AUDIO_CATALOGS="$SONARPAD_AUDIO_CATALOGS" --dart-define=SONARPAD_RADIO="$SONARPAD_RADIO" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" --dart-define=SONARPAD_PODCASTS_AND_CREATION="$SONARPAD_PODCASTS_AND_CREATION" test/media_build_test.dart test/radio_schedule_recording_test.dart
 
       - name: Ensure iOS project exists
         run: |
@@ -217,6 +218,7 @@ jobs:
                 if ENV.fetch('SONARPAD_NO_MEDIA') == 'true'
                   key = 'SWIFT_ACTIVE_COMPILATION_CONDITIONS'
                   config.build_settings[key] = [config.build_settings[key] || '$(inherited)', 'SONARPAD_NO_MEDIA'].flatten
+                  config.build_settings[key] << 'SONARPAD_AUDIO_CATALOGS' if ENV.fetch('SONARPAD_AUDIO_CATALOGS') == 'true'
                   config.build_settings[key] << 'SONARPAD_PODCASTS_AND_CREATION' if ENV.fetch('SONARPAD_PODCASTS_AND_CREATION') == 'true'
                 end
               end
@@ -267,7 +269,7 @@ jobs:
           set -o pipefail
           attempt=1
           while true; do
-            if flutter build ios --config-only --build-name="$TESTFLIGHT_VERSION" --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_RADIO="$SONARPAD_RADIO" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" --dart-define=SONARPAD_PODCASTS_AND_CREATION="$SONARPAD_PODCASTS_AND_CREATION" 2>&1 | tee "$RUNNER_TEMP/flutter-config-only.log"; then
+            if flutter build ios --config-only --build-name="$TESTFLIGHT_VERSION" --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_AUDIO_CATALOGS="$SONARPAD_AUDIO_CATALOGS" --dart-define=SONARPAD_RADIO="$SONARPAD_RADIO" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" --dart-define=SONARPAD_PODCASTS_AND_CREATION="$SONARPAD_PODCASTS_AND_CREATION" 2>&1 | tee "$RUNNER_TEMP/flutter-config-only.log"; then
               break
             fi
             if ! grep -Eq 'badResponseStatusCode\((429|500|502|503|504)\)|HTTP/[0-9.]+ (429|500|502|503|504)' "$RUNNER_TEMP/flutter-config-only.log"; then
@@ -329,7 +331,7 @@ jobs:
           while true; do
             if flutter build ipa \
               --release \
-              --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_RADIO="$SONARPAD_RADIO" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" --dart-define=SONARPAD_PODCASTS_AND_CREATION="$SONARPAD_PODCASTS_AND_CREATION" \
+              --dart-define=SONARPAD_NO_MEDIA="$SONARPAD_NO_MEDIA" --dart-define=SONARPAD_AUDIO_CATALOGS="$SONARPAD_AUDIO_CATALOGS" --dart-define=SONARPAD_RADIO="$SONARPAD_RADIO" --dart-define=SONARPAD_LOCAL_MEDIA="$SONARPAD_LOCAL_MEDIA" --dart-define=SONARPAD_PODCASTS_AND_CREATION="$SONARPAD_PODCASTS_AND_CREATION" \
               --build-name="$TESTFLIGHT_VERSION" \
               --build-number=${{ github.run_number }} \
               --dart-define=SONARPAD_ROUTE_CLIENT_TOKEN=${{ secrets.SONARPAD_ROUTE_CLIENT_TOKEN }} \
@@ -380,9 +382,14 @@ jobs:
               raise SystemExit("Unexpected local network configuration")
           native = (app / info["CFBundleExecutable"]).read_bytes()
           dart = (app / "Frameworks/App.framework/App").read_bytes()
-          excluded = [b"sonarpad/radio_song", b"sonarpad/rai_player", b"sonarpad/airplay",
-                      b"archive.org/advancedsearch.php", b"/api/feed/audiobooks",
+          excluded = [b"sonarpad/rai_player", b"sonarpad/airplay", b"youtube_music_resolve.php",
                       b"/radio/recordings", b"sonarpad_pending_recording", b"Radio recording: monitoring started"]
+          catalogs = [b"archive.org/advancedsearch.php", b"/api/feed/audiobooks"]
+          if os.environ["SONARPAD_AUDIO_CATALOGS"] == "true":
+              if any(m not in dart for m in catalogs) or any(b"sonarpad/radio_song" not in binary for binary in (native, dart)):
+                  raise SystemExit("Missing audio catalog or ShazamKit integration")
+          else:
+              excluded.extend(catalogs + [b"sonarpad/radio_song"])
           if os.environ["SONARPAD_RADIO"] == "true":
               if b"api.radio-browser.info" not in dart:
                   raise SystemExit("Missing Radio Browser search")

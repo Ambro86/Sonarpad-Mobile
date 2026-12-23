@@ -1,5 +1,6 @@
 import '../models/media_playback_speed.dart';
 import 'package:flutter/material.dart';
+import '../media_build.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/document_item.dart';
@@ -309,7 +310,7 @@ class _LibrivoxBookScreenState extends State<_LibrivoxBookScreen> {
       );
       await service.add(doc);
       if (!mounted) return;
-            showStatusMessage(context, AppLocalizations.of(context).librivoxAudiobookSaved);
+            showStatusMessage(context, mediaEnabled ? AppLocalizations.of(context).librivoxAudiobookSaved : AppLocalizations.of(context).catalogLinkSaved);
     } catch (error) {
       if (!mounted) return;
             showStatusMessage(context, AppLocalizations.of(context).error(AppLocalizations.of(context).technicalErrorGeneric));
@@ -345,7 +346,7 @@ class _LibrivoxBookScreenState extends State<_LibrivoxBookScreen> {
                 if (book.language.isNotEmpty) AccessibleListRow(id: 'language', kind: 'text', title: l10n.sourceLanguageValue(book.language)),
                 if (book.totalTime.isNotEmpty) AccessibleListRow(id: 'duration', kind: 'text', title: l10n.sourceDurationValue(book.totalTime)),
                 if (book.description.isNotEmpty) AccessibleListRow(id: 'description', kind: 'text', title: book.description),
-                if (widget.allowSave) AccessibleListRow(id: 'save', title: _saving ? l10n.librivoxSaving : l10n.librivoxSaveAudiobook, kind: 'button', enabled: !_saving),
+                if (widget.allowSave) AccessibleListRow(id: 'save', title: _saving ? l10n.librivoxSaving : (mediaEnabled ? l10n.librivoxSaveAudiobook : l10n.saveCatalogLink), kind: 'button', enabled: !_saving),
                 if (book.sections.isEmpty)
                   AccessibleListRow(id: 'empty', kind: 'text', title: l10n.librivoxNoAudioTracks)
                 else
@@ -397,7 +398,7 @@ class _LibrivoxBookScreenState extends State<_LibrivoxBookScreen> {
                       : const Icon(Icons.library_add),
                   label: Text(_saving
                       ? l10n.librivoxSaving
-                      : l10n.librivoxSaveAudiobook),
+                      : (mediaEnabled ? l10n.librivoxSaveAudiobook : l10n.saveCatalogLink)),
                 ),
                 const SizedBox(height: 16),
               ],

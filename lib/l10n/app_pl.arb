@@ -358,6 +358,9 @@
   "@sonarpadCodeInvalidMessage": {
     "description": "Localized text for sonarpadCodeInvalidMessage."
   },
+  "audioCatalogChanges": "Słuchaj online audiobooków z LibriVox i nagrań z Internet Archive. Rozpoznawaj utwory w radiu za pomocą Shazam.",
+  "saveCatalogLink": "Zapisz link w Dokumentach",
+  "catalogLinkSaved": "Link zapisano w Dokumentach.",
   "podcastEditionChanges": "Twórz audiodeskrypcję własnych filmów za pomocą AI, identyfikuj postacie z TMDB i nagrywaj podcasty mikrofonem. Wyszukuj podcasty w Apple Podcasts i Spreaker i słuchaj odcinków online bez zapisywania ich na urządzeniu.",
   "localMediaEditionDescription": "W Sonarpad możesz czytać i edytować dokumenty, słuchać tekstów i przeglądać wiadomości. Możesz też odtwarzać, konwertować, przycinać i łączyć własne pliki audio i wideo oraz wznawiać odtwarzanie od zakładek.",
   "readingEditionDescription": "Ta wersja Sonarpad umożliwia czytanie i edytowanie dokumentów, słuchanie tekstów za pomocą syntezy mowy i przeglądanie wiadomości. Nie zawiera sekcji Media ani katalogów audio LibriVox i Internet Archive.",

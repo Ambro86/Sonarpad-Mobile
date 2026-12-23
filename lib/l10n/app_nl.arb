@@ -372,6 +372,9 @@
   "@sonarpadCodeInvalidMessage": {
     "description": "Localized text for sonarpadCodeInvalidMessage."
   },
+  "audioCatalogChanges": "Stream luisterboeken van LibriVox en audio van Internet Archive. Herken nummers op de radio met Shazam.",
+  "saveCatalogLink": "Link opslaan in Documenten",
+  "catalogLinkSaved": "Link opgeslagen in Documenten.",
   "podcastEditionChanges": "Maak met AI audiobeschrijvingen voor je eigen video’s, herken personages met TMDB en neem podcasts op met de microfoon. Zoek podcasts op Apple Podcasts en Spreaker en beluister afleveringen online zonder ze op je apparaat op te slaan.",
   "localMediaEditionDescription": "Met Sonarpad kun je documenten lezen en bewerken, naar teksten luisteren en het nieuws volgen. Je kunt je eigen audio- en videobestanden afspelen, converteren, bijsnijden en samenvoegen en het afspelen hervatten vanaf een bladwijzer.",
   "readingEditionDescription": "Met deze versie van Sonarpad kun je documenten lezen en bewerken, teksten laten voorlezen en nieuws lezen. De sectie Media en de audiocatalogi van LibriVox en Internet Archive zijn niet inbegrepen.",

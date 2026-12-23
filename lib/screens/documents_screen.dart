@@ -159,7 +159,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
   List<DocumentItem> get _folderDocuments =>
       _service.documents.where((d) => d.parentId == widget.folderId &&
-          (mediaEnabled || !_isRemoteAudioDocument(d)) &&
+          (audioCatalogsEnabled || !_isRemoteAudioDocument(d)) &&
           (localMediaEnabled || !_isLocalMediaDocument(d))).toList();
 
   Future<void> _search() async {
@@ -1641,7 +1641,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   }
 
   Future<void> _openDocument(DocumentItem doc) async {
-    if (!mediaEnabled && _isRemoteAudioDocument(doc)) return;
+    if (!audioCatalogsEnabled && _isRemoteAudioDocument(doc)) return;
     if (!localMediaEnabled && _isLocalMediaDocument(doc)) return;
     if (doc.isFolder) {
       await Navigator.of(context).push(
@@ -1698,7 +1698,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       }
     }
 
-    if (mediaEnabled && _isLibrivoxDocument(doc)) {
+    if (audioCatalogsEnabled && _isLibrivoxDocument(doc)) {
       try {
         final book = librivoxBookFromLibraryPath(doc.path);
         await Navigator.of(context).push(
@@ -1713,7 +1713,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       return;
     }
 
-    if (mediaEnabled && _isInternetArchiveDocument(doc)) {
+    if (audioCatalogsEnabled && _isInternetArchiveDocument(doc)) {
       try {
         final item = internetArchiveItemFromLibraryPath(doc.path);
         await Navigator.of(context).push(
@@ -1823,7 +1823,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
             icon: Icons.public,
             title: l10n.importFromProjectGutenberg,
           ),
-          if (mediaEnabled) ...[
+          if (audioCatalogsEnabled) ...[
             sourceOption(
               value: 'internet_archive',
               icon: Icons.archive_outlined,
@@ -1877,7 +1877,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         await _load();
         setState(() {});
       }
-    } else if (mediaEnabled && source == 'internet_archive') {
+    } else if (audioCatalogsEnabled && source == 'internet_archive') {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           settings: const RouteSettings(name: '/internet_archive'),
@@ -1888,7 +1888,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         await _load();
         setState(() {});
       }
-    } else if (mediaEnabled && source == 'librivox') {
+    } else if (audioCatalogsEnabled && source == 'librivox') {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           settings: const RouteSettings(name: '/librivox'),

@@ -13,3 +13,6 @@ const podcastsAndCreationEnabled = mediaEnabled ||
 /// Enable radio discovery and listening independently of stream recording.
 const radioEnabled = mediaEnabled ||
     (podcastsAndCreationEnabled && bool.fromEnvironment('SONARPAD_RADIO'));
+
+const audioCatalogsEnabled = mediaEnabled ||
+    (radioEnabled && bool.fromEnvironment('SONARPAD_AUDIO_CATALOGS'));

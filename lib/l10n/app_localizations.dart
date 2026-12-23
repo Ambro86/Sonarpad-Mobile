@@ -1082,6 +1082,24 @@ abstract class AppLocalizations {
   /// **'Il codice Sonarpad inserito non è valido. Verifica di averlo copiato senza spazi aggiuntivi.'**
   String get sonarpadCodeInvalidMessage;
 
+  /// No description provided for @audioCatalogChanges.
+  ///
+  /// In it, this message translates to:
+  /// **'Ascolta in streaming gli audiolibri di LibriVox e gli audio di Internet Archive. Nelle radio puoi riconoscere i brani con Shazam.'**
+  String get audioCatalogChanges;
+
+  /// No description provided for @saveCatalogLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva il collegamento nei Documenti'**
+  String get saveCatalogLink;
+
+  /// No description provided for @catalogLinkSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Collegamento salvato nei Documenti.'**
+  String get catalogLinkSaved;
+
   /// No description provided for @podcastEditionChanges.
   ///
   /// In it, this message translates to:

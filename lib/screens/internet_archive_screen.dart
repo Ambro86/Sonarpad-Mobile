@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../media_build.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/document_item.dart';
@@ -372,7 +373,7 @@ class _InternetArchiveItemScreenState
       if (!mounted) return;
       showStatusMessage(
         context,
-        AppLocalizations.of(context).audioSavedInDocuments,
+        mediaEnabled ? AppLocalizations.of(context).audioSavedInDocuments : AppLocalizations.of(context).catalogLinkSaved,
       );
     } catch (error) {
       if (!mounted) return;
@@ -403,7 +404,7 @@ class _InternetArchiveItemScreenState
                 sections: [AccessibleListSection(rows: [
                   AccessibleListRow(id: 'error', kind: 'text', title: _internetArchiveErrorMessage(snapshot.error, l10n)),
                   AccessibleListRow(id: 'retry', title: l10n.retry, kind: 'button'),
-                  if (widget.allowSave) AccessibleListRow(id: 'save', title: l10n.saveAudioInDocuments, kind: 'button', enabled: !_saving),
+                  if (widget.allowSave) AccessibleListRow(id: 'save', title: (mediaEnabled ? l10n.saveAudioInDocuments : l10n.saveCatalogLink), kind: 'button', enabled: !_saving),
                 ])],
                 onEvent: (event) {
                   if (event.type != 'activate') return;
@@ -427,7 +428,7 @@ class _InternetArchiveItemScreenState
                     onPressed:
                         _saving ? null : () => _saveToLibrary(widget.item),
                     icon: const Icon(Icons.library_add),
-                    label: Text(l10n.saveAudioInDocuments),
+                    label: Text((mediaEnabled ? l10n.saveAudioInDocuments : l10n.saveCatalogLink)),
                   ),
                 ],
               ],
@@ -440,7 +441,7 @@ class _InternetArchiveItemScreenState
                 AccessibleListRow(id: 'title', kind: 'header', title: item.title),
                 if (item.creator.isNotEmpty) AccessibleListRow(id: 'creator', kind: 'text', title: item.creator),
                 if (item.description.isNotEmpty) AccessibleListRow(id: 'description', kind: 'text', title: item.description),
-                if (widget.allowSave) AccessibleListRow(id: 'save', title: _saving ? l10n.librivoxSaving : l10n.saveAudioInDocuments, kind: 'button', enabled: !_saving),
+                if (widget.allowSave) AccessibleListRow(id: 'save', title: _saving ? l10n.librivoxSaving : (mediaEnabled ? l10n.saveAudioInDocuments : l10n.saveCatalogLink), kind: 'button', enabled: !_saving),
                 if (item.tracks.isEmpty)
                   AccessibleListRow(id: 'empty', kind: 'text', title: l10n.noAudioTracksAvailable)
                 else
@@ -488,7 +489,7 @@ class _InternetArchiveItemScreenState
                       : const Icon(Icons.library_add),
                   label: Text(_saving
                       ? l10n.librivoxSaving
-                      : l10n.saveAudioInDocuments),
+                      : (mediaEnabled ? l10n.saveAudioInDocuments : l10n.saveCatalogLink)),
                 ),
                 const SizedBox(height: 16),
               ],

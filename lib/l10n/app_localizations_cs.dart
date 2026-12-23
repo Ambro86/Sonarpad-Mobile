@@ -525,6 +525,16 @@ class AppLocalizationsCs extends AppLocalizations {
       'Kód Sonarpadu není platný. Zkontrolujte, zda jste ho zkopírovali bez mezer navíc.';
 
   @override
+  String get audioCatalogChanges =>
+      'Poslouchejte online audioknihy z LibriVoxu a nahrávky z Internet Archive. Pomocí Shazamu rozpoznáte skladby v rádiu.';
+
+  @override
+  String get saveCatalogLink => 'Uložit odkaz do Dokumentů';
+
+  @override
+  String get catalogLinkSaved => 'Odkaz byl uložen do Dokumentů.';
+
+  @override
   String get podcastEditionChanges =>
       'Vytvářejte audiopopisy vlastních videí pomocí AI, identifikujte postavy pomocí TMDB a nahrávejte podcasty mikrofonem. Vyhledávejte podcasty na Apple Podcasts a Spreakeru a poslouchejte je online bez uložení do zařízení.';
 

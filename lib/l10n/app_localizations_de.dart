@@ -528,6 +528,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Sonarpad-Code ist ungültig. Prüfe, ob du ihn ohne zusätzliche Leerzeichen kopiert hast.';
 
   @override
+  String get audioCatalogChanges =>
+      'Streame Hörbücher von LibriVox und Audioinhalte aus dem Internet Archive. Erkenne Songs im Radio mit Shazam.';
+
+  @override
+  String get saveCatalogLink => 'Link in Dokumente speichern';
+
+  @override
+  String get catalogLinkSaved => 'Link in Dokumente gespeichert.';
+
+  @override
   String get podcastEditionChanges =>
       'Erstelle mit KI Audiodeskriptionen für eigene Videos, identifiziere Figuren mit TMDB und nimm Podcasts mit dem Mikrofon auf. Suche auf Apple Podcasts und Spreaker nach Podcasts und streame Folgen, ohne sie auf dem Gerät zu speichern.';
 

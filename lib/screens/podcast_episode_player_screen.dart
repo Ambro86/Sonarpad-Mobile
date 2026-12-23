@@ -117,8 +117,13 @@ class PodcastEpisodePlayerScreen extends StatefulWidget {
   // Check every track before handing a folder queue to the native player.
   bool get supportsBuild {
     if (mediaEnabled) return true;
+    final catalogTrack = audioCatalogsEnabled &&
+        ((speedCategory == MediaPlaybackSpeedCategory.audiobooks &&
+                episode.id?.startsWith('librivox:') == true) ||
+            (speedCategory == MediaPlaybackSpeedCategory.media &&
+                episode.id?.startsWith('archive:') == true));
     if (podcastsAndCreationEnabled && !localDocument &&
-        speedCategory == MediaPlaybackSpeedCategory.podcasts) {
+        (speedCategory == MediaPlaybackSpeedCategory.podcasts || catalogTrack)) {
       return PodcastBookmarksService.isUrl(episode.audioUrl) &&
           PodcastService.supportsFeed(episode.audioUrl) &&
           !episode.isLive && episode.videoUrl == null && !isVideoSupported &&
@@ -152,7 +157,8 @@ class _PodcastEpisodePlayerScreenState
   final _settings = AppSettingsService();
   late final _podcastService = PodcastService();
   bool get _canUseChapters => mediaEnabled ||
-      (podcastsAndCreationEnabled && !widget.localDocument && widget.supportsBuild);
+      (podcastsAndCreationEnabled && !widget.localDocument &&
+          widget.speedCategory == MediaPlaybackSpeedCategory.podcasts && widget.supportsBuild);
   bool get _hasChapters => _canUseChapters &&
       (_podcastService.hasChapterSource(_episode) ||
           (_detectedChapters?.isNotEmpty ?? false));

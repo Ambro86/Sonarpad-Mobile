@@ -372,6 +372,9 @@
   "@sonarpadCodeInvalidMessage": {
     "description": "Localized text for sonarpadCodeInvalidMessage."
   },
+  "audioCatalogChanges": "Streame Hörbücher von LibriVox und Audioinhalte aus dem Internet Archive. Erkenne Songs im Radio mit Shazam.",
+  "saveCatalogLink": "Link in Dokumente speichern",
+  "catalogLinkSaved": "Link in Dokumente gespeichert.",
   "podcastEditionChanges": "Erstelle mit KI Audiodeskriptionen für eigene Videos, identifiziere Figuren mit TMDB und nimm Podcasts mit dem Mikrofon auf. Suche auf Apple Podcasts und Spreaker nach Podcasts und streame Folgen, ohne sie auf dem Gerät zu speichern.",
   "localMediaEditionDescription": "Mit Sonarpad kannst du Dokumente lesen und bearbeiten, Texte anhören und Nachrichten lesen. Du kannst eigene Audio- und Videodateien abspielen, konvertieren, schneiden und zusammenfügen und die Wiedergabe ab einem Lesezeichen fortsetzen.",
   "readingEditionDescription": "Mit dieser Version von Sonarpad kannst du Dokumente lesen und bearbeiten, Texte vorlesen lassen und Nachrichten lesen. Der Bereich Medien und die Audiokataloge von LibriVox und Internet Archive sind nicht enthalten.",

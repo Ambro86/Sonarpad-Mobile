@@ -697,8 +697,8 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
         '/treccani': (context) =>
             italianOnlyRoute(context, const TreccaniScreen()),
         '/gutenberg': (_) => const GutenbergScreen(),
-        if (mediaEnabled) '/internet_archive': (_) => const InternetArchiveScreen(),
-        if (mediaEnabled) '/librivox': (_) => const LibrivoxScreen(),
+        if (audioCatalogsEnabled) '/internet_archive': (_) => const InternetArchiveScreen(),
+        if (audioCatalogsEnabled) '/librivox': (_) => const LibrivoxScreen(),
         '/poetrydb': (_) => const PoetryDbScreen(),
         '/bdciechi': (context) =>
             italianOnlyRoute(context, const BdCiechiLoginScreen()),

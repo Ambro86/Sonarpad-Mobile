@@ -505,6 +505,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sonarpadCodeInvalidMessage => 'Sonarpad 代码无效。请确认复制时没有多余的空格。';
 
   @override
+  String get audioCatalogChanges =>
+      '在线播放 LibriVox 有声书和 Internet Archive 音频，使用 Shazam 识别电台播放的歌曲。';
+
+  @override
+  String get saveCatalogLink => '将链接保存到文档';
+
+  @override
+  String get catalogLinkSaved => '链接已保存到文档。';
+
+  @override
   String get podcastEditionChanges =>
       '为自己的视频生成 AI 口述影像，使用 TMDB 识别角色，并通过麦克风录制播客。你可以在 Apple Podcasts 和 Spreaker 上搜索播客，在线播放单集，无需将其保存到设备。';
 
@@ -6652,6 +6662,16 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get sonarpadCodeInvalidMessage => 'Sonarpad 代码无效。请确认复制时没有多余的空格。';
+
+  @override
+  String get audioCatalogChanges =>
+      '在线播放 LibriVox 有声书和 Internet Archive 音频，使用 Shazam 识别电台播放的歌曲。';
+
+  @override
+  String get saveCatalogLink => '将链接保存到文档';
+
+  @override
+  String get catalogLinkSaved => '链接已保存到文档。';
 
   @override
   String get podcastEditionChanges =>

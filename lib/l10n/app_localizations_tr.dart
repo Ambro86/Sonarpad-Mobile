@@ -525,6 +525,16 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sonarpad kodu geçerli değil. Kodu fazladan boşluk bırakmadan kopyaladığınızdan emin olun.';
 
   @override
+  String get audioCatalogChanges =>
+      'LibriVox sesli kitaplarını ve Internet Archive ses kayıtlarını çevrimiçi dinleyin. Radyoda çalan şarkıları Shazam ile tanıyın.';
+
+  @override
+  String get saveCatalogLink => 'Bağlantıyı Belgelere kaydet';
+
+  @override
+  String get catalogLinkSaved => 'Bağlantı Belgelere kaydedildi.';
+
+  @override
   String get podcastEditionChanges =>
       'Kendi videolarınız için yapay zekâyla sesli betimleme oluşturun, TMDB ile karakterleri belirleyin ve mikrofonla podcast kaydedin. Apple Podcasts ve Spreaker’da podcast arayın ve bölümleri cihazınıza kaydetmeden çevrimiçi dinleyin.';
 

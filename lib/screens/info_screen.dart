@@ -81,8 +81,12 @@ class _InfoScreenState extends State<InfoScreen> {
     final description = mediaEnabled
         ? l10n.infoDescription
         : podcastsAndCreationEnabled
-            ? '${l10n.localMediaEditionDescription} ${l10n.podcastEditionChanges}'
-                "${radioEnabled ? ' ${l10n.radioHint}' : ''}"
+            ? [
+                l10n.localMediaEditionDescription,
+                l10n.podcastEditionChanges,
+                if (radioEnabled) l10n.radioHint,
+                if (audioCatalogsEnabled) l10n.audioCatalogChanges,
+              ].join(' ')
             : localMediaEnabled
                 ? l10n.localMediaEditionDescription
                 : l10n.readingEditionDescription;
