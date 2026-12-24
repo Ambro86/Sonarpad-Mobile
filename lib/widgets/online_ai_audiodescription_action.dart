@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../media_build.dart';
 import '../services/online_ai_audiodescription_source_service.dart';
 import '../services/sonartube_media_export_service.dart';
 import '../services/sonartube_service.dart';
@@ -19,6 +20,7 @@ Future<void> createAiAudiodescriptionFromSonarTube(
   required SonarTubeService service,
   required SonarTubeItem item,
 }) async {
+  if (!mediaEnabled) return;
   if (item.kind != SonarTubeItemKind.video || item.isLive) return;
   if (!await RecordingFeatureAccess.isUnlocked() || !context.mounted) return;
   await _prepareAndOpenAiAudiodescription(

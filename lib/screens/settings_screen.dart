@@ -1122,8 +1122,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool get _canAccessOnlineMedia =>
       RecordingFeatureAccess.canAccessOnlineMedia(_extraFeaturesUnlocked);
 
+  bool get _canAccessSonarPlayer =>
+      mediaEnabled ? _canAccessOnlineMedia : sonarStreamingEnabled;
+
   Future<void> _openSonarTubePlayerActionsSettings() async {
-    if (!mediaEnabled || !_canAccessOnlineMedia) return;
+    if (!_canAccessSonarPlayer) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         settings: const RouteSettings(
@@ -1481,7 +1484,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               toggleValue: _preferRaiAudioDescription,
               valueLabel: toggleLabel(_preferRaiAudioDescription),
             ),
-          if (_canAccessOnlineMedia)
+          if (_canAccessSonarPlayer)
             AccessibleListRow(
               id: 'sonartube_player_actions',
               title: l10n.settingsSonarTubePlayerActions,
@@ -2525,7 +2528,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 12),
                     ],
-                    if (_canAccessOnlineMedia) ...[
+                    if (_canAccessSonarPlayer) ...[
                       ListTile(
                         key: const ValueKey(
                           'settings-sonartube-player-actions',

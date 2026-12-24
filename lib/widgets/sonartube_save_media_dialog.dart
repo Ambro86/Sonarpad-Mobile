@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 
 import '../l10n/app_localizations.dart';
+import '../media_build.dart';
 import '../services/media_export_destination_service.dart';
 import '../services/sonartube_media_export_service.dart';
 import '../services/sonartube_service.dart';
@@ -28,6 +29,7 @@ Future<void> saveSonarTubeMediaWithDestination(
   SonarTubeService? describedService,
   SonarTubeMediaExportService? exportService,
 }) async {
+  if (!mediaEnabled) return;
   if (item.kind != SonarTubeItemKind.video || item.isLive) return;
 
   final l10n = AppLocalizations.of(context);

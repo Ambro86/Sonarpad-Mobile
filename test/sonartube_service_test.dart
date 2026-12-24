@@ -1274,7 +1274,7 @@ void main() {
 
       final media = await service.resolve(video);
 
-      expect(directRequests, 4);
+      expect(directRequests, 5);
       expect(serverRequests, 1);
       expect(media.videoUrl, 'https://media.test/server-video.mp4');
       expect(media.audioUrl, 'https://media.test/server-audio.m4a');

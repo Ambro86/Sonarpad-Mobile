@@ -135,8 +135,8 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   }
 
   Future<void> _searchRecognizedSong() async {
-    if (!mediaEnabled || !_showSongRecognition) return;
-    if (RecordingFeatureAccess.requiresOnlineMediaCode &&
+    if (!sonarStreamingEnabled || !_showSongRecognition) return;
+    if (mediaEnabled && RecordingFeatureAccess.requiresOnlineMediaCode &&
         !await RecordingFeatureAccess.isUnlocked()) {
       return;
     }
@@ -3335,7 +3335,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
             enabled: audioPlaying && _songRequest == null),
         if (_showSongRecognition && _songResult != null)
           AccessibleListRow(id: 'recognized_song', kind: 'text', title: _songResult!),
-        if (mediaEnabled && _showSongRecognition && _recognizedTitle.isNotEmpty)
+        if (sonarStreamingEnabled && _showSongRecognition && _recognizedTitle.isNotEmpty)
           AccessibleListRow(id: 'search_recognized_song', kind: 'button', title: l10n.radioSearchSongWithSonarMusic),
         if (_showCastButton) AccessibleListRow(id: 'chromecast',
           title: l10n.castToDevice, kind: 'button', enabled: !_loading && !_castRouteOpen),
@@ -3527,7 +3527,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
               ),
             ),
           if (_showSongRecognition && _songResult != null) Text(_songResult!),
-          if (mediaEnabled && _showSongRecognition && _recognizedTitle.isNotEmpty)
+          if (sonarStreamingEnabled && _showSongRecognition && _recognizedTitle.isNotEmpty)
             OutlinedButton.icon(onPressed: _searchRecognizedSong, icon: const Icon(Icons.search),
               label: Text(l10n.radioSearchSongWithSonarMusic)),
           if (_showCastButton) OutlinedButton.icon(

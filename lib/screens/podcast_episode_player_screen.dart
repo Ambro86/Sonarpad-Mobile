@@ -116,9 +116,25 @@ class PodcastEpisodePlayerScreen extends StatefulWidget {
   final bool autoNavigateNext;
   final List<PodcastPlayerExtraAction> extraActions;
 
+  bool get _sonarPlayer => sonarStreamingEnabled &&
+      speedCategory == MediaPlaybackSpeedCategory.sonartube &&
+      !localDocument && !italianStream && folderId == null && folderTracks.isEmpty;
+
+  bool _supportsSonarEpisode(PodcastEpisode item) {
+    final id = item.id ?? '';
+    return (id.startsWith('sonartube:') || id.startsWith('sonarmusic:')) &&
+        PodcastBookmarksService.isUrl(item.audioUrl) &&
+        (item.videoUrl == null ||
+            (isVideoSupported && PodcastBookmarksService.isUrl(item.videoUrl!))) &&
+        item.audioTracks.every((track) =>
+            PodcastBookmarksService.isUrl(track.url) &&
+            track.fallbackUrls.every(PodcastBookmarksService.isUrl));
+  }
+
   // Check every track before handing a folder queue to the native player.
   bool get supportsBuild {
     if (mediaEnabled) return true;
+    if (_sonarPlayer) return _supportsSonarEpisode(episode);
     if (italianStream) {
       final video = episode.videoUrl;
       return italianStreamingEnabled && !localDocument &&
@@ -241,7 +257,8 @@ class _PodcastEpisodePlayerScreenState
   bool _recoveringTemporaryStream = false;
   bool _temporaryHlsTimeoutRetried = false;
   int _temporaryPauseGeneration = 0;
-  bool get _isTemporaryYoutubeStream => mediaEnabled && widget.refreshEpisode != null &&
+  bool get _canUseStreamQueue => mediaEnabled || widget._sonarPlayer;
+  bool get _isTemporaryYoutubeStream => _canUseStreamQueue && widget.refreshEpisode != null &&
       ((_episode.id ?? '').startsWith('sonartube:') ||
        (_episode.id ?? '').startsWith('sonarmusic:') ||
        (_episode.id ?? '').startsWith('cinema_trailer:'));
@@ -446,7 +463,7 @@ class _PodcastEpisodePlayerScreenState
               mixWithOthers: Platform.isAndroid,
             ),
           );
-        } else if (mediaEnabled || (italianStreamingEnabled && widget.italianStream)) {
+        } else if (_canUseStreamQueue || (italianStreamingEnabled && widget.italianStream)) {
           _videoController = VideoPlayerController.networkUrl(
             uri,
             videoPlayerOptions: VideoPlayerOptions(
@@ -907,7 +924,7 @@ class _PodcastEpisodePlayerScreenState
   }
 
   Future<bool> _refreshEpisodeAfterPlaybackFailure(Object error, {bool retryOpen = false}) async {
-    if (!mediaEnabled) return false;
+    if (!_canUseStreamQueue) return false;
     _invalidateNativeQueuedNext();
     final refresh = widget.refreshEpisode;
     if (refresh == null || _refreshingEpisode) return false;
@@ -935,6 +952,7 @@ class _PodcastEpisodePlayerScreenState
         refreshed = await (attempt?.follow(reopen) ?? reopen());
       }
       if (!mounted || refreshed == null) return false;
+      if (!mediaEnabled && !widget._supportsSonarEpisode(refreshed)) return false;
       await _saveVideoBookmark();
       _videoController?.pause();
       _videoController?.dispose();
@@ -972,11 +990,11 @@ class _PodcastEpisodePlayerScreenState
   }
 
   bool get _hasNavigablePrevious =>
-      mediaEnabled && widget.navigateEpisode != null &&
+      _canUseStreamQueue && widget.navigateEpisode != null &&
       (widget.hasPreviousEpisode?.call() ?? false);
 
   bool get _hasNavigableNext =>
-      mediaEnabled && widget.navigateEpisode != null &&
+      _canUseStreamQueue && widget.navigateEpisode != null &&
       (widget.hasNextEpisode?.call() ?? false);
 
   bool get _canNavigatePrevious =>
@@ -998,7 +1016,7 @@ class _PodcastEpisodePlayerScreenState
   /// Screen-locked audio-only SonarTube/Music: queue before the current media
   /// finishes, allowing the native audio engine to continue without Dart.
   Future<void> _prepareNativeQueuedNext() async {
-    if (!mediaEnabled) return;
+    if (!_canUseStreamQueue) return;
     final preview = widget.previewNextEpisode;
     if (!mounted || !widget.autoNavigateNext || preview == null ||
         !_loaded || _loading || _isVideoEnabled || _videoController != null ||
@@ -1016,6 +1034,7 @@ class _PodcastEpisodePlayerScreenState
           _videoController != null || !_hasNavigableNext || next == null) {
         return;
       }
+      if (!mediaEnabled && !widget._supportsSonarEpisode(next)) return;
       final uri = Uri.parse(next.audioUrl);
       final id = next.id ?? 'media:${uri.scheme}://${uri.host}${uri.path}';
       final index = await _audio.queueNextUrl(next.audioUrl,
@@ -1036,7 +1055,7 @@ class _PodcastEpisodePlayerScreenState
   }
 
   Future<void> _handleNativeQueuedAdvance(int index) async {
-    if (!mediaEnabled) return;
+    if (!_canUseStreamQueue) return;
     final next = _nativeQueuedNext;
     if (!mounted || next == null || index != _nativeQueuedNextIndex ||
         _nativeQueueAdvancing) {
@@ -1147,6 +1166,7 @@ class _PodcastEpisodePlayerScreenState
       }
       final replacement = await navigate!(direction);
       if (!mounted || replacement == null) return;
+      if (!mediaEnabled && !widget._supportsSonarEpisode(replacement)) return;
 
       await _saveVideoBookmark();
       if (_videoController == null) {

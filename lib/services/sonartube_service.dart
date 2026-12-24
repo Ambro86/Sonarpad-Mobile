@@ -799,18 +799,31 @@ class SonarTubeService {
   }) async {
     Object? lastError;
     for (final profile in _playerProfiles) {
-      try {
-        return await SonarTubeResolvedMedia.diagnose(
-          'direct_${profile.toLowerCase()}', videoId,
-          () => _resolveDirectPlayerUntraced(videoId,
-            clientName: profile, alternativeAudio: profile == 'VISIONOS',
-            fallbackTitle: fallbackTitle, fallbackChannel: fallbackChannel));
-      } on SonarTubeScheduledVideo {
-        rethrow;
-      } catch (error) {
-        if (error is SonarTubePlaybackUnavailable && error.regionBlocked) rethrow;
-        lastError = error;
-        await AppLogger.log('SonarTube $profile player failed id=$videoId error=$error');
+      final attempts = profile == 'VISIONOS' ? 2 : 1;
+      for (var attempt = 1; attempt <= attempts; attempt++) {
+        try {
+          return await SonarTubeResolvedMedia.diagnose(
+            'direct_${profile.toLowerCase()}', videoId, () {
+              MediaResolveAttempt.current?.record('player_attempt', {
+                'profile': profile,
+                'attempt': attempt,
+              });
+              return _resolveDirectPlayerUntraced(videoId,
+                clientName: profile, alternativeAudio: profile == 'VISIONOS',
+                fallbackTitle: fallbackTitle, fallbackChannel: fallbackChannel);
+            });
+        } on SonarTubeScheduledVideo {
+          rethrow;
+        } catch (error) {
+          if (error is SonarTubePlaybackUnavailable && error.regionBlocked) rethrow;
+          lastError = error;
+          await AppLogger.log('SonarTube $profile player failed id=$videoId '
+              'attempt=$attempt error=$error');
+          if (error is _InnerTubeHttpFailure &&
+              error.statusCode < 500 && error.statusCode != 408) {
+            break;
+          }
+        }
       }
     }
     throw lastError!;
@@ -824,7 +837,8 @@ class SonarTubeService {
     String? clientName,
   }) async {
     final data = await _playerDataDirect(videoId,
-        alternativeAudio: alternativeAudio, clientName: clientName);
+        alternativeAudio: alternativeAudio, clientName: clientName,
+        retryWithVisitor: false);
     final playability = _asMap(data['playabilityStatus']);
     final status = _string(playability?['status']);
     if (status != 'OK') {
@@ -2324,6 +2338,7 @@ class SonarTubeService {
     bool alternativeAudio = false,
     String? visitorData,
     String? clientName,
+    bool retryWithVisitor = true,
   }) async {
     if (!RegExp(r'^[A-Za-z0-9_-]{11}$').hasMatch(videoId)) {
       throw const FormatException('invalid_video_id');
@@ -2377,7 +2392,9 @@ class SonarTubeService {
       };
     var data = await _postInnerTube(_youtubePlayerEndpoint, payload,
         webClient: false, timeout: const Duration(seconds: 3));
-    if (profile == 'VISIONOS' && _asMap(data['playabilityStatus'])?['status'] != 'OK') {
+    // Playback retries the entire resolution, including failures without visitor data.
+    if (retryWithVisitor && profile == 'VISIONOS' &&
+        _asMap(data['playabilityStatus'])?['status'] != 'OK') {
       final visitor = _string(_asMap(data['responseContext'])?['visitorData']);
       if (visitor != null && visitorData == null) {
         (payload['context']['client'] as Map)['visitorData'] = visitor;

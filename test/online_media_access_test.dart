@@ -30,8 +30,9 @@ void main() {
             isRaiPlaySoundCodeValid: code == 'sound',
           );
           final online = mediaEnabled && (!ios || unlocked);
-          expect(ids.contains(HomeItemIds.sonarTube), online);
-          expect(ids.contains(HomeItemIds.sonarMusic), online);
+          final sonar = mediaEnabled ? online : sonarStreamingEnabled;
+          expect(ids.contains(HomeItemIds.sonarTube), sonar);
+          expect(ids.contains(HomeItemIds.sonarMusic), sonar);
           expect(ids.contains(HomeItemIds.cinema), online);
           expect(ids.contains(HomeItemIds.radio), mediaEnabled ? online : radioEnabled);
           expect(ids.contains(HomeItemIds.podcasts), mediaEnabled ? online : podcastsAndCreationEnabled);
@@ -67,9 +68,11 @@ void main() {
       '/sonartube': SonarTubeScreen,
       '/sonarmusic': SonarMusicScreen,
     }.entries) {
+      final publicStream = sonarStreamingEnabled &&
+          (entry.key == '/sonartube' || entry.key == '/sonarmusic');
       if (!mediaEnabled) {
         final routes = tester.widget<MaterialApp>(find.byType(MaterialApp)).routes!;
-        final available = (entry.key == '/radio' && radioEnabled) ||
+        final available = publicStream || (entry.key == '/radio' && radioEnabled) ||
             (entry.key == '/podcasts' && podcastsAndCreationEnabled);
         expect(routes.containsKey(entry.key), available, reason: entry.key);
         if (available) {

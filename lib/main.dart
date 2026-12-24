@@ -683,10 +683,16 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
           '/radio': (_) => mediaEnabled
               ? const OnlineMediaAccess(child: RadioScreen())
               : const RadioScreen(),
+        if (sonarStreamingEnabled) ...{
+          '/sonartube': (_) => mediaEnabled
+              ? const OnlineMediaAccess(child: SonarTubeScreen())
+              : const SonarTubeScreen(),
+          '/sonarmusic': (_) => mediaEnabled
+              ? const OnlineMediaAccess(child: SonarMusicScreen())
+              : const SonarMusicScreen(),
+        },
         if (mediaEnabled) ...{
-          '/sonartube': (_) => const OnlineMediaAccess(child: SonarTubeScreen()),
           '/dailyemotion': (_) => const DailyEmotionScreen(),
-          '/sonarmusic': (_) => const OnlineMediaAccess(child: SonarMusicScreen()),
           '/radio/recordings': (_) =>
               const OnlineMediaAccess(child: RadioRecordingsScreen()),
           '/tv/recordings': (context) =>

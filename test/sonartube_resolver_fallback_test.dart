@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -56,7 +57,7 @@ void main() {
            if (name == 'ANDROID_VR') 'responseContext': {'visitorData': 'shared-session'}}), 200);
     }));
     final media = await service.resolveUrl('FRHIrtaCauI', fallbackTitle: 'Video');
-    expect(calls, ['VISIONOS', 'ANDROID', 'ANDROID_VR', 'IOS_PRODUCER']);
+    expect(calls, ['VISIONOS', 'VISIONOS', 'ANDROID', 'ANDROID_VR', 'IOS_PRODUCER']);
     expect(media.audioUrl, 'https://example.org/it.m3u8');
     expect(media.videoUrl, 'https://example.org/video.m3u8');
     expect(media.selectedAudioTrackId, 'it.4');
@@ -80,6 +81,29 @@ void main() {
     expect(calls, 2);
     expect(media.audioUrl, 'https://example.org/it.m3u8');
   });
+
+  for (final failure in ['missing visitor', 'network', 'timeout', 'HTTP 503']) {
+    test('VISIONOS retries once after $failure', () async {
+      final calls = <String>[];
+      final service = SonarTubeService(client: MockClient((req) async {
+        if (req.method == 'GET') return http.Response(master, 200);
+        final client = jsonDecode(req.body)['context']['client'] as Map;
+        calls.add(client['clientName'] as String);
+        if (calls.length == 1) {
+          if (failure == 'network') throw http.ClientException('offline');
+          if (failure == 'timeout') throw TimeoutException('timeout');
+          if (failure == 'HTTP 503') return http.Response('', 503);
+          return http.Response(jsonEncode({
+            'playabilityStatus': {'status': 'LOGIN_REQUIRED'},
+          }), 200);
+        }
+        return http.Response(jsonEncode(response()), 200);
+      }));
+      final media = await service.resolveUrl('FRHIrtaCauI', fallbackTitle: 'Video');
+      expect(calls, ['VISIONOS', 'VISIONOS']);
+      expect(media.audioUrl, 'https://example.org/it.m3u8');
+    });
+  }
 
   test('adaptive fallback keeps original audio when HLS cannot be loaded', () async {
     final service = SonarTubeService(client: MockClient((req) async =>

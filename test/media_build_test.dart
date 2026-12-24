@@ -95,7 +95,7 @@ void main() {
       final entries = (await tester.runAsync(ChangelogService().loadEntries))!;
       final signedIos =
           !mediaEnabled && defaultTargetPlatform == TargetPlatform.iOS;
-      final signedVersion = italianStreamingEnabled ? '0.5.11' : audioCatalogsEnabled ? '0.5.10' : radioEnabled ? '0.5.9' : podcastsAndCreationEnabled ? '0.5.8' : '0.5.7';
+      final signedVersion = sonarStreamingEnabled ? '0.5.12' : italianStreamingEnabled ? '0.5.11' : audioCatalogsEnabled ? '0.5.10' : radioEnabled ? '0.5.9' : podcastsAndCreationEnabled ? '0.5.8' : '0.5.7';
       expect(entries.first.version, signedIos ? signedVersion : '0.5.6');
       if (signedIos && italianStreamingEnabled) {
         for (final language in entries.first.changesByLanguage.keys) {
@@ -324,6 +324,7 @@ void main() {
         final expected = <String>{
           if (localMediaEnabled) ...tools,
           if (radioEnabled) HomeItemIds.radio,
+          if (sonarStreamingEnabled) ...[HomeItemIds.sonarTube, HomeItemIds.sonarMusic],
           if (podcastsAndCreationEnabled) ...[
             HomeItemIds.podcasts,
             HomeItemIds.podcastRecorder,
@@ -375,9 +376,11 @@ void main() {
       expect(routes.containsKey(route), audioCatalogsEnabled, reason: route);
     }
     for (final route in ['/tv', '/raiplay', '/raiplaysound', '/la7play',
-        '/audiodescriptions', '/sonarpad_audiodescriptions']) {
-      expect(routes.containsKey(route), italianStreamingEnabled, reason: route);
-      if (italianStreamingEnabled && !mediaEnabled) {
+        '/audiodescriptions', '/sonarpad_audiodescriptions', '/sonartube', '/sonarmusic']) {
+      final enabled = route == '/sonartube' || route == '/sonarmusic'
+          ? sonarStreamingEnabled : italianStreamingEnabled;
+      expect(routes.containsKey(route), enabled, reason: route);
+      if (enabled && !mediaEnabled && route != '/sonartube' && route != '/sonarmusic') {
         final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
         nav.pushNamed(route);
         await tester.pumpAndSettle();
@@ -412,8 +415,6 @@ void main() {
       );
     }
     for (final route in [
-      '/sonartube',
-      '/sonarmusic',
       '/dailyemotion',
       '/radio/recordings',
       '/tv/recordings',

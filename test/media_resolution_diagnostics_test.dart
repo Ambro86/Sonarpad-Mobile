@@ -170,8 +170,8 @@ void main() {
           ),
         );
         expect(requests, switch (scenario) {
-          'retry_success' => ['VISIONOS', 'ANDROID', 'ANDROID_VR', 'IOS_PRODUCER'],
-          _ => ['VISIONOS', 'ANDROID', 'ANDROID_VR', 'IOS_PRODUCER', 'PHP'],
+          'retry_success' => ['VISIONOS', 'VISIONOS', 'ANDROID', 'ANDROID_VR', 'IOS_PRODUCER'],
+          _ => ['VISIONOS', 'VISIONOS', 'ANDROID', 'ANDROID_VR', 'IOS_PRODUCER', 'PHP'],
         });
         expect(media.audioUrl, _url);
         final records = await _records();
@@ -230,18 +230,20 @@ void main() {
         'abcdefghijk',
         fallbackTitle: 'Track',
       );
-      expect(profiles, ['VISIONOS', 'ANDROID']);
+      expect(profiles, ['VISIONOS', 'VISIONOS', 'ANDROID']);
       expect(media.audioUrl, _url);
       final records = await _records();
-      final cipher = records.singleWhere(
-        (r) => r['format_shape'] == 'all_cipher',
-      );
-      expect(cipher['formats_with_url'], 0);
-      expect(cipher['formats_with_cipher'], 1);
-      expect(
-        cipher['resolve_attempt_id'],
-        isNot(media.resolutionDiagnostic!.attempt.id),
-      );
+      final attempts = records.where((r) =>
+          r['event'] == 'player_attempt' && r['profile'] == 'VISIONOS');
+      expect(attempts.map((r) => r['attempt']), [1, 2]);
+      final ciphers = records.where((r) => r['format_shape'] == 'all_cipher');
+      expect(ciphers, hasLength(2));
+      for (final cipher in ciphers) {
+        expect(cipher['formats_with_url'], 0);
+        expect(cipher['formats_with_cipher'], 1);
+        expect(cipher['resolve_attempt_id'],
+            isNot(media.resolutionDiagnostic!.attempt.id));
+      }
       expect(await AppLogger.readLogs(), isNot(contains('private-cipher')));
     },
   );
