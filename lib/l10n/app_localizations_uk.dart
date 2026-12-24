@@ -526,6 +526,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Код Sonarpad недійсний. Перевірте, чи ви скопіювали його без зайвих пробілів.';
 
   @override
+  String get streamingEditionChanges =>
+      'Розширено підтримку потокового відтворення аудіо та відео.';
+
+  @override
   String get audioCatalogChanges =>
       'Слухайте онлайн аудіокниги LibriVox та аудіозаписи Internet Archive. Розпізнавайте пісні на радіо за допомогою Shazam.';
 

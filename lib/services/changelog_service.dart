@@ -90,6 +90,9 @@ class ChangelogEntry {
     bool includeItalianExtras = false,
     TargetPlatform? platform,
   }) {
+    if (!mediaEnabled && italianStreamingEnabled && version == '0.5.11') {
+      return [lookupSupportedAppLocalizations(languageCode).streamingEditionChanges];
+    }
     if (!mediaEnabled && audioCatalogsEnabled && version == '0.5.10') {
       return [lookupSupportedAppLocalizations(languageCode).audioCatalogChanges];
     }
@@ -163,9 +166,10 @@ class ChangelogService {
     if (decoded is! List) return const [];
     if (!mediaEnabled && defaultTargetPlatform == TargetPlatform.iOS &&
         decoded.isNotEmpty && decoded.first['version'] == '0.5.6') {
-      decoded.first['version'] = audioCatalogsEnabled
-          ? '0.5.10'
-          : radioEnabled ? '0.5.9' : podcastsAndCreationEnabled ? '0.5.8' : '0.5.7';
+      decoded.first['version'] = italianStreamingEnabled ? '0.5.11'
+          : audioCatalogsEnabled ? '0.5.10'
+          : radioEnabled ? '0.5.9'
+          : podcastsAndCreationEnabled ? '0.5.8' : '0.5.7';
     }
 
     return decoded

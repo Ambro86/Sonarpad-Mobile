@@ -12,7 +12,8 @@ void main() {
     expect(catalog, contains('if (isItalian)'));
     expect(catalog, contains('if (isTvCodeValid) ids.add(HomeItemIds.tv);'));
     expect(home, contains("HomeItemIds.tv => '/tv'"));
-    expect(main, contains("'/tv': (context) => italianOnlyRoute(context, const TvScreen())"));
+    expect(main, contains("'/tv': (context) => streamRoute(context, const TvScreen(), TvService().isSecretCodeValid)"));
+    expect(main, contains('italianOnlyRoute(context, mediaEnabled ? child'));
   });
 
   test('radio and TV rows expose gated play-and-record actions and visual buttons', () {

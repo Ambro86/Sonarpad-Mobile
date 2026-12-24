@@ -530,6 +530,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Codul Sonarpad nu este valid. Verifică dacă l-ai copiat fără spații suplimentare.';
 
   @override
+  String get streamingEditionChanges =>
+      'Am extins suportul pentru redarea audio și video în flux.';
+
+  @override
   String get audioCatalogChanges =>
       'Ascultă online cărți audio de pe LibriVox și înregistrări de pe Internet Archive. Identifică melodiile de la radio cu Shazam.';
 

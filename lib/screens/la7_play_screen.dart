@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -127,7 +128,7 @@ class _La7PlayScreenState extends State<La7PlayScreen> {
   }
 
   bool _canCreateAiAudiodescription(La7PlayItem item) =>
-      _aiAudiodescriptionUnlocked && item.kind == La7PlayItemKind.media;
+      mediaEnabled && _aiAudiodescriptionUnlocked && item.kind == La7PlayItemKind.media;
 
   Future<void> _createAiAudiodescription(La7PlayItem item) async {
     if (!mounted || !_canCreateAiAudiodescription(item)) return;
@@ -211,6 +212,7 @@ class _La7PlayScreenState extends State<La7PlayScreen> {
         MaterialPageRoute<void>(
           settings: const RouteSettings(name: '/la7play/player'),
           builder: (playerContext) => PodcastEpisodePlayerScreen(
+            italianStream: !mediaEnabled,
             episode: episode,
             isVideoSupported: true,
             startWithVideo: true,

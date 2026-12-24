@@ -561,7 +561,7 @@ class SonarpadPhotoLibraryImportPlugin: NSObject, FlutterPlugin, PHPickerViewCon
 #if !SONARPAD_NO_MEDIA || SONARPAD_PODCASTS_AND_CREATION
     SonarpadPodcastMonitor.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadPodcastMonitor")!)
 #endif
-#if !SONARPAD_NO_MEDIA
+#if !SONARPAD_NO_MEDIA || SONARPAD_ITALIAN_STREAMING
     SonarpadRaiPlayerPlugin.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadRaiPlayerPlugin")!)
 #endif
     SonarpadSharedMediaPlugin.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "SonarpadSharedMediaPlugin")!)

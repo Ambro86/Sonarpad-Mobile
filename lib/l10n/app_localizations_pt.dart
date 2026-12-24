@@ -528,6 +528,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O código Sonarpad não é válido. Verifique se o copiou sem espaços adicionais.';
 
   @override
+  String get streamingEditionChanges =>
+      'Suporte alargado para a reprodução de áudio e vídeo em streaming.';
+
+  @override
   String get audioCatalogChanges =>
       'Ouve audiolivros do LibriVox e conteúdos áudio do Internet Archive em streaming. Identifica músicas na rádio com o Shazam.';
 
@@ -6971,6 +6975,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get sonarpadCodeInvalidMessage =>
       'O código Sonarpad não é válido. Verifique se o copiou sem espaços adicionais.';
+
+  @override
+  String get streamingEditionChanges =>
+      'Ampliamos o suporte à reprodução de áudio e vídeo por streaming.';
 
   @override
   String get audioCatalogChanges =>

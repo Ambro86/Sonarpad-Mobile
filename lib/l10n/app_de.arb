@@ -372,6 +372,7 @@
   "@sonarpadCodeInvalidMessage": {
     "description": "Localized text for sonarpadCodeInvalidMessage."
   },
+  "streamingEditionChanges": "Erweiterte Unterstützung für Audio- und Videostreaming.",
   "audioCatalogChanges": "Streame Hörbücher von LibriVox und Audioinhalte aus dem Internet Archive. Erkenne Songs im Radio mit Shazam.",
   "saveCatalogLink": "Link in Dokumente speichern",
   "catalogLinkSaved": "Link in Dokumente gespeichert.",

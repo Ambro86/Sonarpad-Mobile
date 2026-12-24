@@ -20,8 +20,10 @@ class RecordingFeatureAccess {
   static bool canAccessRecordings(String localeName, bool unlocked) =>
       mediaEnabled && localeName == 'it' && unlocked;
 
-  static bool isCodeValid(String code) {
-    if (!mediaEnabled) return false;
+  static bool isCodeValid(String code) => mediaEnabled && isStreamingCodeValid(code);
+
+  static bool isStreamingCodeValid(String code) {
+    if (!italianStreamingEnabled) return false;
     final trimmed = code.trim();
     if (trimmed.isEmpty) return false;
     return TvService().isSecretCodeValid(trimmed) ||

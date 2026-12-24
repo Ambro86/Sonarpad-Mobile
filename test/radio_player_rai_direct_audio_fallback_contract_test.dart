@@ -161,7 +161,7 @@ void main() {
     );
     expect(
       settingsSource,
-      contains('RecordingFeatureAccess.isCodeValid(tvSecretCode)'),
+      contains('RecordingFeatureAccess.isStreamingCodeValid(tvSecretCode)'),
     );
     expect(
       settingsSource,
@@ -211,12 +211,12 @@ void main() {
       final source = file.readAsStringSync();
       expect(
         source,
-        contains('\"settingsPreferRaiAudioDescription\"'),
+        contains('"settingsPreferRaiAudioDescription"'),
         reason: file.path,
       );
       expect(
         source,
-        contains('\"settingsPreferRaiAudioDescriptionHint\"'),
+        contains('"settingsPreferRaiAudioDescriptionHint"'),
         reason: file.path,
       );
     }

@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/app_settings_service.dart';
+import '../media_build.dart';
 import '../services/recording_feature_access.dart';
 import '../services/tv_service.dart';
 import '../utils/app_logger.dart';
@@ -344,7 +345,7 @@ class _TvScreenState extends State<TvScreen> {
           label: const Text('TV preferite', style: TextStyle(fontSize: 20)),
         ),
       ),
-      if (_isRecordingFeatureUnlocked)
+      if (mediaEnabled && _isRecordingFeatureUnlocked)
         Padding(
         key: const ValueKey('tv_recordings_category'),
         padding: const EdgeInsets.only(bottom: 12),
@@ -432,7 +433,7 @@ class _TvScreenState extends State<TvScreen> {
         ),
         AccessibleListRow(id: '__search__', title: l10n.tvSearchButton, kind: 'button'),
         const AccessibleListRow(id: '__favorites__', title: 'TV preferite', kind: 'action'),
-        if (_isRecordingFeatureUnlocked)
+        if (mediaEnabled && _isRecordingFeatureUnlocked)
           AccessibleListRow(id: '__recordings__', title: l10n.recordings, kind: 'action'),
         ...categories.where((c) => map.containsKey(c)).map(
           (c) => AccessibleListRow(id: 'category:$c', title: c, kind: 'action'),
@@ -476,7 +477,7 @@ class _TvScreenState extends State<TvScreen> {
               ),
             );
           } else if (id == '__recordings__' &&
-              _isRecordingFeatureUnlocked) {
+              mediaEnabled && _isRecordingFeatureUnlocked) {
             await Navigator.push(
               context,
               MaterialPageRoute(

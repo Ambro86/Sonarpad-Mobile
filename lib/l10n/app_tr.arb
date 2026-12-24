@@ -173,6 +173,7 @@
   "sonarpadCodeValidMessage": "Sonarpad kodu doğru. Ayarlar kaydedildi.",
   "sonarpadCodeInvalidTitle": "Geçersiz kod",
   "sonarpadCodeInvalidMessage": "Sonarpad kodu geçerli değil. Kodu fazladan boşluk bırakmadan kopyaladığınızdan emin olun.",
+  "streamingEditionChanges": "Ses ve video akışı desteği genişletildi.",
   "audioCatalogChanges": "LibriVox sesli kitaplarını ve Internet Archive ses kayıtlarını çevrimiçi dinleyin. Radyoda çalan şarkıları Shazam ile tanıyın.",
   "saveCatalogLink": "Bağlantıyı Belgelere kaydet",
   "catalogLinkSaved": "Bağlantı Belgelere kaydedildi.",

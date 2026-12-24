@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import '../services/raiplay_media_export_adapter.dart';
 import '../services/sonartube_service.dart';
 import '../widgets/sonartube_save_media_dialog.dart';
@@ -139,10 +140,10 @@ class _RaiPlayScreenState extends State<RaiPlayScreen> {
   }
 
   bool _canCreateAiAudiodescription(RaiPlayItem item) =>
-      _aiAudiodescriptionUnlocked && item.kind == RaiPlayItemKind.media;
+      mediaEnabled && _aiAudiodescriptionUnlocked && item.kind == RaiPlayItemKind.media;
 
   bool _canSaveContent(RaiPlayItem item) =>
-      _aiAudiodescriptionUnlocked && item.kind == RaiPlayItemKind.media;
+      mediaEnabled && _aiAudiodescriptionUnlocked && item.kind == RaiPlayItemKind.media;
 
   Future<void> _saveContent(RaiPlayItem item) async {
     if (!mounted || !_canSaveContent(item)) return;
@@ -264,6 +265,7 @@ class _RaiPlayScreenState extends State<RaiPlayScreen> {
         final route = MaterialPageRoute(
           settings: const RouteSettings(name: '/raiplay/player'),
           builder: (playerContext) => PodcastEpisodePlayerScreen(
+            italianStream: !mediaEnabled,
             episode: episode,
             isVideoSupported: true,
             extraActions: _canCreateAiAudiodescription(item)

@@ -16,3 +16,7 @@ const radioEnabled = mediaEnabled ||
 
 const audioCatalogsEnabled = mediaEnabled ||
     (radioEnabled && bool.fromEnvironment('SONARPAD_AUDIO_CATALOGS'));
+
+/// Italian services retain their existing code checks, without media export.
+const italianStreamingEnabled = mediaEnabled ||
+    (audioCatalogsEnabled && bool.fromEnvironment('SONARPAD_ITALIAN_STREAMING'));

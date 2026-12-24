@@ -282,7 +282,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() {
       _tvSecretCodeController.text = code;
       _savedTvSecretCode = code;
-      _extraFeaturesUnlocked = RecordingFeatureAccess.isCodeValid(code);
+      _extraFeaturesUnlocked = RecordingFeatureAccess.isStreamingCodeValid(code);
     });
   }
 
@@ -362,7 +362,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (activationRevision != ActivationLinkService.changes.value) {
       tvSecretCode = await _settings.getTvSecretCode();
     }
-    final extraFeaturesUnlocked = RecordingFeatureAccess.isCodeValid(tvSecretCode);
+    final extraFeaturesUnlocked = RecordingFeatureAccess.isStreamingCodeValid(tvSecretCode);
     if (!mounted) return;
     setState(() {
       _appLanguage = appLang;
@@ -521,7 +521,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       'systemVoice=$_systemTtsVoice savedSystemVoice=$_savedSystemTtsVoice',
     );
 
-    if (mediaEnabled && codeChanged && rawCode.isNotEmpty) {
+    if (italianStreamingEnabled && codeChanged && rawCode.isNotEmpty) {
       try {
         await AudiodescriptionService().fetchRecentCatalog(rawCode);
       } catch (e) {
@@ -673,7 +673,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _savedHideCalendarSaints = _hideCalendarSaints;
     _savedShowCast = _showCast;
     _savedPreferRaiAudioDescription = _preferRaiAudioDescription;
-    _extraFeaturesUnlocked = RecordingFeatureAccess.isCodeValid(rawCode);
+    _extraFeaturesUnlocked = RecordingFeatureAccess.isStreamingCodeValid(rawCode);
     _savedIncludeEpubFootnotesInText = _includeEpubFootnotesInText;
     _savedMultipleDocumentBookmarks = _multipleDocumentBookmarks;
     _savedDisplayVideoInPortrait = _displayVideoInPortrait;
@@ -1112,7 +1112,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
 
   String? _onlineMediaHint(AppLocalizations l10n) =>
-      RecordingFeatureAccess.requiresOnlineMediaCode && _extraFeaturesUnlocked
+      mediaEnabled && RecordingFeatureAccess.requiresOnlineMediaCode && _extraFeaturesUnlocked
           ? '${l10n.sonarTubeTitle}, SonarMusic, DailyEmotion, ${l10n.cinemaTitle}'
           : null;
 
@@ -1950,7 +1950,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final showItalianOnlySettings = mediaEnabled && _appLanguage == 'it' &&
+    final showItalianOnlySettings = italianStreamingEnabled && _appLanguage == 'it' &&
         Localizations.localeOf(context).languageCode == 'it';
     return PopScope(
       canPop: false,

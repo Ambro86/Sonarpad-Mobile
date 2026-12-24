@@ -1,4 +1,7 @@
 import 'dart:io';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:sonarpad_mobile_starter/services/sonarpad_audiodescriptions_service.dart';
 
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -10,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations_lookup.dart';
 import 'package:sonarpad_mobile_starter/main.dart';
+import 'package:sonarpad_mobile_starter/widgets/online_media_access.dart';
 import 'package:sonarpad_mobile_starter/services/changelog_service.dart';
 import 'package:sonarpad_mobile_starter/models/podcast.dart';
 import 'package:sonarpad_mobile_starter/models/media_playback_speed.dart';
@@ -68,6 +72,21 @@ Future<void> loadRows(WidgetTester tester) async {
 }
 
 void main() {
+  test('Streaming edition accepts streams without exposing download URLs', () async {
+    final service = SonarpadAudiodescriptionsService(
+      client: MockClient((_) async => http.Response(
+          '{"ok":true,"items":['
+          '{"title":"A","stream_url":"https://example.org/a","download_url":"file"},'
+          '{"title":"B","stream_url":"https://example.org/b"},'
+          '{"title":"C","download_url":"file"}]}',
+          200)),
+    );
+    final items = await service.fetchRecent('test');
+    expect(items.map((item) => item.title), mediaEnabled ? ['A'] : ['A', 'B']);
+    expect(items.first.streamUrl, 'https://example.org/a');
+    expect(items.first.downloadUrl, mediaEnabled ? 'file' : '');
+  });
+
   final ios = TargetPlatformVariant({TargetPlatform.iOS});
 
   testWidgets(
@@ -76,9 +95,14 @@ void main() {
       final entries = (await tester.runAsync(ChangelogService().loadEntries))!;
       final signedIos =
           !mediaEnabled && defaultTargetPlatform == TargetPlatform.iOS;
-      final signedVersion = audioCatalogsEnabled ? '0.5.10' : radioEnabled ? '0.5.9' : podcastsAndCreationEnabled ? '0.5.8' : '0.5.7';
+      final signedVersion = italianStreamingEnabled ? '0.5.11' : audioCatalogsEnabled ? '0.5.10' : radioEnabled ? '0.5.9' : podcastsAndCreationEnabled ? '0.5.8' : '0.5.7';
       expect(entries.first.version, signedIos ? signedVersion : '0.5.6');
-      if (signedIos && audioCatalogsEnabled) {
+      if (signedIos && italianStreamingEnabled) {
+        for (final language in entries.first.changesByLanguage.keys) {
+          expect(entries.first.changesFor(language).single,
+              lookupSupportedAppLocalizations(language).streamingEditionChanges);
+        }
+      } else if (signedIos && audioCatalogsEnabled) {
         for (final language in entries.first.changesByLanguage.keys) {
           expect(entries.first.changesFor(language).single,
               allOf(contains('Shazam'), contains('LibriVox'), contains('Internet Archive')));
@@ -168,6 +192,16 @@ void main() {
     expect(allowed('archive:123:track', book), mediaEnabled);
     expect(allowed('archive:123:track', media, live: true), mediaEnabled);
     expect(allowed('sonartube:test', media), mediaEnabled);
+  });
+
+  test('Italian streams are isolated from personal files and ordinary podcasts', () {
+    bool playable(String url, {bool italian = true}) => PodcastEpisodePlayerScreen(
+      episode: PodcastEpisode(title: 'Programma', description: '', audioUrl: url),
+      italianStream: italian, isVideoSupported: true,
+    ).supportsBuild;
+    expect(playable('https://example.org/live.m3u8'), italianStreamingEnabled);
+    expect(playable('https://example.org/live.m3u8', italian: false), mediaEnabled);
+    expect(playable('file:///test.mp4'), mediaEnabled);
   });
 
   test('Personal player checks every file, including folder tracks', () {
@@ -296,7 +330,13 @@ void main() {
             HomeItemIds.createAiAudioDescription,
           ],
         };
-        expect(media, expected);
+        expect(media, {
+          ...expected,
+          if (italianStreamingEnabled && italian) ...[
+            HomeItemIds.tv, HomeItemIds.raiPlay, HomeItemIds.raiPlaySound,
+            HomeItemIds.la7Play, HomeItemIds.audioDescriptions, HomeItemIds.sonarpadAudioDescriptions,
+          ],
+        });
         final locked = availableHomeItemIds(
           isItalian: italian,
           isTvCodeValid: false,
@@ -334,6 +374,20 @@ void main() {
     for (final route in ['/internet_archive', '/librivox']) {
       expect(routes.containsKey(route), audioCatalogsEnabled, reason: route);
     }
+    for (final route in ['/tv', '/raiplay', '/raiplaysound', '/la7play',
+        '/audiodescriptions', '/sonarpad_audiodescriptions']) {
+      expect(routes.containsKey(route), italianStreamingEnabled, reason: route);
+      if (italianStreamingEnabled && !mediaEnabled) {
+        final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+        nav.pushNamed(route);
+        await tester.pumpAndSettle();
+        final guard = tester.widget<OnlineMediaAccess>(find.byType(OnlineMediaAccess));
+        expect(guard.validateCode!(''), isFalse);
+        expect(find.byType(guard.child.runtimeType, skipOffstage: false), findsNothing);
+        nav.pop();
+        await tester.pumpAndSettle();
+      }
+    }
     expect(routes.containsKey('/radio'), radioEnabled);
     if (!mediaEnabled && radioEnabled) {
       expect(routes['/radio']!(tester.element(find.byType(MaterialApp))), isA<RadioScreen>());
@@ -362,13 +416,7 @@ void main() {
       '/sonarmusic',
       '/dailyemotion',
       '/radio/recordings',
-      '/tv',
       '/tv/recordings',
-      '/raiplay',
-      '/raiplaysound',
-      '/la7play',
-      '/audiodescriptions',
-      '/sonarpad_audiodescriptions',
       '/cinema',
     ]) {
       expect(routes.containsKey(route), mediaEnabled, reason: route);

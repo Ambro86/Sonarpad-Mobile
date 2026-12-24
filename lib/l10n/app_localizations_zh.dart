@@ -505,6 +505,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sonarpadCodeInvalidMessage => 'Sonarpad 代码无效。请确认复制时没有多余的空格。';
 
   @override
+  String get streamingEditionChanges => '扩展了对音视频流媒体播放的支持。';
+
+  @override
   String get audioCatalogChanges =>
       '在线播放 LibriVox 有声书和 Internet Archive 音频，使用 Shazam 识别电台播放的歌曲。';
 
@@ -6662,6 +6665,9 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get sonarpadCodeInvalidMessage => 'Sonarpad 代码无效。请确认复制时没有多余的空格。';
+
+  @override
+  String get streamingEditionChanges => '扩展了对音视频流媒体播放的支持。';
 
   @override
   String get audioCatalogChanges =>

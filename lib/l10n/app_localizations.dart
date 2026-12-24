@@ -1082,6 +1082,12 @@ abstract class AppLocalizations {
   /// **'Il codice Sonarpad inserito non è valido. Verifica di averlo copiato senza spazi aggiuntivi.'**
   String get sonarpadCodeInvalidMessage;
 
+  /// No description provided for @streamingEditionChanges.
+  ///
+  /// In it, this message translates to:
+  /// **'Ampliato il supporto per la riproduzione di audio e video in streaming.'**
+  String get streamingEditionChanges;
+
   /// No description provided for @audioCatalogChanges.
   ///
   /// In it, this message translates to:

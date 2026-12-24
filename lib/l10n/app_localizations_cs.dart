@@ -525,6 +525,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Kód Sonarpadu není platný. Zkontrolujte, zda jste ho zkopírovali bez mezer navíc.';
 
   @override
+  String get streamingEditionChanges =>
+      'Rozšířili jsme podporu přehrávání zvuku a videa přes internet.';
+
+  @override
   String get audioCatalogChanges =>
       'Poslouchejte online audioknihy z LibriVoxu a nahrávky z Internet Archive. Pomocí Shazamu rozpoznáte skladby v rádiu.';
 

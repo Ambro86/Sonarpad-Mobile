@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import '../widgets/favorite_reorder.dart';
 import '../widgets/clear_favorites_button.dart';
 import 'dart:async';
@@ -1067,10 +1068,11 @@ AccessibleListRow _sharedCatalogRow(
         : [
             ...favoriteReorderActions(l10n, index, favoriteCount),
             AccessibleCustomAction(id: 'open', label: l10n.openItem),
-            AccessibleCustomAction(
-              id: 'preserve_media',
-              label: l10n.preserveMedia,
-            ),
+            if (mediaEnabled)
+              AccessibleCustomAction(
+                id: 'preserve_media',
+                label: l10n.preserveMedia,
+              ),
             AccessibleCustomAction(id: 'favorite', label: favoriteLabel),
           ],
     visualActions: item.isFolder
@@ -1085,11 +1087,12 @@ AccessibleListRow _sharedCatalogRow(
         : [
             ...favoriteReorderVisuals(l10n, index, favoriteCount),
             AccessibleVisualAction(id: 'open', label: l10n.openItem, icon: 'play'),
-            AccessibleVisualAction(
-              id: 'preserve_media',
-              label: l10n.download,
-              icon: 'download',
-            ),
+            if (mediaEnabled)
+              AccessibleVisualAction(
+                id: 'preserve_media',
+                label: l10n.download,
+                icon: 'download',
+              ),
             AccessibleVisualAction(
               id: 'favorite', label: favoriteLabel,
               icon: isFavorite ? 'favorite_filled' : 'favorite',
@@ -1119,7 +1122,7 @@ Widget _legacyCatalogItem(
     CustomSemanticsAction(
       label: isFavorite ? l10n.radioRemoveFavorite : l10n.radioAddFavorite,
     ): () => unawaited(onToggleFavorite(item)),
-    if (!item.isFolder)
+    if (mediaEnabled && !item.isFolder)
       CustomSemanticsAction(label: l10n.preserveMedia): () =>
           unawaited(onPreserve(item)),
   };
@@ -1140,7 +1143,7 @@ Widget _legacyCatalogItem(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextButton(onPressed: () => onOpen(item), child: Text(l10n.openItem)),
-            if (!item.isFolder)
+            if (mediaEnabled && !item.isFolder)
               TextButton(
                 onPressed: () => onPreserve(item),
                 child: Text(l10n.download),
@@ -1189,6 +1192,7 @@ void _openSonarpadAudiodescription(
         name: '/sonarpad_audiodescriptions/player',
       ),
       builder: (_) => PodcastEpisodePlayerScreen(
+        italianStream: !mediaEnabled,
         episode: PodcastEpisode(
           title: item.title,
           description: item.plot,
@@ -1209,6 +1213,7 @@ Future<void> _preserveSonarpadAudiodescription(
   BuildContext context,
   SonarpadAudiodescriptionItem item,
 ) async {
+  if (!mediaEnabled) return;
   if (item.downloadUrl.isEmpty) {
     showStatusMessage(context, AppLocalizations.of(context).downloadUnavailable);
     return;

@@ -173,6 +173,7 @@
   "sonarpadCodeValidMessage": "O código Sonarpad está correto. Configurações salvas.",
   "sonarpadCodeInvalidTitle": "Código inválido",
   "sonarpadCodeInvalidMessage": "O código Sonarpad não é válido. Verifique se o copiou sem espaços adicionais.",
+  "streamingEditionChanges": "Ampliamos o suporte à reprodução de áudio e vídeo por streaming.",
   "audioCatalogChanges": "Ouça audiolivros do LibriVox e áudios do Internet Archive por streaming. Identifique músicas no rádio com o Shazam.",
   "saveCatalogLink": "Salvar link em Documentos",
   "catalogLinkSaved": "Link salvo em Documentos.",

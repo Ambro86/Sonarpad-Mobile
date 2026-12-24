@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import '../models/media_playback_speed.dart';
 import 'dart:async';
 
@@ -201,6 +202,7 @@ class _RaiPlaySoundScreenState extends State<RaiPlaySoundScreen> {
         final route = MaterialPageRoute(
           settings: const RouteSettings(name: '/raiplaysound/player'),
           builder: (_) => PodcastEpisodePlayerScreen(
+            italianStream: !mediaEnabled,
               speedCategory: MediaPlaybackSpeedCategory.podcasts,
             episode: episode,
           ),
@@ -232,6 +234,7 @@ class _RaiPlaySoundScreenState extends State<RaiPlaySoundScreen> {
   }
 
   Future<void> _preserveMedia(RaiPlaySoundItem item) async {
+    if (!mediaEnabled) return;
     await preserveMediaWithProgress(
       context,
       title: item.title,
@@ -288,6 +291,7 @@ class _RaiPlaySoundScreenState extends State<RaiPlaySoundScreen> {
   }
 
   bool get _canSubscribeCurrentPage {
+    if (!mediaEnabled) return false;
     final page = _page;
     if (page == null) return false;
     if (!page.source.trim().toLowerCase().contains('raiplaysound.it')) {
@@ -317,7 +321,7 @@ class _RaiPlaySoundScreenState extends State<RaiPlaySoundScreen> {
                   : items[i].title,
               subtitle: items[i].description.isNotEmpty ? items[i].description : null,
               actions: [
-                if (items[i].kind == RaiPlaySoundItemKind.audio)
+                if (mediaEnabled && items[i].kind == RaiPlaySoundItemKind.audio)
                   AccessibleCustomAction(
                     id: 'preserve_media',
                     label: l10n.preserveMedia,
@@ -330,7 +334,7 @@ class _RaiPlaySoundScreenState extends State<RaiPlaySoundScreen> {
                   ),
               ],
               visualActions: [
-                if (items[i].kind == RaiPlaySoundItemKind.audio)
+                if (mediaEnabled && items[i].kind == RaiPlaySoundItemKind.audio)
                   AccessibleVisualAction(
                     id: 'preserve_media',
                     label: l10n.preserveMedia,
@@ -483,7 +487,7 @@ class _RaiPlaySoundScreenState extends State<RaiPlaySoundScreen> {
                                     'raiplaysound_item_semantics_${item.id}'),
                                 container: true,
                                 customSemanticsActions: {
-                                  if (isAudio)
+                                  if (mediaEnabled && isAudio)
                                     CustomSemanticsAction(
                                       label: l10n.preserveMedia,
                                     ): () => unawaited(
@@ -518,7 +522,7 @@ class _RaiPlaySoundScreenState extends State<RaiPlaySoundScreen> {
                                           overflow: TextOverflow.ellipsis,
                                         )
                                       : null,
-                                  trailing: isAudio
+                                  trailing: mediaEnabled && isAudio
                                       ? ExcludeSemantics(
                                           child: Wrap(
                                             spacing: 2,
@@ -688,10 +692,11 @@ class _RaiPlaySoundDateItemsScreen extends StatelessWidget {
   List<AccessibleCustomAction> _accessibleActions(
     AppLocalizations l10n,
   ) => [
-        AccessibleCustomAction(
-          id: 'preserve_media',
-          label: l10n.preserveMedia,
-        ),
+        if (mediaEnabled)
+          AccessibleCustomAction(
+            id: 'preserve_media',
+            label: l10n.preserveMedia,
+          ),
         if (canSubscribe)
           const AccessibleCustomAction(
             id: 'subscribe',
@@ -702,11 +707,12 @@ class _RaiPlaySoundDateItemsScreen extends StatelessWidget {
   List<AccessibleVisualAction> _visualActions(
     AppLocalizations l10n,
   ) => [
-        AccessibleVisualAction(
-          id: 'preserve_media',
-          label: l10n.preserveMedia,
-          icon: 'download',
-        ),
+        if (mediaEnabled)
+          AccessibleVisualAction(
+            id: 'preserve_media',
+            label: l10n.preserveMedia,
+            icon: 'download',
+          ),
         if (canSubscribe)
           const AccessibleVisualAction(
             id: 'subscribe',
@@ -726,7 +732,8 @@ class _RaiPlaySoundDateItemsScreen extends StatelessWidget {
       child: Semantics(
         container: true,
         customSemanticsActions: {
-          CustomSemanticsAction(label: l10n.preserveMedia): () =>
+          if (mediaEnabled)
+            CustomSemanticsAction(label: l10n.preserveMedia): () =>
               unawaited(onPreserveMedia(item)),
           if (canSubscribe)
             const CustomSemanticsAction(label: _addToPodcastsLabel): () =>
@@ -746,11 +753,12 @@ class _RaiPlaySoundDateItemsScreen extends StatelessWidget {
                 child: Wrap(
                   spacing: 2,
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.download),
-                      tooltip: l10n.preserveMedia,
-                      onPressed: () => unawaited(onPreserveMedia(item)),
-                    ),
+                    if (mediaEnabled)
+                      IconButton(
+                        icon: const Icon(Icons.download),
+                        tooltip: l10n.preserveMedia,
+                        onPressed: () => unawaited(onPreserveMedia(item)),
+                      ),
                     if (canSubscribe)
                       IconButton(
                         icon: const Icon(Icons.podcasts),
@@ -852,7 +860,7 @@ class _RaiPlaySoundDateItemsScreen extends StatelessWidget {
                   }
                   final item = items[index];
                   if (event.type == 'customAction') {
-                    if (event.action == 'preserve_media') {
+                    if (mediaEnabled && event.action == 'preserve_media') {
                       await onPreserveMedia(item);
                     } else if (event.action == 'subscribe' && canSubscribe) {
                       await onSubscribe();

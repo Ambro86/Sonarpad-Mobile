@@ -525,6 +525,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The Sonarpad code is not valid. Check that you copied it without extra spaces.';
 
   @override
+  String get streamingEditionChanges =>
+      'Expanded support for streaming audio and video.';
+
+  @override
   String get audioCatalogChanges =>
       'Stream LibriVox audiobooks and audio from Internet Archive. Identify songs on the radio with Shazam.';
 

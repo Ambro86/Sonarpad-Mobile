@@ -43,6 +43,6 @@ void main() {
 
     expect(source, contains('actions: item.isFolder'));
     expect(source, contains('visualActions: item.isFolder'));
-    expect(source, contains('if (!item.isFolder)'));
+    expect(source, contains('if (mediaEnabled && !item.isFolder)'));
   });
 }

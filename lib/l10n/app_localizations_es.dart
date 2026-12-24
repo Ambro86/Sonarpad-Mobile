@@ -530,6 +530,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El código Sonarpad no es válido. Comprueba que lo hayas copiado sin espacios adicionales.';
 
   @override
+  String get streamingEditionChanges =>
+      'Se ha ampliado la compatibilidad con la reproducción de audio y vídeo en streaming.';
+
+  @override
   String get audioCatalogChanges =>
       'Escucha en línea audiolibros de LibriVox y audios de Internet Archive. Identifica canciones en la radio con Shazam.';
 

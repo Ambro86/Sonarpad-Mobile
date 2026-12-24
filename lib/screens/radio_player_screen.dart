@@ -229,7 +229,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
   mkv.VideoController? _mediaKitController;
   bool _nativeTvFallbackSelected = false;
   bool _nativePlayingTv = false;
-  bool get _raiNativeActive => mediaEnabled && _nativePlayingTv;
+  bool get _raiNativeActive => italianStreamingEnabled && _nativePlayingTv;
   bool _raiNativePlaying = false;
   int _tvWindow = 0;
   int _tvDelay = 0;
@@ -305,7 +305,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
         }
       });
     }
-    if (mediaEnabled && (Platform.isIOS || Platform.isAndroid)) {
+    if (italianStreamingEnabled && (Platform.isIOS || Platform.isAndroid)) {
       _raiNativeEventsSubscription = _raiNativePlayer.events.listen(_handleRaiNativePlayerEvent);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -315,7 +315,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
       _displayVideoInPortrait = await _settings.displayVideoInPortrait();
       _isFavorite = await _loadIsFavorite();
       _isRecordingFeatureUnlocked = mediaEnabled && await RecordingFeatureAccess.isUnlocked();
-      _preferRaiAudioDescription = mediaEnabled &&
+      _preferRaiAudioDescription = italianStreamingEnabled &&
           await _settings.preferRaiAudioDescription();
       if (widget.tvChannel == null) {
         unawaited(RadioService().addRecentRadio(widget.station));
@@ -2731,19 +2731,19 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
       _canScheduleRecording &&
       _recordingService.hasPendingScheduleFor(_recordingTarget.id);
 
-  bool get _useNativeTvPlayback => mediaEnabled &&
+  bool get _useNativeTvPlayback => italianStreamingEnabled &&
       (Platform.isIOS || Platform.isAndroid) &&
       _requiresTvMediaKitPlayback && !_nativeTvFallbackSelected;
 
-  bool get _requiresRaiAudioDescriptionMediaKitPlayback => mediaEnabled &&
+  bool get _requiresRaiAudioDescriptionMediaKitPlayback => italianStreamingEnabled &&
       widget.isVideoSupported &&
       widget.tvChannel != null &&
       TvService().isRaiAudioDescriptionChannel(widget.tvChannel!);
 
-  bool get _requiresTvMediaKitPlayback => mediaEnabled &&
+  bool get _requiresTvMediaKitPlayback => italianStreamingEnabled &&
       widget.isVideoSupported && widget.tvChannel != null;
 
-  bool get _requiresVideoPlayback => mediaEnabled &&
+  bool get _requiresVideoPlayback => italianStreamingEnabled &&
       widget.isVideoSupported &&
       TvService.isDashStreamUrl(widget.station.streamUrl);
 
@@ -2923,7 +2923,7 @@ class _RadioPlayerScreenState extends State<RadioPlayerScreen> {
     unawaited(_androidBackground.dispose());
     unawaited(_mediaEventsSubscription?.cancel() ?? Future<void>.value());
     unawaited(_raiNativeEventsSubscription?.cancel() ?? Future<void>.value());
-    if (mediaEnabled) unawaited(_raiNativePlayer.dispose());
+    if (italianStreamingEnabled) unawaited(_raiNativePlayer.dispose());
     unawaited(_disableMpdWakelock());
     unawaited(_disposeMediaKitPlayer());
     _videoController?.dispose();

@@ -525,6 +525,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sonarpad kodu geçerli değil. Kodu fazladan boşluk bırakmadan kopyaladığınızdan emin olun.';
 
   @override
+  String get streamingEditionChanges =>
+      'Ses ve video akışı desteği genişletildi.';
+
+  @override
   String get audioCatalogChanges =>
       'LibriVox sesli kitaplarını ve Internet Archive ses kayıtlarını çevrimiçi dinleyin. Radyoda çalan şarkıları Shazam ile tanıyın.';
 

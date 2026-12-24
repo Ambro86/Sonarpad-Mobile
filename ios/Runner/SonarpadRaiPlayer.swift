@@ -1,4 +1,4 @@
-#if !SONARPAD_NO_MEDIA
+#if !SONARPAD_NO_MEDIA || SONARPAD_ITALIAN_STREAMING
 import AVFoundation
 import Flutter
 import UIKit

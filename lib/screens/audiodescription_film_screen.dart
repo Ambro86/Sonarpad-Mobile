@@ -1,3 +1,4 @@
+import '../media_build.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -45,6 +46,7 @@ class _AudiodescriptionFilmScreenState
         MaterialPageRoute(
           settings: const RouteSettings(name: '/audiodescriptions/player'),
           builder: (_) => PodcastEpisodePlayerScreen(
+            italianStream: !mediaEnabled,
             episode: PodcastEpisode(
               title: item.title,
               description: item.description,
@@ -63,6 +65,7 @@ class _AudiodescriptionFilmScreenState
   }
 
   Future<void> _preserveMedia(AudiodescriptionItem item) async {
+    if (!mediaEnabled) return;
     await preserveMediaWithProgress(
       context,
       title: item.title,
@@ -89,13 +92,14 @@ class _AudiodescriptionFilmScreenState
                             id: 'film_${entry.key}',
                             title: entry.value.title,
                             actions: [
-                              AccessibleCustomAction(
-                                id: 'preserve_media',
-                                label: l10n.preserveMedia,
-                              ),
+                              if (mediaEnabled)
+                                AccessibleCustomAction(
+                                  id: 'preserve_media',
+                                  label: l10n.preserveMedia,
+                                ),
                             ],
-                            visualActionId: 'preserve_media',
-                            visualActionIcon: 'download',
+                            visualActionId: mediaEnabled ? 'preserve_media' : null,
+                            visualActionIcon: mediaEnabled ? 'download' : null,
                           ))
                       .toList(growable: false),
                 ),
@@ -125,7 +129,8 @@ class _AudiodescriptionFilmScreenState
           return Semantics(
             container: true,
             customSemanticsActions: {
-              CustomSemanticsAction(label: l10n.preserveMedia): () =>
+              if (mediaEnabled)
+                CustomSemanticsAction(label: l10n.preserveMedia): () =>
                   unawaited(_preserveMedia(item)),
             },
             child: ListTile(
@@ -134,13 +139,14 @@ class _AudiodescriptionFilmScreenState
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Icons.play_arrow),
-                  ExcludeSemantics(
-                    child: IconButton(
-                      icon: const Icon(Icons.download),
-                      tooltip: l10n.preserveMedia,
-                      onPressed: () => unawaited(_preserveMedia(item)),
+                  if (mediaEnabled)
+                    ExcludeSemantics(
+                      child: IconButton(
+                        icon: const Icon(Icons.download),
+                        tooltip: l10n.preserveMedia,
+                        onPressed: () => unawaited(_preserveMedia(item)),
+                      ),
                     ),
-                  ),
                 ],
               ),
               onTap: () => _play(item),

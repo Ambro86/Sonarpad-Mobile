@@ -49,18 +49,6 @@ Set<String> availableHomeItemIds({
       HomeItemIds.openingHours,
       HomeItemIds.pharmacy,
     });
-    if (isTvCodeValid) ids.add(HomeItemIds.tv);
-    if (isRaiPlayValid) {
-      ids.add(HomeItemIds.raiPlay);
-      ids.add(HomeItemIds.la7Play);
-    }
-    if (isRaiPlaySoundCodeValid) {
-      ids.add(HomeItemIds.raiPlaySound);
-      ids.add(HomeItemIds.audioDescriptions);
-    }
-    if (unlocked) {
-      ids.add(HomeItemIds.sonarpadAudioDescriptions);
-    }
   }
 
   if (!mediaEnabled) {
@@ -79,6 +67,20 @@ Set<String> availableHomeItemIds({
         HomeItemIds.mediaCutter,
         HomeItemIds.mediaJoin,
       ]);
+    }
+  }
+  if (italianStreamingEnabled && isItalian) {
+    if (isTvCodeValid) ids.add(HomeItemIds.tv);
+    if (isRaiPlayValid) {
+      ids.add(HomeItemIds.raiPlay);
+      ids.add(HomeItemIds.la7Play);
+    }
+    if (isRaiPlaySoundCodeValid) {
+      ids.add(HomeItemIds.raiPlaySound);
+      ids.add(HomeItemIds.audioDescriptions);
+    }
+    if (unlocked) {
+      ids.add(HomeItemIds.sonarpadAudioDescriptions);
     }
   }
   return ids;

@@ -358,6 +358,7 @@
   "@sonarpadCodeInvalidMessage": {
     "description": "Localized text for sonarpadCodeInvalidMessage."
   },
+  "streamingEditionChanges": "Rozszerzono obsługę strumieniowego odtwarzania dźwięku i wideo.",
   "audioCatalogChanges": "Słuchaj online audiobooków z LibriVox i nagrań z Internet Archive. Rozpoznawaj utwory w radiu za pomocą Shazam.",
   "saveCatalogLink": "Zapisz link w Dokumentach",
   "catalogLinkSaved": "Link zapisano w Dokumentach.",

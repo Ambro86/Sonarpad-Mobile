@@ -55,6 +55,7 @@ class PodcastEpisodePlayerScreen extends StatefulWidget {
     super.key,
     required this.episode,
     this.localDocument = false,
+    this.italianStream = false,
     this.speedCategory = MediaPlaybackSpeedCategory.media,
     this.isVideoSupported = false,
     this.startWithVideo = false,
@@ -79,6 +80,7 @@ class PodcastEpisodePlayerScreen extends StatefulWidget {
 
   final PodcastEpisode episode;
   final bool localDocument;
+  final bool italianStream;
   final Duration? initialPlaybackPosition;
   final String? folderId;
   final List<PodcastEpisode> folderTracks;
@@ -117,6 +119,15 @@ class PodcastEpisodePlayerScreen extends StatefulWidget {
   // Check every track before handing a folder queue to the native player.
   bool get supportsBuild {
     if (mediaEnabled) return true;
+    if (italianStream) {
+      final video = episode.videoUrl;
+      return italianStreamingEnabled && !localDocument &&
+          PodcastBookmarksService.isUrl(episode.audioUrl) &&
+          (video == null || (isVideoSupported && PodcastBookmarksService.isUrl(video))) &&
+          episode.audioTracks.isEmpty && folderTracks.isEmpty && folderId == null &&
+          refreshEpisode == null && retryEpisode == null &&
+          navigateEpisode == null && previewNextEpisode == null;
+    }
     final catalogTrack = audioCatalogsEnabled &&
         ((speedCategory == MediaPlaybackSpeedCategory.audiobooks &&
                 episode.id?.startsWith('librivox:') == true) ||
@@ -157,7 +168,7 @@ class _PodcastEpisodePlayerScreenState
   final _settings = AppSettingsService();
   late final _podcastService = PodcastService();
   bool get _canUseChapters => mediaEnabled ||
-      (podcastsAndCreationEnabled && !widget.localDocument &&
+      (podcastsAndCreationEnabled && !widget.localDocument && !widget.italianStream &&
           widget.speedCategory == MediaPlaybackSpeedCategory.podcasts && widget.supportsBuild);
   bool get _hasChapters => _canUseChapters &&
       (_podcastService.hasChapterSource(_episode) ||
@@ -282,7 +293,7 @@ class _PodcastEpisodePlayerScreenState
       'resolveAttemptId=${_episode.resolutionDiagnostic?.attempt.id ?? 'unavailable'}';
 
   String _getStableId() {
-    if (podcastsAndCreationEnabled && widget.speedCategory == MediaPlaybackSpeedCategory.podcasts &&
+    if (podcastsAndCreationEnabled && !widget.italianStream && widget.speedCategory == MediaPlaybackSpeedCategory.podcasts &&
         PodcastBookmarksService.isUrl(_episode.audioUrl)) {
       return PodcastBookmarksService.prefix + _episode.audioUrl.trim();
     }
@@ -435,7 +446,7 @@ class _PodcastEpisodePlayerScreenState
               mixWithOthers: Platform.isAndroid,
             ),
           );
-        } else if (mediaEnabled) {
+        } else if (mediaEnabled || (italianStreamingEnabled && widget.italianStream)) {
           _videoController = VideoPlayerController.networkUrl(
             uri,
             videoPlayerOptions: VideoPlayerOptions(
@@ -772,7 +783,7 @@ class _PodcastEpisodePlayerScreenState
           folderPosition: widget.initialPlaybackPosition ?? Duration.zero);
       return;
     }
-    if (podcastsAndCreationEnabled && widget.speedCategory == MediaPlaybackSpeedCategory.podcasts &&
+    if (podcastsAndCreationEnabled && !widget.italianStream && widget.speedCategory == MediaPlaybackSpeedCategory.podcasts &&
         PodcastBookmarksService.isUrl(episode.audioUrl)) {
       final uri = Uri.parse(episode.audioUrl);
       await PodcastBookmarksService().register(episode.audioUrl.trim(), episode.title,

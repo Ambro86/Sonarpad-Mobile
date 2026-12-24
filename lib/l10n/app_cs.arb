@@ -170,6 +170,7 @@
   "sonarpadCodeValidMessage": "Kód Sonarpadu je správný. Nastavení uloženo.",
   "sonarpadCodeInvalidTitle": "Neplatný kód",
   "sonarpadCodeInvalidMessage": "Kód Sonarpadu není platný. Zkontrolujte, zda jste ho zkopírovali bez mezer navíc.",
+  "streamingEditionChanges": "Rozšířili jsme podporu přehrávání zvuku a videa přes internet.",
   "audioCatalogChanges": "Poslouchejte online audioknihy z LibriVoxu a nahrávky z Internet Archive. Pomocí Shazamu rozpoznáte skladby v rádiu.",
   "saveCatalogLink": "Uložit odkaz do Dokumentů",
   "catalogLinkSaved": "Odkaz byl uložen do Dokumentů.",

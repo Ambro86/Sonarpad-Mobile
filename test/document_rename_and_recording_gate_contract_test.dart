@@ -55,7 +55,7 @@ void main() {
     final access = File('lib/services/recording_feature_access.dart').readAsStringSync();
 
     expect(tvMain, contains('bool _isRecordingFeatureUnlocked = false;'));
-    expect(tvMain, contains('if (_isRecordingFeatureUnlocked)'));
+    expect(tvMain, contains('if (mediaEnabled && _isRecordingFeatureUnlocked)'));
     expect(tvMain, contains("id: '__recordings__'"));
     expect(tvMain, contains('recordingFeatureUnlocked: _isRecordingFeatureUnlocked'));
     expect(tvGuide, contains('_isRecordingFeatureUnlocked &&'));

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../media_build.dart';
+
 enum SonarpadAudiodescriptionsServiceError { missingCode, invalidResponse }
 
 class SonarpadAudiodescriptionsServiceException implements Exception {
@@ -74,7 +76,7 @@ class SonarpadAudiodescriptionItem {
           0,
       mimeType: (json['mime_type'] ?? '').toString().trim(),
       streamUrl: (json['stream_url'] ?? '').toString().trim(),
-      downloadUrl: (json['download_url'] ?? '').toString().trim(),
+      downloadUrl: mediaEnabled ? (json['download_url'] ?? '').toString().trim() : '',
       plot: (json['plot'] ?? '').toString().trim(),
     );
   }
@@ -211,7 +213,8 @@ class SonarpadAudiodescriptionsService {
           .map(SonarpadAudiodescriptionItem.fromJson)
           .where((item) => item.title.isNotEmpty &&
               (item.isFolder ||
-                  (item.streamUrl.isNotEmpty && item.downloadUrl.isNotEmpty))));
+                  (item.streamUrl.isNotEmpty &&
+                      (!mediaEnabled || item.downloadUrl.isNotEmpty)))));
       offset += rawItems.length;
       final total = root['total'];
       if (action != 'title_prefix' || total is! int || offset >= total) break;

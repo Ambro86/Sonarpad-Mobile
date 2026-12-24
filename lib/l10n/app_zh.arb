@@ -173,6 +173,7 @@
   "sonarpadCodeValidMessage": "Sonarpad 代码正确。设置已保存。",
   "sonarpadCodeInvalidTitle": "代码无效",
   "sonarpadCodeInvalidMessage": "Sonarpad 代码无效。请确认复制时没有多余的空格。",
+  "streamingEditionChanges": "扩展了对音视频流媒体播放的支持。",
   "audioCatalogChanges": "在线播放 LibriVox 有声书和 Internet Archive 音频，使用 Shazam 识别电台播放的歌曲。",
   "saveCatalogLink": "将链接保存到文档",
   "catalogLinkSaved": "链接已保存到文档。",

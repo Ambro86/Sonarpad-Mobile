@@ -46,6 +46,10 @@ import 'screens/cinema_screen.dart';
 import 'screens/podcast_screen.dart';
 import 'screens/sonartube_screen.dart';
 import 'widgets/online_media_access.dart';
+import 'services/recording_feature_access.dart';
+import 'services/raiplay_service.dart';
+import 'services/raiplay_sound_service.dart';
+import 'services/tv_service.dart';
 import 'screens/dailyemotion_screen.dart';
 import 'screens/sonarmusic_screen.dart';
 import 'screens/radio_screen.dart';
@@ -170,7 +174,7 @@ Future<void> main() async {
     'developerMode=$developerModeEnabled '
     'accessibleRenderer=$effectiveAccessibleRendererMode',
   );
-  if (mediaEnabled) {
+  if (italianStreamingEnabled) {
     unawaited(ActivationLinkService.logContext('startup'));
   }
   await AppCacheService.cleanupAtStartup();
@@ -358,7 +362,7 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
         if (uri == null) return;
         // iOS supplies a coordinated local copy via shared_media. Opening
         // the original URL as well can race the copy or import it twice.
-        if ((mediaEnabled && ActivationLinkService.recognizes(uri)) ||
+        if ((italianStreamingEnabled && ActivationLinkService.recognizes(uri)) ||
             (uri.scheme == 'file' && !Platform.isIOS)) {
           _handleIncomingFile(uri);
         }
@@ -386,7 +390,7 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
   }
 
   void _handleIncomingFile(Uri uri) {
-    if (mediaEnabled && ActivationLinkService.recognizes(uri)) {
+    if (italianStreamingEnabled && ActivationLinkService.recognizes(uri)) {
       unawaited(ActivationLinkService.logContext('link_received'));
     }
     if (!_seenSharedUris.add(uri)) return;
@@ -405,7 +409,7 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
       while (mounted && _pendingSharedUris.isNotEmpty) {
         final uri = _pendingSharedUris.removeFirst();
         try {
-          if (mediaEnabled && ActivationLinkService.recognizes(uri)) {
+          if (italianStreamingEnabled && ActivationLinkService.recognizes(uri)) {
             final context = _navigatorKey.currentState?.overlay?.context;
             if (context != null && context.mounted) {
               await showDialog<void>(
@@ -642,6 +646,10 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
           : const HomeScreen();
     }
 
+    Widget streamRoute(BuildContext context, Widget child, bool Function(String) validate) =>
+        italianOnlyRoute(context, mediaEnabled ? child :
+            OnlineMediaAccess(validateCode: validate, child: child));
+
     return MaterialApp(
       navigatorKey: _navigatorKey,
       title: 'Sonarpad',
@@ -681,15 +689,16 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
           '/sonarmusic': (_) => const OnlineMediaAccess(child: SonarMusicScreen()),
           '/radio/recordings': (_) =>
               const OnlineMediaAccess(child: RadioRecordingsScreen()),
-          '/tv': (context) => italianOnlyRoute(context, const TvScreen()),
           '/tv/recordings': (context) =>
               italianOnlyRoute(context, const TvRecordingsScreen()),
-          '/raiplaysound': (context) =>
-              italianOnlyRoute(context, const RaiPlaySoundScreen()),
-          '/raiplay': (context) =>
-              italianOnlyRoute(context, const RaiPlayScreen()),
-          '/la7play': (context) =>
-              italianOnlyRoute(context, const La7PlayScreen()),
+        },
+        if (italianStreamingEnabled) ...{
+          '/tv': (context) => streamRoute(context, const TvScreen(), TvService().isSecretCodeValid),
+          '/raiplaysound': (context) => streamRoute(context, const RaiPlaySoundScreen(), RaiPlaySoundService().isSecretCodeValid),
+          '/raiplay': (context) => streamRoute(context, const RaiPlayScreen(), RaiPlayService().isSecretCodeValid),
+          '/la7play': (context) => streamRoute(context, const La7PlayScreen(), RaiPlayService().isSecretCodeValid),
+          '/audiodescriptions': (context) => streamRoute(context, const AudiodescriptionRecentScreen(), RaiPlaySoundService().isSecretCodeValid),
+          '/sonarpad_audiodescriptions': (context) => streamRoute(context, const SonarpadAudiodescriptionsScreen(), RecordingFeatureAccess.isStreamingCodeValid),
         },
         '/wikipedia': (_) => const WikipediaScreen(),
         '/translator': (_) => const TranslatorScreen(),
@@ -712,14 +721,6 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
         '/route': (_) => const RouteScreen(),
         '/travel': (_) => const TravelScreen(),
         '/concerts': (_) => const ConcertSearchScreen(),
-        if (mediaEnabled) ...{
-          '/audiodescriptions': (context) =>
-              italianOnlyRoute(context, const AudiodescriptionRecentScreen()),
-          '/sonarpad_audiodescriptions': (context) => italianOnlyRoute(
-                context,
-                const SonarpadAudiodescriptionsScreen(),
-              ),
-        },
         '/info': (_) => const InfoScreen(),
         '/calendar': (_) => const CalendarScreen(),
         '/voice_dictionary': (_) => const VoiceDictionaryScreen(),
