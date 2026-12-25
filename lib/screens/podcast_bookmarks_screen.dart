@@ -10,9 +10,38 @@ import '../widgets/document_password_dialog.dart';
 import 'document_reader_screen.dart';
 import '../services/podcast_bookmarks_service.dart';
 import '../services/podcast_service.dart';
+import '../services/raiplay_service.dart';
+import '../services/raiplay_sound_service.dart';
+import '../services/tv_service.dart';
 import '../utils/status_message.dart';
 import '../widgets/universal_accessible_view.dart';
 import 'podcast_episode_player_screen.dart';
+
+bool canShowOnlineBookmark(
+  String id, {
+  required bool raiPlay,
+  required bool raiSound,
+  required bool sonarpadDescriptions,
+}) {
+  final separator = id.indexOf(':');
+  if (separator < 0) {
+    // Sonarpad audio descriptions use the relative catalog path as their ID.
+    return italianStreamingEnabled && sonarpadDescriptions &&
+        (id.contains('/') || localMediaDocumentExtensions.contains(id.split('.').last.toLowerCase()));
+  }
+  return switch (id.substring(0, separator)) {
+    'sonartube' || 'sonarmusic' => sonarStreamingEnabled,
+    'dailyemotion' || 'cinema_trailer' || 'news-audio' || 'news-video' =>
+      videoStreamingEnabled,
+    'librivox' || 'archive' => audioCatalogsEnabled,
+    'raiplay' || 'la7play' => italianStreamingEnabled && raiPlay,
+    'raiplaysound' => italianStreamingEnabled && raiSound,
+    // Rai audio descriptions use the audio URL as their ID.
+    'http' || 'https' => italianStreamingEnabled && raiSound &&
+        PodcastBookmarksService.isUrl(id),
+    _ => false,
+  };
+}
 
 class PodcastBookmarksScreen extends StatefulWidget {
   const PodcastBookmarksScreen({
@@ -40,11 +69,16 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
   }
 
   Future<void> _load() async {
+    final code = !mediaEnabled && italianStreamingEnabled && !widget.documentsOnly &&
+            await _settings.loadAppLanguage() == 'it'
+        ? await _settings.getTvSecretCode()
+        : '';
+    final raiSound = code.isNotEmpty && RaiPlaySoundService().isSecretCodeValid(code);
     final rows = !podcastsAndCreationEnabled || widget.documentsOnly
         ? <Map<String, dynamic>>[]
         : (await _service.read())
             .where((r) => r['data']['position_seconds'] > 0 &&
-                (mediaEnabled || PodcastService.supportsFeed(r['data']['url'])))
+                (mediaEnabled || raiSound || PodcastService.supportsFeed(r['data']['url'])))
             .toList();
     rows.sort(
       (a, b) => (b['data']['updated_at'] as int).compareTo(
@@ -102,8 +136,19 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
           },
         });
       }
+      final raiPlay = code.isNotEmpty && RaiPlayService().isSecretCodeValid(code);
+      final descriptions = raiPlay || raiSound ||
+          (code.isNotEmpty && TvService().isSecretCodeValid(code));
       for (final bookmark in await _settings.mediaBookmarks()) {
-        if (!mediaEnabled && !documentTitles.containsKey(bookmark.id)) continue;
+        if (!mediaEnabled && !documentTitles.containsKey(bookmark.id) &&
+            !canShowOnlineBookmark(
+              bookmark.id,
+              raiPlay: raiPlay,
+              raiSound: raiSound,
+              sonarpadDescriptions: descriptions,
+            )) {
+          continue;
+        }
         rows.add({
           'id': 'media:${bookmark.id}',
           'mediaId': bookmark.id,
@@ -155,6 +200,7 @@ class _PodcastBookmarksScreenState extends State<PodcastBookmarksScreen> {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PodcastEpisodePlayerScreen(
+          italianStream: !mediaEnabled && PodcastService.isRaiPlaySoundUrl(d['url']),
           speedCategory: MediaPlaybackSpeedCategory.podcasts,
           initialPlaybackPosition: Duration(
             seconds: d['position_seconds'] as int,

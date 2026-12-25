@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
+import 'package:sonarpad_mobile_starter/media_build.dart';
 import 'package:sonarpad_mobile_starter/models/media_playback_speed.dart';
 import 'package:sonarpad_mobile_starter/models/tmdb_movie.dart';
 import 'package:sonarpad_mobile_starter/screens/cinema_detail_screen.dart';
@@ -107,7 +108,7 @@ void main() {
   });
 
   testWidgets(
-    'cinema blocks locked iOS trailers and preserves Android playback and refresh',
+    'cinema access follows the edition and supports playback and refresh',
     (tester) async {
       final requests = <Uri>[];
       var resolutions = 0;
@@ -127,7 +128,7 @@ void main() {
         final routes = _Routes();
         await tester.pumpWidget(_app(routes));
         await tester.pumpAndSettle();
-        if (defaultTargetPlatform == TargetPlatform.iOS) {
+        if (!videoStreamingEnabled || (mediaEnabled && defaultTargetPlatform == TargetPlatform.iOS)) {
           expect(requests, isEmpty);
           expect(resolutions, 0);
           expect(
@@ -151,6 +152,7 @@ void main() {
         );
 
         final player = await _openTrailer(tester, routes);
+        expect(player.supportsBuild, isTrue);
         expect(player.episode.id, 'cinema_trailer:42');
         expect(player.episode.title, 'Trailer ufficiale');
         expect(player.episode.audioUrl, 'https://example.test/trailer-1.mp4');
@@ -204,6 +206,12 @@ void main() {
       await tester.pumpAndSettle();
       oldResponse.complete(_trailers(_trailerId));
       await tester.pumpAndSettle();
+      if (!videoStreamingEnabled) {
+        expect(requests, isEmpty);
+        expect(find.byKey(const ValueKey('accessible_row_trailer')), findsNothing);
+        expect(routes.trailer, isNull);
+        return;
+      }
       expect(requests.map((request) => request.queryParameters['language']), [
         'it-IT',
         'en-US',
@@ -272,7 +280,7 @@ void main() {
     },
     // Reuse the existing integration-test credential convention; no unlock
     // code is embedded in the test or bypassed in application code.
-    skip: _extraFeatureCode.isEmpty,
+    skip: _extraFeatureCode.isEmpty || !mediaEnabled,
     variant: TargetPlatformVariant({
       TargetPlatform.android,
       TargetPlatform.iOS,

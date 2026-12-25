@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:xml/xml.dart';
 
 import '../l10n/app_localizations.dart';
+import '../media_build.dart';
 import '../models/news_article.dart';
 import '../utils/app_logger.dart';
 import 'news_sources/english_news_sources.dart';
@@ -2363,15 +2364,20 @@ class NewsService {
     final fragment = html_parser.parse(rawHtml);
     final result = <NewsArticleMediaLink>[];
     final seen = <String>{};
-    for (final anchor in fragment.querySelectorAll('a[href]')) {
-      final href = anchor.attributes['href']?.trim() ?? '';
+    const selectors = videoStreamingEnabled
+        ? 'a[href], audio[src], audio source[src], video[src], video source[src], iframe[src]'
+        : 'a[href]';
+    for (final element in fragment.querySelectorAll(selectors)) {
+      final anchor = element.localName == 'a';
+      final href = element.attributes[anchor ? 'href' : 'src']?.trim() ?? '';
       if (href.isEmpty) continue;
       final resolved = _resolveRelativeUrl(href, baseUrl);
       final link = NewsArticleMediaLink.tryParse(
         resolved,
-        label: _cleanFeedText(anchor.text),
+        label: _cleanFeedText(anchor ? element.text : element.attributes['title'] ?? ''),
       );
-      if (link == null) continue;
+      if (link == null || (!anchor && link.kind == NewsArticleMediaKind.pdf)) continue;
+      if (element.localName == 'iframe' && link.kind != NewsArticleMediaKind.youtube) continue;
       final key = '${link.kind.name}|${link.url}'.toLowerCase();
       if (!seen.add(key)) continue;
       result.add(link);

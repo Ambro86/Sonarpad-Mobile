@@ -107,7 +107,10 @@ void main() {
       sonarStreamingEnabled,
     );
     expect(playable('sonarmusic:test'), sonarStreamingEnabled);
-    expect(playable('dailyemotion:test'), mediaEnabled);
+    expect(playable('dailyemotion:test'), videoStreamingEnabled);
+    expect(playable('cinema_trailer:42'), videoStreamingEnabled);
+    expect(playable('news-video:42'), mediaEnabled);
+    expect(playable('dailyemotion:test', video: 'file:///local.mp4'), mediaEnabled);
     expect(playable('sonarmusic:test', url: 'file:///local.mp3'), mediaEnabled);
     expect(
       playable('sonartube:test', video: 'file:///local.mp4'),
@@ -127,6 +130,30 @@ void main() {
       ),
       mediaEnabled,
     );
+  });
+  test('RSS news audio accepts only remote audio in the streaming build', () {
+    bool playable(String id, String url) => PodcastEpisodePlayerScreen(
+      episode: PodcastEpisode(id: id, title: 'News', description: '', audioUrl: url),
+    ).supportsBuild;
+    const url = 'https://example.org/article.mp3';
+    expect(playable('news-audio:42', url), videoStreamingEnabled);
+    expect(playable('news-audio:42', 'file:///local.mp3'), mediaEnabled);
+    expect(playable('news-video:42', url), mediaEnabled);
+  });
+
+  test('TGCOM24 accepts only a matching remote news video', () {
+    bool playable(String id, String url, {String? video}) =>
+        PodcastEpisodePlayerScreen(
+          episode: PodcastEpisode(id: id, title: 'News', description: '',
+              audioUrl: url, videoUrl: video ?? url),
+          isVideoSupported: true,
+          refreshEpisode: () async => null,
+        ).supportsBuild;
+    const url = 'https://example.org/live.m3u8';
+    expect(playable('news-video:42', url), videoStreamingEnabled);
+    expect(playable('news-audio:42', url), mediaEnabled);
+    expect(playable('news-video:42', 'file:///local.mp4'), mediaEnabled);
+    expect(playable('news-video:42', url, video: 'https://example.org/other'), mediaEnabled);
   });
   if (!sonarStreamingEnabled || mediaEnabled) return;
   for (final music in [false, true]) {

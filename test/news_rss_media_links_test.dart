@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:sonarpad_mobile_starter/media_build.dart';
 import 'package:sonarpad_mobile_starter/models/news_article.dart';
 import 'package:sonarpad_mobile_starter/services/news_service.dart';
 import 'package:sonarpad_mobile_starter/services/news_sources/news_rss_source.dart';
@@ -43,6 +44,38 @@ void main() {
     expect(links[0].label, 'Leggi la guida PDF');
     expect(links[1].label, 'Ascolta la guida');
     expect(links[2].label, 'Guarda il tutorial');
+  });
+
+  test('RSS playback recognises embedded players and ignores unsafe sources', () async {
+    const rss = '''<rss version="2.0"><channel><item><title>News</title>
+<link>https://example.com/post</link><description><![CDATA[
+<audio src="/listen.mp3" title="Listen"></audio>
+<audio><source src="/listen.mp3"></audio>
+<video><source src="/watch.mp4"></video>
+<iframe src="https://www.youtube.com/embed/AZ18tWja3TU"></iframe>
+<iframe src="https://example.com/untrusted.mp4"></iframe>
+<video src="file:///private.mov"></video>
+<audio src="data:audio/mp3,123"></audio>
+]]></description></item></channel></rss>''';
+    final service = NewsService(client: MockClient((_) async => http.Response(rss, 200)));
+    final articles = await service.fetchSourceNews(
+      NewsRssSource(name: 'Test', uri: Uri.parse('https://example.com/feed'), isCustom: true),
+      language: NewsLanguage.italian,
+    );
+    final links = articles.single.mediaLinks;
+    if (!videoStreamingEnabled) {
+      expect(links, isEmpty);
+      return;
+    }
+    expect(links.map((link) => link.kind), [
+      NewsArticleMediaKind.audio,
+      NewsArticleMediaKind.directVideo,
+      NewsArticleMediaKind.youtube,
+    ]);
+    expect(links.first.label, 'Listen');
+    expect(links[1].url, 'https://example.com/watch.mp4');
+    expect(NewsArticleMediaLink.fromJson(links[1].toJson())?.kind,
+        NewsArticleMediaKind.directVideo);
   });
 
   test('built-in and Google News sources never expose internal media buttons',

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
+import 'package:sonarpad_mobile_starter/media_build.dart';
 import 'package:sonarpad_mobile_starter/screens/dailyemotion_screen.dart';
 import 'package:sonarpad_mobile_starter/widgets/universal_accessible_view.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +12,7 @@ import 'package:sonarpad_mobile_starter/utils/home_item_catalog.dart';
 import 'package:sonarpad_mobile_starter/services/home_customization_service.dart';
 
 void main() {
-  test('DailyEmotion requires a valid code in every locale', () {
+  test('DailyEmotion access follows the build in every locale', () {
     for (final italian in [false, true]) {
       for (final unlocked in [false, true]) {
         final items = availableHomeItemIds(
@@ -20,19 +21,25 @@ void main() {
           isRaiPlayValid: false,
           isRaiPlaySoundCodeValid: false,
         );
-        expect(items.contains(HomeItemIds.dailyEmotion), unlocked);
+        expect(items.contains(HomeItemIds.dailyEmotion), mediaEnabled ? unlocked : videoStreamingEnabled);
       }
     }
   });
 
-  testWidgets('Direct DailyEmotion route closes without a code', (tester) async {
+  testWidgets('Direct DailyEmotion route respects edition access without a code', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: const Scaffold(body: Text('Home')),
       routes: {'/dailyemotion': (_) => const DailyEmotionScreen()},
     ));
     Navigator.of(tester.element(find.text('Home'))).pushNamed('/dailyemotion');
     await tester.pumpAndSettle();
+    if (videoStreamingEnabled && !mediaEnabled) {
+      expect(find.text('DailyEmotion'), findsWidgets);
+      return;
+    }
     expect(find.byType(DailyEmotionScreen), findsNothing);
     expect(find.text('Home'), findsOneWidget);
   });

@@ -1,4 +1,6 @@
-enum NewsArticleMediaKind { audio, pdf, youtube, video }
+import '../media_build.dart';
+
+enum NewsArticleMediaKind { audio, pdf, youtube, video, directVideo }
 
 class NewsArticleMediaLink {
   final NewsArticleMediaKind kind;
@@ -34,7 +36,10 @@ class NewsArticleMediaLink {
             ? NewsArticleMediaKind.pdf
             : _audioExtensions.any(path.endsWith)
                 ? NewsArticleMediaKind.audio
-                : null;
+                : videoStreamingEnabled &&
+                        const ['.mp4', '.m4v', '.mov', '.m3u8'].any(path.endsWith)
+                    ? NewsArticleMediaKind.directVideo
+                    : null;
     if (kind == null) return null;
 
     var cleanLabel = (label ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();

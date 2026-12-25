@@ -61,6 +61,9 @@ Set<String> availableHomeItemIds({
       ]);
     }
     if (radioEnabled) ids.add(HomeItemIds.radio);
+    if (videoStreamingEnabled) {
+      ids.addAll(const [HomeItemIds.dailyEmotion, HomeItemIds.cinema]);
+    }
     if (sonarStreamingEnabled) {
       ids.addAll(const [HomeItemIds.sonarTube, HomeItemIds.sonarMusic]);
     }

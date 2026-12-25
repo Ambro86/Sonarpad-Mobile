@@ -21,6 +21,8 @@ void main() {
     expect(source, contains("RouteSettings(name: '/news/media/audio')"));
     expect(source, contains("RouteSettings(name: '/news/media/pdf')"));
     expect(source, contains("RouteSettings(name: '/news/media/sonartube')"));
+    expect(source, contains('if (videoStreamingEnabled) await _openArticleStream(link);'));
+    expect(source, contains('if (videoStreamingEnabled) await _openArticleYouTube(link);'));
     expect(source, contains('PodcastEpisodePlayerScreen('));
     expect(source, contains('DocumentReaderScreen(document: document)'));
     expect(source, contains('startWithVideoThenRestorePreference: true'));
@@ -30,14 +32,14 @@ void main() {
     );
   });
 
-  test('TGcom checks iOS access before stopping speech or resolving video', () {
+  test('TGcom retains the full iOS edition code check before stopping speech', () {
     final action = File('lib/screens/news_webview_screen.dart')
         .readAsStringSync()
         .split('Future<void> _openTgcomVideo() async {')
         .last
-        .split('Future<void> _openArticleAudio')
+        .split('Future<void> _openArticleStream')
         .first;
-    expect(action, contains('if (RecordingFeatureAccess.requiresOnlineMediaCode)'));
+    expect(action, contains('if (mediaEnabled && RecordingFeatureAccess.requiresOnlineMediaCode)'));
     final check = action.indexOf('await RecordingFeatureAccess.isUnlocked()');
     final denial = action.indexOf('if (!unlocked)');
     final message = action.indexOf('showStatusMessage(context, AppLocalizations.of(context).videoTypeUnavailable)');

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import '../l10n/app_localizations.dart';
+import '../media_build.dart';
 import '../l10n/localized_dynamic_labels.dart';
 import '../models/media_playback_speed.dart';
 import '../models/podcast.dart';
@@ -61,7 +62,9 @@ class _DailyEmotionState extends State<DailyEmotionScreen> {
   bool _unlocked = false;
 
   Future<void> _checkAccess() async {
-    final unlocked = await RecordingFeatureAccess.isUnlocked();
+    final unlocked = mediaEnabled
+        ? await RecordingFeatureAccess.isUnlocked()
+        : videoStreamingEnabled;
     if (!mounted) return;
     if (!unlocked) {
       Navigator.of(context).maybePop();

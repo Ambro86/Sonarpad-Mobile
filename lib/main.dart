@@ -664,7 +664,12 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
       routes: {
         '/documents': (_) => const DocumentsScreen(),
         '/news': (_) => const NewsScreen(),
-        if (mediaEnabled) '/cinema': (_) => const OnlineMediaAccess(child: CinemaScreen()),
+        if (videoStreamingEnabled) ...{
+          '/cinema': (_) => mediaEnabled
+              ? const OnlineMediaAccess(child: CinemaScreen())
+              : const CinemaScreen(),
+          '/dailyemotion': (_) => const DailyEmotionScreen(),
+        },
         '/meteo': (_) => const WeatherScreen(),
         if (localMediaEnabled) ...{
           '/convert_media': (_) => const ConvertMediaScreen(),
@@ -692,7 +697,6 @@ class _SonarpadAppState extends State<SonarpadApp> with WidgetsBindingObserver {
               : const SonarMusicScreen(),
         },
         if (mediaEnabled) ...{
-          '/dailyemotion': (_) => const DailyEmotionScreen(),
           '/radio/recordings': (_) =>
               const OnlineMediaAccess(child: RadioRecordingsScreen()),
           '/tv/recordings': (context) =>

@@ -23,3 +23,7 @@ const italianStreamingEnabled = mediaEnabled ||
 
 const sonarStreamingEnabled = mediaEnabled ||
     (italianStreamingEnabled && bool.fromEnvironment('SONARPAD_SONAR_STREAMING'));
+
+/// Dailymotion, cinema trailers and TGCOM24 video in the signed iOS edition.
+const videoStreamingEnabled = mediaEnabled ||
+    (sonarStreamingEnabled && bool.fromEnvironment('SONARPAD_VIDEO_STREAMING'));

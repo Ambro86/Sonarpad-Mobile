@@ -117,12 +117,22 @@ class PodcastEpisodePlayerScreen extends StatefulWidget {
   final List<PodcastPlayerExtraAction> extraActions;
 
   bool get _sonarPlayer => sonarStreamingEnabled &&
-      speedCategory == MediaPlaybackSpeedCategory.sonartube &&
+      (speedCategory == MediaPlaybackSpeedCategory.sonartube ||
+          (videoStreamingEnabled && speedCategory == MediaPlaybackSpeedCategory.media &&
+              episode.id?.startsWith('news-video:') == true)) &&
       !localDocument && !italianStream && folderId == null && folderTracks.isEmpty;
 
   bool _supportsSonarEpisode(PodcastEpisode item) {
     final id = item.id ?? '';
-    return (id.startsWith('sonartube:') || id.startsWith('sonarmusic:')) &&
+    if (speedCategory == MediaPlaybackSpeedCategory.media) {
+      return videoStreamingEnabled && id.startsWith('news-video:') &&
+          isVideoSupported && item.videoUrl == item.audioUrl &&
+          PodcastBookmarksService.isUrl(item.audioUrl) && item.audioTracks.isEmpty &&
+          navigateEpisode == null && previewNextEpisode == null;
+    }
+    return (id.startsWith('sonartube:') || id.startsWith('sonarmusic:') ||
+            (videoStreamingEnabled &&
+                (id.startsWith('dailyemotion:') || id.startsWith('cinema_trailer:')))) &&
         PodcastBookmarksService.isUrl(item.audioUrl) &&
         (item.videoUrl == null ||
             (isVideoSupported && PodcastBookmarksService.isUrl(item.videoUrl!))) &&
@@ -149,8 +159,11 @@ class PodcastEpisodePlayerScreen extends StatefulWidget {
                 episode.id?.startsWith('librivox:') == true) ||
             (speedCategory == MediaPlaybackSpeedCategory.media &&
                 episode.id?.startsWith('archive:') == true));
+    final newsAudio = videoStreamingEnabled &&
+        speedCategory == MediaPlaybackSpeedCategory.media &&
+        episode.id?.startsWith('news-audio:') == true;
     if (podcastsAndCreationEnabled && !localDocument &&
-        (speedCategory == MediaPlaybackSpeedCategory.podcasts || catalogTrack)) {
+        (speedCategory == MediaPlaybackSpeedCategory.podcasts || catalogTrack || newsAudio)) {
       return PodcastBookmarksService.isUrl(episode.audioUrl) &&
           PodcastService.supportsFeed(episode.audioUrl) &&
           !episode.isLive && episode.videoUrl == null && !isVideoSupported &&

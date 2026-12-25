@@ -64,12 +64,11 @@ class _PodcastScreenState extends State<PodcastScreen> {
     final appLanguage = await _settings.loadAppLanguage();
     final savedCountry = await _settings.loadPodcastCountry();
     final savedCategoryGenreId = await _settings.loadPodcastCategoryGenreId();
-    final subs = await _service.loadSubscriptions();
+    final subs = await _service.loadVisibleSubscriptions();
     final localAudioFiles = await _scanLocalAudioFiles();
     if (!mounted) return;
     setState(() {
-      _subscriptions = mediaEnabled ? subs :
-          subs.where((sub) => PodcastService.supportsFeed(sub.feedUrl)).toList();
+      _subscriptions = subs;
       _localAudioFiles = localAudioFiles;
       if (!_countryLoaded) {
         if (savedCountry != null) {
@@ -938,7 +937,7 @@ class _PodcastSearchResultsScreenState
   String _feedKey(String feedUrl) => feedUrl.trim().toLowerCase();
 
   Future<void> _loadSubscribedFeedUrls() async {
-    final subscriptions = await _service.loadSubscriptions();
+    final subscriptions = await _service.loadVisibleSubscriptions();
     if (!mounted) return;
     setState(() {
       _subscribedFeedUrls.addAll(subscriptions.map((subscription) =>

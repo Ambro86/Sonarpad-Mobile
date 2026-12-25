@@ -41,6 +41,32 @@ void expectOnlyDeletionDialogActions(WidgetTester tester) {
 }
 
 void main() {
+  test('online bookmark visibility follows the corresponding section', () {
+    bool visible(String id, {bool play = false, bool sound = false, bool ad = false}) =>
+        canShowOnlineBookmark(id, raiPlay: play, raiSound: sound, sonarpadDescriptions: ad);
+    for (final id in ['sonartube:1', 'sonarmusic:1']) {
+      expect(visible(id), sonarStreamingEnabled);
+    }
+    for (final id in ['archive:a', 'librivox:b']) {
+      expect(visible(id), audioCatalogsEnabled);
+    }
+    for (final id in ['dailyemotion:a', 'cinema_trailer:1', 'news-audio:1', 'news-video:1']) {
+      expect(visible(id), videoStreamingEnabled);
+    }
+    for (final id in ['raiplay:1', 'la7play:1']) {
+      expect(visible(id, sound: true), isFalse);
+      expect(visible(id, play: true), italianStreamingEnabled);
+    }
+    for (final id in ['raiplaysound:1', 'https://example.org/rai.mp3']) {
+      expect(visible(id, play: true), isFalse);
+      expect(visible(id, sound: true), italianStreamingEnabled);
+    }
+    expect(visible('movie.mp4', ad: true), italianStreamingEnabled);
+    expect(visible('films/movie.mp4'), isFalse);
+    expect(visible('films/movie.mp4', ad: true), italianStreamingEnabled);
+    expect(visible('media:file:///missing.mp4', ad: true), isFalse);
+  });
+
   test(
     'media bookmark titles persist, old positions remain visible, removal cleans metadata',
     () async {
@@ -196,6 +222,8 @@ void main() {
           'document_library_v1': DocumentItem.listToJsonString([document]),
           'bookmark_media:file:///missing/movie.mp4': 123,
           'bookmark_sonartube:old-video': 456,
+          if (!mediaEnabled) 'bookmark_raiplay:private': 78,
+          if (!mediaEnabled) 'bookmark_raiplaysound:private': 123,
           'bookmark_document_media:book': 89,
           'bookmark_zero': 0,
           'bookmark_invalid': 'invalid',
@@ -230,7 +258,11 @@ void main() {
             .toList();
         expect(find.text('Gestisci tutti i segnalibri'), findsOneWidget);
         if (!mediaEnabled) {
-          expect(rows().single.id, podcastsAndCreationEnabled ? url : 'empty');
+          expect(rows().map((row) => row.id), [
+            if (!podcastsAndCreationEnabled) 'empty',
+            if (podcastsAndCreationEnabled) url,
+            if (sonarStreamingEnabled) 'media:sonartube:old-video',
+          ]);
           if (podcastsAndCreationEnabled) {
             final clear = tester.widget<UniversalAccessibleList>(
               find.byType(UniversalAccessibleList),
@@ -243,7 +275,11 @@ void main() {
           }
           await library.load();
           expect(library.documents.single.bookmarkIndex, 2);
-          expect(await AppSettingsService().getMediaBookmark('sonartube:old-video'), 456);
+          final settings = AppSettingsService();
+          expect(await settings.getMediaBookmark('sonartube:old-video'),
+              sonarStreamingEnabled ? isNull : 456);
+          expect(await settings.getMediaBookmark('raiplay:private'), 78);
+          expect(await settings.getMediaBookmark('raiplaysound:private'), 123);
           semantics.dispose();
           debugDefaultTargetPlatformOverride = null;
           return;
@@ -376,6 +412,14 @@ void main() {
             .rows
             .where((row) => row.id != 'delete_all_bookmarks')
             .toList();
+        if (!podcastsAndCreationEnabled) {
+          expect(rows().single.id, 'empty');
+          expect(await service.position(first), 123);
+          expect(await service.position(second), 456);
+          semantics.dispose();
+          debugDefaultTargetPlatformOverride = null;
+          return;
+        }
         final firstRow = rows().singleWhere((r) => r.id == first);
         expect(firstRow.subtitle, '0:02:03');
         expect(firstRow.onActivate, isNotNull);

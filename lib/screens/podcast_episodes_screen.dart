@@ -22,6 +22,9 @@ mixin _PodcastPreservation<T extends StatefulWidget> on State<T> {
   bool _unlocked = false;
   bool get _canPreserve => mediaEnabled && _unlocked;
 
+  bool isItalianStream(PodcastSubscription subscription) =>
+      !mediaEnabled && PodcastService.isRaiPlaySoundUrl(subscription.feedUrl);
+
   @override
   void initState() {
     super.initState();
@@ -163,6 +166,7 @@ class _PodcastEpisodesScreenState extends State<PodcastEpisodesScreen>
         MaterialPageRoute(
           settings: const RouteSettings(name: '/podcasts/player'),
           builder: (_) => PodcastEpisodePlayerScreen(
+            italianStream: isItalianStream(widget.subscription),
             speedCategory: MediaPlaybackSpeedCategory.podcasts,
             episode: episode,
           ),
@@ -653,6 +657,7 @@ class _PlayedEpisodesScreenState extends State<_PlayedEpisodesScreen>
                   MaterialPageRoute(
                     settings: const RouteSettings(name: '/podcasts/player'),
                     builder: (_) => PodcastEpisodePlayerScreen(
+                      italianStream: isItalianStream(widget.subscription),
                       speedCategory: MediaPlaybackSpeedCategory.podcasts,
                       episode: _episodes[index],
                     ),
@@ -693,6 +698,7 @@ class _PlayedEpisodesScreenState extends State<_PlayedEpisodesScreen>
                             name: '/podcasts/player',
                           ),
                           builder: (_) => PodcastEpisodePlayerScreen(
+                            italianStream: isItalianStream(widget.subscription),
                             speedCategory: MediaPlaybackSpeedCategory.podcasts,
                             episode: episode,
                           ),

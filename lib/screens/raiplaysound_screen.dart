@@ -43,7 +43,7 @@ class RaiPlaySoundScreen extends StatefulWidget {
 class _RaiPlaySoundScreenState extends State<RaiPlaySoundScreen> {
   final _settings = AppSettingsService();
   late final _service = widget.service ?? RaiPlaySoundService();
-  final _podcastService = PodcastService();
+  late final _podcastService = PodcastService(raiPlaySound: _service);
   final _searchController = TextEditingController();
   final _scrollController = AutoScrollController();
   final AccessibleListController _accessibleListController =
@@ -291,10 +291,10 @@ class _RaiPlaySoundScreenState extends State<RaiPlaySoundScreen> {
   }
 
   bool get _canSubscribeCurrentPage {
-    if (!mediaEnabled) return false;
+    if (!italianStreamingEnabled) return false;
     final page = _page;
     if (page == null) return false;
-    if (!page.source.trim().toLowerCase().contains('raiplaysound.it')) {
+    if (!PodcastService.isRaiPlaySoundUrl(page.source)) {
       return false;
     }
     return page.items.any((item) =>
@@ -522,18 +522,19 @@ class _RaiPlaySoundScreenState extends State<RaiPlaySoundScreen> {
                                           overflow: TextOverflow.ellipsis,
                                         )
                                       : null,
-                                  trailing: mediaEnabled && isAudio
+                                  trailing: isAudio && (mediaEnabled || _canSubscribeCurrentPage)
                                       ? ExcludeSemantics(
                                           child: Wrap(
                                             spacing: 2,
                                             children: [
-                                              IconButton(
-                                                icon: const Icon(Icons.download),
-                                                tooltip: l10n.preserveMedia,
-                                                onPressed: () => unawaited(
-                                                  _preserveMedia(item),
+                                              if (mediaEnabled)
+                                                IconButton(
+                                                  icon: const Icon(Icons.download),
+                                                  tooltip: l10n.preserveMedia,
+                                                  onPressed: () => unawaited(
+                                                    _preserveMedia(item),
+                                                  ),
                                                 ),
-                                              ),
                                               if (_canSubscribeCurrentPage)
                                                 IconButton(
                                                   icon: const Icon(

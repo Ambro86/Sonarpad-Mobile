@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -11,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonarpad_mobile_starter/l10n/app_localizations.dart';
-import 'package:sonarpad_mobile_starter/l10n/app_localizations_lookup.dart';
 import 'package:sonarpad_mobile_starter/main.dart';
 import 'package:sonarpad_mobile_starter/widgets/online_media_access.dart';
 import 'package:sonarpad_mobile_starter/services/changelog_service.dart';
@@ -90,39 +90,38 @@ void main() {
   final ios = TargetPlatformVariant({TargetPlatform.iOS});
 
   testWidgets(
-    'Only signed iOS renumbers the existing release notes',
+    'Signed iOS shows one cumulative release above the shared store history',
     (tester) async {
       final entries = (await tester.runAsync(ChangelogService().loadEntries))!;
       final signedIos =
           !mediaEnabled && defaultTargetPlatform == TargetPlatform.iOS;
-      final signedVersion = sonarStreamingEnabled ? '0.5.12' : italianStreamingEnabled ? '0.5.11' : audioCatalogsEnabled ? '0.5.10' : radioEnabled ? '0.5.9' : podcastsAndCreationEnabled ? '0.5.8' : '0.5.7';
-      expect(entries.first.version, signedIos ? signedVersion : '0.5.6');
-      if (signedIos && italianStreamingEnabled) {
-        for (final language in entries.first.changesByLanguage.keys) {
-          expect(entries.first.changesFor(language).single,
-              lookupSupportedAppLocalizations(language).streamingEditionChanges);
+      final asset = signedIos ? 'assets/changelog_ios.json' : 'assets/changelog.json';
+      final data = jsonDecode(File(asset).readAsStringSync());
+      final releases = signedIos ? data['releases'] : data;
+      expect(entries.first.version, releases.first['version']);
+      expect(entries.map((e) => e.version).toSet(), hasLength(entries.length));
+      if (signedIos) {
+        final index = entries.indexWhere((entry) => entry.version == '0.5.13');
+        expect(index, greaterThanOrEqualTo(0));
+        expect(entries[index + 1].version, '0.5.5');
+        final current = entries[index];
+        expect(current.changesByLanguage.keys, unorderedEquals(const [
+          'it', 'en', 'fr', 'es', 'pt', 'pt_BR', 'pl', 'cs', 'de', 'zh_CN',
+          'uk', 'ro', 'tr', 'nl',
+        ]));
+        for (final language in current.changesByLanguage.keys) {
+          final changes = current.changesFor(language);
+          expect(changes, hasLength(current.changesByLanguage['it']!.length));
+          expect(changes, everyElement(isNotEmpty));
+          expect(changes.join(' '), allOf(contains('Shazam'), contains('DailyEmotion'),
+              contains('MP3'), contains('M4B'), contains('SonarMusic')));
         }
-      } else if (signedIos && audioCatalogsEnabled) {
-        for (final language in entries.first.changesByLanguage.keys) {
-          expect(entries.first.changesFor(language).single,
-              allOf(contains('Shazam'), contains('LibriVox'), contains('Internet Archive')));
-        }
-      } else if (signedIos && radioEnabled) {
-        for (final language in entries.first.changesByLanguage.keys) {
-          expect(entries.first.changesFor(language).single,
-              lookupSupportedAppLocalizations(language).radioHint);
-        }
-      } else if (signedIos && podcastsAndCreationEnabled) {
-        for (final language in entries.first.changesByLanguage.keys) {
-          expect(
-            entries.first.changesFor(language).single,
-            contains('Spreaker'),
-          );
-          expect(entries.first.changesFor(language).single, contains('TMDB'));
-        }
+        expect(current.italianExtraChanges, isEmpty);
+      } else {
+        final current = entries.singleWhere((entry) => entry.version == '0.5.6');
+        expect(current.changesByLanguage['it'], hasLength(15));
+        expect(current.italianExtraChanges, isNotEmpty);
       }
-      expect(entries.first.changesByLanguage['it'], hasLength(15));
-      expect(entries[1].version, isNot('0.5.6'));
     },
     variant: TargetPlatformVariant({
       TargetPlatform.iOS,
@@ -165,6 +164,7 @@ void main() {
         mediaEnabled,
       );
       if (!mediaEnabled) {
+        SharedPreferences.setMockInitialValues({'sonarpad_app_language': 'it'});
         final service = PodcastService();
         await expectLater(
           service.downloadEpisode(remote),
@@ -248,7 +248,7 @@ void main() {
   });
 
   testWidgets(
-    'Only existing local media bookmarks accompany documents in the local edition',
+    'Bookmark manager lists existing local files and enabled online sources',
     (tester) async {
       await prepareLocalFiles(tester);
       configureAccessibleRendererRuntime(useFlutterOnIos: true);
@@ -291,7 +291,7 @@ void main() {
         localMediaEnabled && !mediaEnabled,
       );
       expect(ids.contains('media:document_media:missing'), isFalse);
-      expect(ids.contains('media:sonartube:remote'), isFalse);
+      expect(ids.contains('media:sonartube:remote'), sonarStreamingEnabled && !mediaEnabled);
     },
     variant: ios,
   );
@@ -325,6 +325,7 @@ void main() {
           if (localMediaEnabled) ...tools,
           if (radioEnabled) HomeItemIds.radio,
           if (sonarStreamingEnabled) ...[HomeItemIds.sonarTube, HomeItemIds.sonarMusic],
+          if (videoStreamingEnabled) ...[HomeItemIds.dailyEmotion, HomeItemIds.cinema],
           if (podcastsAndCreationEnabled) ...[
             HomeItemIds.podcasts,
             HomeItemIds.podcastRecorder,
@@ -414,12 +415,10 @@ void main() {
         isA<PodcastScreen>(),
       );
     }
-    for (final route in [
-      '/dailyemotion',
-      '/radio/recordings',
-      '/tv/recordings',
-      '/cinema',
-    ]) {
+    for (final route in ['/dailyemotion', '/cinema']) {
+      expect(routes.containsKey(route), videoStreamingEnabled, reason: route);
+    }
+    for (final route in ['/radio/recordings', '/tv/recordings']) {
       expect(routes.containsKey(route), mediaEnabled, reason: route);
     }
   }, variant: ios);

@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/app_localizations.dart';
+import '../media_build.dart';
 import '../widgets/universal_accessible_view.dart';
 import '../widgets/online_ai_audiodescription_action.dart';
 import '../models/podcast.dart';
@@ -45,8 +46,8 @@ class _CinemaDetailScreenState extends State<CinemaDetailScreen> {
 
   Future<void> _loadTrailer(String localeName) async {
     try {
-      if (RecordingFeatureAccess.requiresOnlineMediaCode &&
-          !await RecordingFeatureAccess.isUnlocked()) {
+      if (!videoStreamingEnabled || (mediaEnabled && RecordingFeatureAccess.requiresOnlineMediaCode &&
+          !await RecordingFeatureAccess.isUnlocked())) {
         if (mounted && _trailerLocaleName == localeName) {
           setState(() => _loadingTrailer = false);
         }
@@ -110,7 +111,7 @@ class _CinemaDetailScreenState extends State<CinemaDetailScreen> {
       final episode = await _resolveTrailerEpisode();
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
-      final canCreateAiAudiodescription = !episode.isLive &&
+      final canCreateAiAudiodescription = mediaEnabled && !episode.isLive &&
           l10n.localeName == 'it' &&
           await RecordingFeatureAccess.isUnlocked();
       if (!mounted) return;

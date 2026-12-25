@@ -33,10 +33,10 @@ void main() {
           final sonar = mediaEnabled ? online : sonarStreamingEnabled;
           expect(ids.contains(HomeItemIds.sonarTube), sonar);
           expect(ids.contains(HomeItemIds.sonarMusic), sonar);
-          expect(ids.contains(HomeItemIds.cinema), online);
+          expect(ids.contains(HomeItemIds.cinema), mediaEnabled ? online : videoStreamingEnabled);
           expect(ids.contains(HomeItemIds.radio), mediaEnabled ? online : radioEnabled);
           expect(ids.contains(HomeItemIds.podcasts), mediaEnabled ? online : podcastsAndCreationEnabled);
-          expect(ids.contains(HomeItemIds.dailyEmotion), mediaEnabled && unlocked);
+          expect(ids.contains(HomeItemIds.dailyEmotion), mediaEnabled ? unlocked : videoStreamingEnabled);
           expect(
             ids,
             containsAll([
@@ -72,7 +72,8 @@ void main() {
           (entry.key == '/sonartube' || entry.key == '/sonarmusic');
       if (!mediaEnabled) {
         final routes = tester.widget<MaterialApp>(find.byType(MaterialApp)).routes!;
-        final available = publicStream || (entry.key == '/radio' && radioEnabled) ||
+        final available = publicStream || (entry.key == '/cinema' && videoStreamingEnabled) ||
+            (entry.key == '/radio' && radioEnabled) ||
             (entry.key == '/podcasts' && podcastsAndCreationEnabled);
         expect(routes.containsKey(entry.key), available, reason: entry.key);
         if (available) {

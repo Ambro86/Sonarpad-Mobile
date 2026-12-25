@@ -103,6 +103,7 @@ flutter:
   assets:
     - assets/aifa_cache_seed.db
     - assets/changelog.json
+    - assets/changelog_ios.json
     - assets/fonts/DejaVuSans.ttf
     - assets/fonts/DEJAVU_LICENSE.txt
     - assets/models/pyannote-segmentation/

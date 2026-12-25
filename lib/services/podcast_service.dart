@@ -13,19 +13,51 @@ import 'package:xml/xml.dart';
 
 import '../models/podcast.dart';
 import 'raiplay_sound_service.dart';
+import 'app_settings_service.dart';
 import 'podcast_cache_service.dart';
 
 typedef EmbeddedPodcastChapterLoader =
     Future<List<PodcastChapter>> Function(String mediaUrl);
 
 class PodcastService {
+  static bool isRaiPlaySoundUrl(String url) =>
+      url.toLowerCase().contains('raiplaysound.it');
+
   static bool supportsFeed(String url) => mediaEnabled ||
-      (podcastsAndCreationEnabled && !url.toLowerCase().contains('raiplaysound.it'));
+      (podcastsAndCreationEnabled && !isRaiPlaySoundUrl(url));
+
+  Future<bool> _canAccessFeed(String url) async {
+    if (supportsFeed(url)) return true;
+    if (!italianStreamingEnabled || !isRaiPlaySoundUrl(url)) return false;
+    final uri = Uri.tryParse(url.trim());
+    if (uri == null || uri.scheme != 'https' ||
+        (uri.host != 'raiplaysound.it' && !uri.host.endsWith('.raiplaysound.it'))) {
+      return false;
+    }
+    final settings = AppSettingsService();
+    return await settings.loadAppLanguage() == 'it' &&
+        _raiPlaySound.isSecretCodeValid(await settings.getTvSecretCode());
+  }
+
+  // Cloud sync must retain subscriptions even when they are not currently visible.
+  Future<List<PodcastSubscription>> loadVisibleSubscriptions() async {
+    final subscriptions = await loadSubscriptions();
+    if (mediaEnabled) return subscriptions;
+    return [
+      for (final sub in subscriptions)
+        if (await _canAccessFeed(sub.feedUrl)) sub,
+    ];
+  }
 
   String _getPlayedEpisodesKey(String feedUrl) =>
       'sonarpad_played_episodes_$feedUrl';
 
   Future<List<PodcastEpisode>> getPlayedEpisodes(String feedUrl) async {
+    if (!await _canAccessFeed(feedUrl)) return const [];
+    return _readPlayedEpisodes(feedUrl);
+  }
+
+  Future<List<PodcastEpisode>> _readPlayedEpisodes(String feedUrl) async {
     final prefs = await SharedPreferences.getInstance();
     final listStr = prefs.getStringList(_getPlayedEpisodesKey(feedUrl)) ?? [];
     final list = <PodcastEpisode>[];
@@ -54,8 +86,9 @@ class PodcastService {
     PodcastEpisode episode,
   ) async {
     final prefs = await SharedPreferences.getInstance();
+    if (!await _canAccessFeed(feedUrl)) return;
     final key = _getPlayedEpisodesKey(feedUrl);
-    var current = await getPlayedEpisodes(feedUrl);
+    var current = await _readPlayedEpisodes(feedUrl);
 
     // Rimuovi se c'è già
     current.removeWhere((e) => e.audioUrl == episode.audioUrl);
@@ -321,11 +354,14 @@ class PodcastService {
   ];
   final http.Client _client;
   final EmbeddedPodcastChapterLoader? _embeddedChapterLoader;
+  final RaiPlaySoundService _raiPlaySound;
 
   PodcastService({
     http.Client? client,
     EmbeddedPodcastChapterLoader? embeddedChapterLoader,
+    RaiPlaySoundService? raiPlaySound,
   }) : _client = client ?? http.Client(),
+       _raiPlaySound = raiPlaySound ?? RaiPlaySoundService(),
        _embeddedChapterLoader = embeddedChapterLoader;
 
   Future<List<PodcastSubscription>> loadSubscriptions() =>
@@ -367,7 +403,7 @@ class PodcastService {
 
     for (final outline in document.findAllElements('outline')) {
       final feedUrl = _opmlAttribute(outline, 'xmlUrl')?.trim();
-      if (feedUrl == null || feedUrl.isEmpty || !supportsFeed(feedUrl)) continue;
+      if (feedUrl == null || feedUrl.isEmpty || !await _canAccessFeed(feedUrl)) continue;
       final titleAttr = _opmlAttribute(outline, 'title')?.trim();
       final textAttr = _opmlAttribute(outline, 'text')?.trim();
       final title = titleAttr?.isNotEmpty == true ? titleAttr : textAttr;
@@ -397,7 +433,7 @@ class PodcastService {
   }
 
   Future<String> exportSubscriptionsToOpml() async {
-    final subscriptions = await loadSubscriptions();
+    final subscriptions = await loadVisibleSubscriptions();
     final buffer = StringBuffer()
       ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
       ..writeln('<opml version="1.0">')
@@ -407,7 +443,6 @@ class PodcastService {
       ..writeln('<body>');
 
     for (final subscription in subscriptions) {
-      if (!supportsFeed(subscription.feedUrl)) continue;
       final title = _escapeOpmlAttribute(subscription.title);
       final url = _escapeOpmlAttribute(subscription.feedUrl);
       buffer.writeln(
@@ -843,9 +878,9 @@ class PodcastService {
   }
 
   Future<PodcastSubscription> addSubscription(String feedUrl) async {
-    if (!supportsFeed(feedUrl)) throw const FormatException('Unsupported feed');
-    if (mediaEnabled && _isRaiPlaySoundUrl(feedUrl)) {
-      final page = await RaiPlaySoundService().loadPage(feedUrl);
+    if (!await _canAccessFeed(feedUrl)) throw const FormatException('Unsupported feed');
+    if (italianStreamingEnabled && isRaiPlaySoundUrl(feedUrl)) {
+      final page = await _raiPlaySound.loadPage(feedUrl);
       final sub = PodcastSubscription(title: page.title, feedUrl: feedUrl);
       final list = await loadSubscriptions();
       if (!list.any((e) => e.feedUrl == feedUrl)) {
@@ -873,8 +908,8 @@ class PodcastService {
   }
 
   Future<void> clearSubscriptions() => CollectionStorage.run(() async {
-    final subscriptions = await loadSubscriptions();
-    final removed = subscriptions.where((item) => supportsFeed(item.feedUrl))
+    final subscriptions = await loadVisibleSubscriptions();
+    final removed = subscriptions
         .map((item) => item.feedUrl.trim()).toList();
     await CloudSyncDeletions.record('podcasts', removed);
     await saveSubscriptions([], explicitlyRemoved: removed);
@@ -896,8 +931,8 @@ class PodcastService {
   Future<List<PodcastEpisode>> fetchEpisodes(
     PodcastSubscription subscription,
   ) async {
-    if (!supportsFeed(subscription.feedUrl)) return const [];
-    if (mediaEnabled && _isRaiPlaySoundUrl(subscription.feedUrl)) {
+    if (!await _canAccessFeed(subscription.feedUrl)) return const [];
+    if (italianStreamingEnabled && isRaiPlaySoundUrl(subscription.feedUrl)) {
       return _fetchRaiPlaySoundEpisodes(subscription.feedUrl);
     }
 
@@ -940,7 +975,7 @@ class PodcastService {
   }
 
   Future<List<PodcastEpisode>> _fetchRaiPlaySoundEpisodes(String url) async {
-    final page = await RaiPlaySoundService().loadPage(url);
+    final page = await _raiPlaySound.loadPage(url);
     return page.items
         .where((item) => item.kind == RaiPlaySoundItemKind.audio)
         .map((item) {
@@ -959,10 +994,6 @@ class PodcastService {
         })
         .where((episode) => episode.audioUrl.trim().isNotEmpty)
         .toList();
-  }
-
-  bool _isRaiPlaySoundUrl(String url) {
-    return url.trim().toLowerCase().contains('raiplaysound.it');
   }
 
   DateTime? _parsePodcastDate(String value) {

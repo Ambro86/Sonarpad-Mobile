@@ -1,5 +1,4 @@
 import '../media_build.dart';
-import '../l10n/app_localizations_lookup.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -90,27 +89,6 @@ class ChangelogEntry {
     bool includeItalianExtras = false,
     TargetPlatform? platform,
   }) {
-    if (!mediaEnabled && italianStreamingEnabled &&
-        (version == '0.5.11' || (sonarStreamingEnabled && version == '0.5.12'))) {
-      return [lookupSupportedAppLocalizations(languageCode).streamingEditionChanges];
-    }
-    if (!mediaEnabled && audioCatalogsEnabled && version == '0.5.10') {
-      return [lookupSupportedAppLocalizations(languageCode).audioCatalogChanges];
-    }
-    if (!mediaEnabled && radioEnabled && version == '0.5.9') {
-      return [lookupSupportedAppLocalizations(languageCode).radioHint];
-    }
-    if (!mediaEnabled && podcastsAndCreationEnabled && version == '0.5.8') {
-      return [lookupSupportedAppLocalizations(languageCode).podcastEditionChanges];
-    }
-    if (!mediaEnabled && (version == '0.5.6' || version == '0.5.7')) {
-      final l10n = lookupSupportedAppLocalizations(languageCode);
-      return [
-        localMediaEnabled
-            ? l10n.localMediaEditionDescription
-            : l10n.readingEditionDescription,
-      ];
-    }
     final baseChanges = changesByLanguage[languageCode] ??
         changesByLanguage['en'] ??
         changesByLanguage['it'] ??
@@ -138,6 +116,7 @@ class ChangelogEntry {
 
 class ChangelogService {
   static const _assetPath = 'assets/changelog.json';
+  static const _iosAssetPath = 'assets/changelog_ios.json';
   static const _lastSeenVersionKey = 'sonarpad_last_seen_changelog_version';
 
   Future<bool> hasSonarpadExtraAccess() async {
@@ -165,17 +144,18 @@ class ChangelogService {
     final raw = await rootBundle.loadString(_assetPath);
     final decoded = jsonDecode(raw);
     if (decoded is! List) return const [];
-    if (!mediaEnabled && defaultTargetPlatform == TargetPlatform.iOS &&
-        decoded.isNotEmpty && decoded.first['version'] == '0.5.6') {
-      decoded.first['version'] = sonarStreamingEnabled ? '0.5.12'
-          : italianStreamingEnabled ? '0.5.11'
-          : audioCatalogsEnabled ? '0.5.10'
-          : radioEnabled ? '0.5.9'
-          : podcastsAndCreationEnabled ? '0.5.8' : '0.5.7';
+    Iterable<Map<String, dynamic>> releases = decoded.whereType<Map<String, dynamic>>();
+    if (!mediaEnabled && defaultTargetPlatform == TargetPlatform.iOS) {
+      final ios = jsonDecode(await rootBundle.loadString(_iosAssetPath))
+          as Map<String, dynamic>;
+      // Signed releases have their own numbering. Keep the shared history once.
+      final history = releases.skipWhile(
+        (entry) => entry['version'] != ios['sharedHistoryFrom'],
+      );
+      releases = (ios['releases'] as List).cast<Map<String, dynamic>>().followedBy(history);
     }
 
-    return decoded
-        .whereType<Map<String, dynamic>>()
+    return releases
         .map(ChangelogEntry.fromJson)
         .where((entry) => entry.version.isNotEmpty)
         .toList();
